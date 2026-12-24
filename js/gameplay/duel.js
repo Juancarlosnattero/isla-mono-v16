@@ -157,9 +157,242 @@ function waitDuelMs(ms) {
   });
 }
 
-function triggerDuelClashFX(word = "¡CLANG!") {
+let duelFxRaf = null;
+let duelFxLastTs = 0;
+let duelParticles = [];
+let duelSlashes = [];
+let duelRings = [];
+let duelAmbientAccum = 0;
+let duelBgAnimTimer = null;
+
+function triggerDuelBgAnim(animClass, durationMs = 460) {
+  if (!duelBgImg) return;
+  const classes = ["anim-clash", "anim-lunge-player", "anim-lunge-enemy", "anim-hit-enemy", "anim-hit-player"];
+  duelBgImg.classList.remove(...classes);
+  if (duelBgAnimTimer) {
+    clearTimeout(duelBgAnimTimer);
+    duelBgAnimTimer = null;
+  }
+  void duelBgImg.offsetWidth;
+  duelBgImg.classList.add(animClass);
+  duelBgAnimTimer = setTimeout(() => {
+    duelBgAnimTimer = null;
+    if (duelBgImg) duelBgImg.classList.remove(...classes);
+  }, durationMs);
+}
+
+function spawnDuelSlashFX(kind = "clash") {
+  // Punto de cruce de la espada de madera contra el sable en el lienzo 960x540
+  const cx = 480 + (Math.random() - 0.5) * 26;
+  const cy = 224 + (Math.random() - 0.5) * 18;
+
+  // Arcos luminosos de espadazo
+  if (kind === "player" || kind === "win") {
+    duelSlashes.push({
+      x: cx + 10, y: cy, radius: 96,
+      startA: -2.45, endA: -0.45, life: 0.34, maxLife: 0.34,
+      color: "#ffdf78", core: "#fff9db", width: 9
+    });
+  } else if (kind === "enemy") {
+    duelSlashes.push({
+      x: cx - 10, y: cy, radius: 96,
+      startA: -2.65, endA: -0.65, life: 0.34, maxLife: 0.34,
+      color: "#b8ecff", core: "#ffffff", width: 9
+    });
+  } else {
+    duelSlashes.push(
+      { x: cx, y: cy, radius: 84, startA: -2.35, endA: -0.75, life: 0.30, maxLife: 0.30, color: "#ffd966", core: "#fffbe0", width: 7 },
+      { x: cx, y: cy, radius: 74, startA: 0.45, endA: 2.05, life: 0.28, maxLife: 0.28, color: "#8fe6ff", core: "#ffffff", width: 6 }
+    );
+  }
+
+  // Onda de choque en el cruce de espadas
+  duelRings.push({
+    x: cx, y: cy, r: 10, maxR: kind === "win" ? 150 : 88,
+    life: 0.36, maxLife: 0.36,
+    color: kind === "enemy" ? "#ff9b7a" : "#ffe67a"
+  });
+
+  // Chispas metálicas + astillas de madera volando desde la espada de madera
+  const count = kind === "win" ? 44 : 26;
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 110 + Math.random() * (kind === "win" ? 310 : 240);
+    const isWood = i % 3 === 0;
+    duelParticles.push({
+      x: cx + (Math.random() - 0.5) * 14,
+      y: cy + (Math.random() - 0.5) * 14,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - (55 + Math.random() * 80),
+      size: isWood ? 3.2 + Math.random() * 3.5 : 2 + Math.random() * 2.8,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 16,
+      life: 0.38 + Math.random() * 0.42,
+      maxLife: 0.80,
+      isWood,
+      color: isWood
+        ? (Math.random() < 0.5 ? "#e6ab5c" : "#b8742e")
+        : (Math.random() < 0.5 ? "#fff6b0" : "#ffae36")
+    });
+  }
+}
+
+function stepDuelFxLoop(ts) {
+  if (!duelActive) {
+    duelFxRaf = null;
+    if (duelFxCtx && duelFxCanvas) duelFxCtx.clearRect(0, 0, duelFxCanvas.width, duelFxCanvas.height);
+    return;
+  }
+  const dt = duelFxLastTs ? Math.min(0.05, (ts - duelFxLastTs) / 1000) : 0.016;
+  duelFxLastTs = ts;
+
+  // Pequeños roces continuos de espadas en combate (chispitas sutiles en el cruce)
+  duelAmbientAccum += dt;
+  if (duelAmbientAccum >= 0.42) {
+    duelAmbientAccum = 0;
+    const cx = 480 + (Math.random() - 0.5) * 16;
+    const cy = 224 + (Math.random() - 0.5) * 14;
+    for (let i = 0; i < 3; i++) {
+      const ang = -Math.PI * 0.85 + Math.random() * Math.PI * 0.7;
+      const spd = 45 + Math.random() * 85;
+      duelParticles.push({
+        x: cx, y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 20,
+        size: 1.8 + Math.random() * 1.6,
+        rot: 0, vrot: 0,
+        life: 0.32 + Math.random() * 0.25,
+        maxLife: 0.57,
+        isWood: false,
+        color: "#ffe896"
+      });
+    }
+  }
+
+  if (duelFxCtx && duelFxCanvas) {
+    const c = duelFxCtx;
+    c.clearRect(0, 0, duelFxCanvas.width, duelFxCanvas.height);
+
+    // 1. Ondas de choque
+    for (let i = duelRings.length - 1; i >= 0; i--) {
+      const r = duelRings[i];
+      r.life -= dt;
+      if (r.life <= 0) { duelRings.splice(i, 1); continue; }
+      const p = 1 - r.life / r.maxLife;
+      const curR = r.r + (r.maxR - r.r) * (1 - (1 - p) * (1 - p));
+      c.save();
+      c.globalAlpha = (1 - p) * 0.78;
+      c.strokeStyle = r.color;
+      c.lineWidth = Math.max(1.5, 5 * (1 - p));
+      c.beginPath();
+      c.arc(r.x, r.y, curR, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+    }
+
+    // 2. Arcos de espadazo
+    for (let i = duelSlashes.length - 1; i >= 0; i--) {
+      const s = duelSlashes[i];
+      s.life -= dt;
+      if (s.life <= 0) { duelSlashes.splice(i, 1); continue; }
+      const alpha = s.life / s.maxLife;
+      c.save();
+      c.globalAlpha = alpha * 0.92;
+      c.lineCap = "round";
+      c.strokeStyle = s.color;
+      c.lineWidth = s.width * alpha + 2;
+      c.beginPath();
+      c.arc(s.x, s.y, s.radius, s.startA, s.endA);
+      c.stroke();
+      c.strokeStyle = s.core;
+      c.lineWidth = Math.max(1.5, s.width * alpha * 0.45);
+      c.beginPath();
+      c.arc(s.x, s.y, s.radius, s.startA + 0.12, s.endA - 0.12);
+      c.stroke();
+      c.restore();
+    }
+
+    // 3. Chispas y astillas de madera
+    for (let i = duelParticles.length - 1; i >= 0; i--) {
+      const pt = duelParticles[i];
+      pt.life -= dt;
+      if (pt.life <= 0) { duelParticles.splice(i, 1); continue; }
+      pt.vy += 420 * dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.rot += pt.vrot * dt;
+      const alpha = Math.min(1, pt.life / 0.25);
+      c.save();
+      c.globalAlpha = alpha;
+      c.translate(pt.x, pt.y);
+      c.rotate(pt.rot);
+      if (pt.isWood) {
+        // Astilla de espada de madera
+        c.fillStyle = pt.color;
+        c.strokeStyle = "#3d2108";
+        c.lineWidth = 1;
+        c.fillRect(-pt.size * 1.1, -pt.size * 0.35, pt.size * 2.2, pt.size * 0.7);
+        c.strokeRect(-pt.size * 1.1, -pt.size * 0.35, pt.size * 2.2, pt.size * 0.7);
+      } else {
+        // Chispa luminosa con estela
+        c.strokeStyle = pt.color;
+        c.lineWidth = pt.size * 0.75;
+        c.lineCap = "round";
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.lineTo(-pt.vx * 0.025, -pt.vy * 0.025);
+        c.stroke();
+      }
+      c.restore();
+    }
+  }
+
+  duelFxRaf = requestAnimationFrame(stepDuelFxLoop);
+}
+
+function startDuelFxLoop() {
+  duelParticles = [];
+  duelSlashes = [];
+  duelRings = [];
+  duelAmbientAccum = 0;
+  duelFxLastTs = 0;
+  if (duelFxRaf) cancelAnimationFrame(duelFxRaf);
+  duelFxRaf = requestAnimationFrame(stepDuelFxLoop);
+}
+
+function stopDuelFxLoop() {
+  if (duelFxRaf) {
+    cancelAnimationFrame(duelFxRaf);
+    duelFxRaf = null;
+  }
+  if (duelBgAnimTimer) {
+    clearTimeout(duelBgAnimTimer);
+    duelBgAnimTimer = null;
+  }
+  duelParticles = [];
+  duelSlashes = [];
+  duelRings = [];
+  if (duelFxCtx && duelFxCanvas) {
+    duelFxCtx.clearRect(0, 0, duelFxCanvas.width, duelFxCanvas.height);
+  }
+  if (duelBgImg) {
+    duelBgImg.classList.remove("anim-clash", "anim-lunge-player", "anim-lunge-enemy", "anim-hit-enemy", "anim-hit-player");
+  }
+}
+
+function triggerDuelClashFX(word = "¡CLANG!", mode = "clash") {
   SFX.swordClash();
   state.screenShake = 0.22;
+  const animMap = {
+    clash: "anim-clash",
+    player: "anim-lunge-player",
+    enemy: "anim-lunge-enemy",
+    hitEnemy: "anim-hit-enemy",
+    hitPlayer: "anim-hit-player",
+    win: "anim-hit-enemy"
+  };
+  triggerDuelBgAnim(animMap[mode] || "anim-clash");
+  spawnDuelSlashFX(mode === "hitEnemy" || mode === "player" ? "player" : mode === "hitPlayer" || mode === "enemy" ? "enemy" : mode);
   if (duelClashFlash) {
     duelClashFlash.classList.remove("flash");
     void duelClashFlash.offsetWidth;
@@ -286,6 +519,13 @@ function pickEnemyInsultPair(opponentId) {
   return chosen;
 }
 
+function showDuelWaitingNote(text) {
+  if (!duelActive || !dialogueMenu) return;
+  dialogueMenu.classList.remove("duel-grid");
+  dialogueMenu.innerHTML = `<div class="duel-dlg-header" style="color:#b8dcf5;font-weight:bold;font-size:clamp(12px,1.4vw,15px);text-align:center;padding:8px 12px;opacity:0.9;">${text}</div>`;
+  dialogueMenu.style.display = "flex";
+}
+
 function renderDuelChoices(mode) {
   if (!duelActive || !duelSession) return;
   const ds = ensureDuelState();
@@ -293,8 +533,9 @@ function renderDuelChoices(mode) {
   dialogueMenu.innerHTML = "";
 
   const hdr = document.createElement("div");
+  hdr.className = "duel-dlg-header";
   hdr.style.cssText =
-    "color:#ffe26a;font-weight:bold;font-size:clamp(11px,1.4vw,14px);padding:2px 8px 4px;border-bottom:1px solid #23466c;margin-bottom:2px;";
+    "color:#ffe26a;font-weight:bold;font-size:clamp(11px,1.35vw,14px);padding:2px 8px 4px;border-bottom:1px solid #23466c;margin-bottom:2px;";
   hdr.textContent =
     mode === "attack"
       ? "⚔ TU TURNO DE ATACAR — Elige tu insulto:"
@@ -302,6 +543,9 @@ function renderDuelChoices(mode) {
   dialogueMenu.appendChild(hdr);
 
   const ids = mode === "attack" ? ds.knownInsults : ds.knownComebacks;
+  const useGrid = ids.length + 1 >= 4;
+  dialogueMenu.classList.toggle("duel-grid", useGrid);
+
   ids.forEach((id, idx) => {
     const label = mode === "attack" ? getAttackLabel(id) : getDefenseLabel(id);
     const btn = document.createElement("button");
@@ -313,8 +557,9 @@ function renderDuelChoices(mode) {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       SFX.click();
-      dialogueMenu.style.display = "none";
+      dialogueMenu.classList.remove("duel-grid");
       state.dialogueOpen = false;
+      showDuelWaitingNote("⚔ ¡Espadas cruzadas! (Clic o Espacio para acelerar)");
       if (mode === "attack") handlePlayerDuelAttack(id);
       else handlePlayerDuelDefense(id);
     });
@@ -333,7 +578,7 @@ function renderDuelChoices(mode) {
   });
   dialogueMenu.appendChild(quitBtn);
 
-  dialogueMenu.style.display = "flex";
+  dialogueMenu.style.display = useGrid ? "grid" : "flex";
   statusLine.innerHTML =
     mode === "attack"
       ? `<span class="verb-word">Atacar</span> a ${duelSession.opponentName} con un insulto`
@@ -344,11 +589,12 @@ async function runEnemyAttackTurn() {
   if (!duelActive || !duelSession) return;
   hideDuelLearnBanner();
   updateDuelHud(`☠ Ataca ${duelSession.opponentName}`);
+  showDuelWaitingNote(`☠ ${duelSession.opponentName} lanza una estocada...`);
 
   const pair = pickEnemyInsultPair(duelSession.opponentId);
   duelSession.currentEnemyPair = pair;
 
-  triggerDuelClashFX("¡CLANG!");
+  triggerDuelClashFX("¡CLANG!", "enemy");
   await duelSay("enemy", pair.insult, 1900);
   if (!duelActive) return;
 
@@ -367,12 +613,13 @@ async function handlePlayerDuelDefense(defenseId) {
   const enemyPair = duelSession.currentEnemyPair;
   const replyText = getDefenseLabel(defenseId);
 
+  triggerDuelBgAnim("anim-lunge-player", 360);
   await duelSay("player", replyText, 1650);
   if (!duelActive) return;
 
   if (defenseId === enemyPair.id) {
     // ¡Réplica perfecta de Monkey Island!
-    triggerDuelClashFX("¡TOCADO!");
+    triggerDuelClashFX("¡TOCADO!", "hitEnemy");
     duelSession.playerScore++;
     updateDuelHud("⚔ ¡Punto para ti!");
     await duelSay("enemy", "¡Agh! ¡Buena réplica, maldita sea!", 1400);
@@ -387,7 +634,7 @@ async function handlePlayerDuelDefense(defenseId) {
     renderDuelChoices("attack");
   } else {
     // Réplica fallida (p. ej. "Yo soy cola, tú pegamento" o respuesta que no corresponde)
-    triggerDuelClashFX("¡ZAS!");
+    triggerDuelClashFX("¡ZAS!", "hitPlayer");
     duelSession.enemyScore++;
     updateDuelHud(`☠ Punto para ${duelSession.opponentName}`);
     const mockLine =
@@ -418,13 +665,13 @@ async function handlePlayerDuelAttack(attackId) {
   duelSession.playerHadAttackTurn = true;
   const attackText = getAttackLabel(attackId);
 
-  triggerDuelClashFX("¡CLANG!");
+  triggerDuelClashFX("¡CLANG!", "player");
   await duelSay("player", attackText, 1750);
   if (!duelActive) return;
 
   // El ataque inicial "¡Eres feo!" nunca vence a un pirata experto
   if (attackId === DUEL_STARTER_ATTACK.id) {
-    triggerDuelClashFX("¡JA!");
+    triggerDuelClashFX("¡JA!", "hitPlayer");
     duelSession.enemyScore++;
     updateDuelHud(`☠ Punto para ${duelSession.opponentName}`);
     await duelSay("enemy", "¡Ja, ja! ¿«Eres feo»? ¡Con esa cara no deberías ni abrir la boca!", 1850);
@@ -450,7 +697,7 @@ async function handlePlayerDuelAttack(attackId) {
     (needsThisDefense || (isOwnSpecialty ? Math.random() < 0.52 : Math.random() < 0.25));
 
   if (enemyCounters) {
-    triggerDuelClashFX("¡ZAS!");
+    triggerDuelClashFX("¡ZAS!", "hitPlayer");
     duelSession.enemyScore++;
     updateDuelHud(`☠ ${duelSession.opponentName} te responde`);
     await duelSay("enemy", pair.comeback, 2000);
@@ -468,7 +715,7 @@ async function handlePlayerDuelAttack(attackId) {
     await runEnemyAttackTurn();
   } else {
     // ¡El rival se queda sin réplica! Punto para el jugador
-    triggerDuelClashFX("¡TOCADO!");
+    triggerDuelClashFX("¡TOCADO!", "hitEnemy");
     duelSession.playerScore++;
     updateDuelHud("⚔ ¡Punto para ti!");
     const stumped = DUEL_STUMPED_REPLIES[Math.floor(Math.random() * DUEL_STUMPED_REPLIES.length)];
@@ -495,8 +742,8 @@ async function finishSwordDuel(outcome) {
   if (!duelActive || !duelSession) return;
   const session = duelSession;
   const ds = ensureDuelState();
-  dialogueMenu.style.display = "none";
   state.dialogueOpen = false;
+  showDuelWaitingNote("⚔ Fin del duelo de espadas...");
 
   // Garantizar que en cada enfrentamiento con un pirata aprendas 1 ataque y 1 defensa nuevos (si aún quedan por aprender de él)
   const lp = session.lessonPair;
@@ -519,6 +766,7 @@ async function finishSwordDuel(outcome) {
 
   if (outcome === "win") {
     SFX.duelWin();
+    triggerDuelClashFX("¡VICTORIA!", "win");
     if (session.opponentId === "pourata") ds.winsPourata++;
     else ds.winsGarrapata++;
     updateDuelHud("🏆 ¡VICTORIA PIRATA!");
@@ -581,10 +829,14 @@ function closeSwordDuel() {
   advanceDuelWaitNow();
   duelActive = false;
   duelSession = null;
+  stopDuelFxLoop();
   hideDuelSpeeches();
   hideDuelLearnBanner();
   if (duelOverlay) duelOverlay.classList.remove("visible");
+  if (scummBar) scummBar.classList.remove("duel-mode");
+  dialogueMenu.classList.remove("duel-grid");
   dialogueMenu.style.display = "none";
+  dialogueMenu.innerHTML = "";
   state.dialogueOpen = false;
   state.isBusy = false;
   updateStatus("");
@@ -625,9 +877,12 @@ async function startSwordDuel(opponentId) {
   hideDuelSpeeches();
   hideDuelLearnBanner();
   updateDuelHud("⚔ ¡En guardia!");
+  if (scummBar) scummBar.classList.add("duel-mode");
   if (duelOverlay) duelOverlay.classList.add("visible");
+  startDuelFxLoop();
+  showDuelWaitingNote("⚔ ¡Duelo de espadas e insultos en curso! (Clic o Espacio para acelerar)");
 
-  triggerDuelClashFX("¡EN GUARDIA!");
+  triggerDuelClashFX("¡EN GUARDIA!", "clash");
   await duelSay(
     "enemy",
     opponentId === "pourata"

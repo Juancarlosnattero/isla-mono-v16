@@ -94,24 +94,24 @@ Object.keys(EXTRA_ASSETS).forEach((k) => {
 
 const SPRITE_META = {
   male: {
-    idleW: 108, idleH: 230, idleAnchorX: 0.38,
-    walkCellW: 117, walkCellH: 234, walkAnchorX: 0.453,
+    idleW: 100, idleH: 230, idleAnchorX: 0.40,
+    walkCellW: 118, walkCellH: 234, walkAnchorX: 0.44,
     fallenW: 178, fallenH: 178, fallenAnchorX: 0.44,
     shadowRx: 30, headH: 230
   },
   female: {
-    idleW: 85, idleH: 205, idleAnchorX: 0.50,
-    walkCellW: 99, walkCellH: 209, walkAnchorX: 0.455,
+    idleW: 72, idleH: 208, idleAnchorX: 0.50,
+    walkCellW: 98, walkCellH: 210, walkAnchorX: 0.50,
     kickW: 169, kickH: 205, kickAnchorX: 0.370,
-    shadowRx: 27, headH: 205
+    shadowRx: 27, headH: 208
   }
 };
 
 const SPECIAL_ICONS = {
-  Llorar: `<svg class="verb-icon" viewBox="0 0 16 16" fill="none"><rect x="7" y="2" width="2" height="2" fill="#7de2ff"/><rect x="6" y="4" width="4" height="3" fill="#4cc8ff"/><rect x="5" y="7" width="6" height="4" fill="#26a9f5"/><rect x="6" y="11" width="4" height="2" fill="#26a9f5"/><rect x="7" y="13" width="2" height="1" fill="#177dc4"/><rect x="7" y="6" width="1" height="3" fill="#d4f6ff"/></svg>`,
-  Patear: `<svg class="verb-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="6" width="5" height="3" fill="#444"/><rect x="6" y="5" width="5" height="4" fill="#222"/><rect x="9" y="3" width="3" height="6" fill="#181818"/><rect x="12" y="4" width="2" height="2" fill="#ff9f43"/><rect x="13" y="7" width="2" height="2" fill="#ffe066"/><rect x="11" y="10" width="2" height="2" fill="#ff6b6b"/></svg>`,
-  Hablar: `<svg class="verb-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="9" fill="#ffe066"/><rect x="3" y="3" width="10" height="7" fill="#10253b"/><rect x="4" y="11" width="3" height="2" fill="#ffe066"/><rect x="3" y="13" width="2" height="1" fill="#ffe066"/><rect x="5" y="5" width="6" height="1" fill="#7de2ff"/><rect x="5" y="7" width="4" height="1" fill="#7de2ff"/></svg>`,
-  Insultar: `<svg class="verb-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="9" fill="#ff5e5e"/><rect x="3" y="3" width="10" height="7" fill="#2b0d14"/><rect x="4" y="11" width="3" height="2" fill="#ff5e5e"/><rect x="3" y="13" width="2" height="1" fill="#ff5e5e"/><rect x="4" y="5" width="2" height="3" fill="#ffe066"/><rect x="7" y="4" width="2" height="5" fill="#ff9f43"/><rect x="10" y="5" width="2" height="2" fill="#ffe066"/><rect x="10" y="8" width="2" height="1" fill="#ffe066"/></svg>`
+  Llorar: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><path d="M16 4C16 4 7 14 7 20.5a9 9 0 0 0 18 0C25 14 16 4 16 4z" fill="#2cb5ff" stroke="#0b3a63" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 7.5c-2.5 3.6-6 9.1-6 13a6 6 0 0 0 6 6c-2-1.2-3.2-3.3-3.2-6 0-3.3 1.7-7.8 3.2-13z" fill="#9ee8ff"/><circle cx="13.5" cy="18.5" r="2" fill="#e6fbff"/></svg>`,
+  Patear: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><path d="M3 16l9-4 3 4 5-1.5c1.8-.5 3.4.5 3.8 2.2.3 1.5-.4 3-1.8 3.6l-11 4.2-4-1.5L3 16z" fill="#2d333b" stroke="#0d1014" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 13l4-2 2.2 3.2-4 2z" fill="#596370"/><path d="M23 5l1.5 4.2 4.5-1.2-2.6 3.8 3.6 2.8-4.6.4-.8 4.5-2.6-3.8-3.8 1.2 2.4-3.7-2.6-3.2 4.2.5L23 5z" fill="#ff9f2e" stroke="#8c1d0d" stroke-width="1.2" stroke-linejoin="round"/><circle cx="23.5" cy="12" r="2" fill="#fff394"/></svg>`,
+  Hablar: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><path d="M5 6h22a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H14l-6 5v-5H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="#163252" stroke="#ffd859" stroke-width="2" stroke-linejoin="round"/><path d="M8 11.5h16M8 16h11" stroke="#80e8ff" stroke-width="2.2" stroke-linecap="round"/><circle cx="23.5" cy="16" r="1.4" fill="#ffe680"/></svg>`,
+  Insultar: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><path d="M4 7l5 1.5L13 4l4 3.5L23 5l1 4.5L29 11l-2.5 5 2 5-5.5 1-3 5-4-4-6 3 1-5.5-6.5-2L7 13 4 7z" fill="#b81d24" stroke="#ffe066" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.5 10l-1.5 6h3l-1 5.5 5-7h-3l1.5-4.5h-4z" fill="#ffe866"/><circle cx="21" cy="14" r="1.5" fill="#fff"/></svg>`
 };
 
 

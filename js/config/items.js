@@ -3,45 +3,176 @@
    ========================================================= */
 
 const ITEM_ICONS = {
-  pollo: `<svg viewBox="0 0 16 16" fill="none"><rect x="7" y="1" width="2" height="2" fill="#e53935"/><rect x="6" y="3" width="4" height="3" fill="#ffca28"/><rect x="8" y="4" width="1" height="1" fill="#111"/><rect x="10" y="4" width="2" height="1" fill="#ff7043"/><rect x="7" y="6" width="2" height="2" fill="#ffca28"/><rect x="6" y="7" width="4" height="1" fill="#d84315"/><rect x="5" y="8" width="6" height="5" fill="#ffb300"/><rect x="6" y="13" width="1" height="2" fill="#d84315"/><rect x="9" y="13" width="1" height="2" fill="#d84315"/></svg>`,
-  mapa: `<svg viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" fill="#e6cfa3"/><rect x="3" y="4" width="10" height="8" fill="#f5e3be"/><rect x="5" y="4" width="1" height="8" fill="#caa973"/><rect x="10" y="4" width="1" height="8" fill="#caa973"/><rect x="10" y="6" width="1" height="1" fill="#c62828"/><rect x="12" y="6" width="1" height="1" fill="#c62828"/><rect x="11" y="7" width="1" height="1" fill="#c62828"/><rect x="10" y="8" width="1" height="1" fill="#c62828"/><rect x="12" y="8" width="1" height="1" fill="#c62828"/><rect x="4" y="9" width="2" height="1" fill="#6d4c41"/><rect x="7" y="8" width="2" height="1" fill="#6d4c41"/></svg>`,
-  atleti: `<svg viewBox="0 0 16 16" fill="none">
-    <!-- Borde dorado/azul marino del escudo -->
-    <path d="M2 2 H14 V9 C14 12.5 8 15 8 15 C8 15 2 12.5 2 9 Z" fill="#1b3266" stroke="#f5c84c" stroke-width="1"/>
-    <!-- Franjas rojiblancas inferiores/derechas -->
-    <clipPath id="atm-clip"><path d="M3 3 H13 V9 C13 11.8 8 14 8 14 C8 14 3 11.8 3 9 Z"/></clipPath>
-    <g clip-path="url(#atm-clip)">
-      <rect x="3" y="3" width="10" height="11" fill="#ffffff"/>
-      <rect x="3" y="3" width="2" height="11" fill="#d62828"/>
-      <rect x="7" y="3" width="2" height="11" fill="#d62828"/>
-      <rect x="11" y="3" width="2" height="11" fill="#d62828"/>
-      <!-- Cantón azul superior izquierdo con estrellas y silueta Oso y Madroño -->
-      <polygon points="3,3 11,3 3,10" fill="#1d356b"/>
-      <rect x="4" y="4" width="1" height="1" fill="#ffffff"/>
-      <rect x="6" y="4" width="1" height="1" fill="#ffffff"/>
-      <rect x="8" y="4" width="1" height="1" fill="#ffffff"/>
-      <rect x="4" y="6" width="1" height="1" fill="#ffffff"/>
-      <rect x="5" y="6" width="2" height="2" fill="#4caf50"/>
-      <rect x="4" y="7" width="1.5" height="1.5" fill="#795548"/>
+  pollo: `<svg viewBox="0 0 32 32" fill="none">
+    <path d="M13 3c1-1.5 3.5-1.5 4.2 0 .8-.8 2.2-.3 2.1 1 .9.4 1.1 1.7.2 2.4h-6.8c-.8-1-.5-2.6.3-3.4z" fill="#e53935" stroke="#590c0c" stroke-width="1.2"/>
+    <ellipse cx="16" cy="9.5" rx="4.6" ry="4.2" fill="#ffcf33" stroke="#6b4204" stroke-width="1.4"/>
+    <circle cx="17.8" cy="8.5" r="1.9" fill="#ffffff" stroke="#222" stroke-width="0.9"/>
+    <circle cx="18.3" cy="8.5" r="0.9" fill="#111"/>
+    <path d="M20.2 9.2l4.5 1.3-4.2 1.8z" fill="#ff6d2e" stroke="#6b2205" stroke-width="1" stroke-linejoin="round"/>
+    <rect x="13.5" y="13" width="5" height="3.2" fill="#ffca28" stroke="#6b4204" stroke-width="1.2"/>
+    <rect x="12.2" y="15.2" width="7.6" height="2.4" rx="1" fill="#d92b2b" stroke="#5c0d0d" stroke-width="1"/>
+    <path d="M10.5 21.5c0-3.2 2.4-4.8 5.5-4.8s5.5 1.6 5.5 4.8c0 3.2-2.2 5.2-5.5 5.2s-5.5-2-5.5-5.2z" fill="#ffb81c" stroke="#6b4204" stroke-width="1.4"/>
+    <path d="M12.5 20.5c0-1.6 1.4-2.5 3-2.5" stroke="#fff099" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M13.5 26.5v3.2M12 29.5h3M18.5 26.5v3.2M17 29.5h3" stroke="#e65100" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`,
+  mapa: `<svg viewBox="0 0 32 32" fill="none">
+    <path d="M4 8l7-2.5 10 2.5 7-2.5v19l-7 2.5-10-2.5L4 27V8z" fill="#f2deb2" stroke="#5c3b18" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M11 5.5v19M21 8v19" stroke="#bfa06b" stroke-width="1.4"/>
+    <path d="M11 5.5l10 2.5v19l-10-2.5v-19z" fill="#e6cd99"/>
+    <path d="M7.5 19.5c2.2-1.8 4.6-2 6.8-.5 2 1.3 4.2.8 6-1.2" stroke="#6e4726" stroke-width="1.5" stroke-dasharray="2.2 2.2" stroke-linecap="round"/>
+    <path d="M21.5 12l4.5 4.5M26 12l-4.5 4.5" stroke="#cc1f1f" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="8" cy="12" r="2.2" stroke="#7d562c" stroke-width="1.1"/>
+    <path d="M8 9.2v5.6M5.2 12h5.6" stroke="#7d562c" stroke-width="1"/>
+  </svg>`,
+  atleti: `<svg viewBox="0 0 32 32" fill="none">
+    <path d="M5 4h22v13.5c0 6.8-11 11-11 11S5 24.3 5 17.5V4z" fill="#1b3266" stroke="#f5c84c" stroke-width="2" stroke-linejoin="round"/>
+    <clipPath id="atm-clip-hd"><path d="M6.5 5.5h19V17c0 5.6-9.5 9.6-9.5 9.6S6.5 22.6 6.5 17V5.5z"/></clipPath>
+    <g clip-path="url(#atm-clip-hd)">
+      <rect x="6" y="5" width="20" height="23" fill="#ffffff"/>
+      <rect x="6.5" y="5" width="3.6" height="23" fill="#d62828"/>
+      <rect x="14.2" y="5" width="3.6" height="23" fill="#d62828"/>
+      <rect x="21.9" y="5" width="3.6" height="23" fill="#d62828"/>
+      <polygon points="6,5 22,5 6,20" fill="#18326e"/>
+      <circle cx="9.2" cy="7.8" r="1" fill="#fff"/><circle cx="12.5" cy="7.2" r="1" fill="#fff"/><circle cx="15.8" cy="7.2" r="1" fill="#fff"/>
+      <circle cx="8.6" cy="11.2" r="1" fill="#fff"/><circle cx="8.6" cy="14.6" r="1" fill="#fff"/>
+      <circle cx="13.5" cy="11.5" r="2.6" fill="#43a047"/>
+      <rect x="13" y="13.5" width="1.2" height="3" fill="#6d4c41"/>
+      <ellipse cx="11.5" cy="14.2" rx="1.6" ry="2.2" fill="#5d4037"/>
     </g>
   </svg>`,
-  catalejo: `<svg viewBox="0 0 16 16" fill="none"><rect x="2" y="9" width="4" height="3" fill="#b8862d"/><rect x="6" y="8" width="4" height="4" fill="#d9a441"/><rect x="10" y="7" width="4" height="5" fill="#f2c45a"/><rect x="13" y="8" width="1" height="3" fill="#7de2ff"/><rect x="6" y="8" width="1" height="4" fill="#784f18"/><rect x="10" y="7" width="1" height="5" fill="#784f18"/></svg>`,
-  cuerda: `<svg viewBox="0 0 16 16" fill="none"><rect x="4" y="4" width="8" height="8" fill="#c49454"/><rect x="5" y="5" width="6" height="6" fill="#8f6430"/><rect x="6" y="6" width="4" height="4" fill="#d9ad6c"/><rect x="7" y="7" width="2" height="2" fill="#102033"/><rect x="10" y="11" width="4" height="2" fill="#c49454"/></svg>`,
-  llave: `<svg viewBox="0 0 16 16" fill="none"><rect x="2" y="5" width="5" height="6" fill="#d49c36"/><rect x="3" y="6" width="3" height="4" fill="#ffe175"/><rect x="4" y="7" width="1" height="2" fill="#102033"/><rect x="7" y="7" width="7" height="2" fill="#e6b042"/><rect x="10" y="9" width="1" height="2" fill="#c48a24"/><rect x="12" y="9" width="2" height="3" fill="#e6b042"/></svg>`,
-  moneda: `<svg viewBox="0 0 16 16" fill="none"><rect x="5" y="2" width="6" height="12" fill="#d99b1e"/><rect x="3" y="4" width="10" height="8" fill="#d99b1e"/><rect x="5" y="3" width="6" height="10" fill="#ffe055"/><rect x="4" y="4" width="8" height="8" fill="#ffe055"/><rect x="6" y="5" width="4" height="6" fill="#f5b82e"/><rect x="7" y="6" width="2" height="4" fill="#fff7b8"/></svg>`,
-  libro: `<svg viewBox="0 0 16 16" fill="none"><rect x="3" y="2" width="10" height="12" fill="#1c2f6e"/><rect x="4" y="3" width="8" height="10" fill="#284299"/><rect x="3" y="2" width="2" height="12" fill="#111d47"/><rect x="6" y="5" width="5" height="3" fill="#ffd83d"/><rect x="7" y="6" width="3" height="1" fill="#111"/><rect x="6" y="10" width="5" height="1" fill="#ffe888"/><rect x="12" y="3" width="1" height="10" fill="#f2e6c8"/></svg>`,
-  pluma: `<svg viewBox="0 0 16 16" fill="none"><rect x="11" y="2" width="3" height="3" fill="#ffffff"/><rect x="9" y="4" width="4" height="3" fill="#f2f6ff"/><rect x="7" y="6" width="4" height="3" fill="#dce6f5"/><rect x="5" y="8" width="4" height="3" fill="#c8d6eb"/><rect x="4" y="11" width="2" height="2" fill="#8f7856"/><rect x="2" y="13" width="2" height="2" fill="#3a2c1e"/></svg>`,
-  tintero: `<svg viewBox="0 0 16 16" fill="none"><rect x="6" y="3" width="4" height="2" fill="#c89e5a"/><rect x="5" y="5" width="6" height="2" fill="#2c3e66"/><rect x="3" y="7" width="10" height="7" fill="#172445"/><rect x="4" y="8" width="8" height="5" fill="#22366b"/><rect x="5" y="8" width="2" height="3" fill="#6393e6"/><rect x="4" y="13" width="8" height="1" fill="#0d152b"/></svg>`,
-  vaso: `<svg viewBox="0 0 16 16" fill="none"><rect x="3" y="2" width="10" height="2" fill="#ffeb75"/><polygon points="4,4 12,4 11,14 5,14" fill="#d82b7e"/><rect x="4" y="6" width="8" height="2" fill="#ffd43b"/><rect x="5" y="9" width="6" height="2" fill="#4ce0ff"/><rect x="6" y="5" width="1" height="7" fill="#ff9fd0"/><rect x="5" y="13" width="6" height="1" fill="#8c1650"/></svg>`,
-  garfio: `<svg viewBox="0 0 16 16" fill="none"><rect x="4" y="10" width="8" height="4" fill="#6b3e1e"/><rect x="5" y="11" width="6" height="2" fill="#9a5c2e"/><rect x="7" y="7" width="2" height="4" fill="#b8c6d4"/><path d="M8 7 C8 3 12 2 13 5 C13 7 11 8 10 7" stroke="#e4eef7" stroke-width="2" fill="none"/><rect x="10" y="5" width="2" height="2" fill="#ffffff"/></svg>`,
-  garfio_grog: `<svg viewBox="0 0 16 16" fill="none"><rect x="4" y="10" width="8" height="4" fill="#6b3e1e"/><rect x="5" y="11" width="6" height="2" fill="#9a5c2e"/><rect x="7" y="7" width="2" height="4" fill="#b8c6d4"/><path d="M5 7 C5 3 11 2 12 6 C12 9 7 9 6 7" stroke="#dce8f5" stroke-width="2" fill="#46ff46"/><rect x="6" y="5" width="5" height="3" fill="#6bff57"/><rect x="7" y="3" width="2" height="2" fill="#d8ffb0"/><rect x="11" y="8" width="2" height="2" fill="#46ff46"/></svg>`,
-  radiocassete: `<svg viewBox="0 0 16 16" fill="none"><rect x="4" y="2" width="8" height="2" fill="#8c99a8"/><rect x="4" y="3" width="1" height="2" fill="#8c99a8"/><rect x="11" y="3" width="1" height="2" fill="#8c99a8"/><rect x="1" y="5" width="14" height="9" fill="#2c3340"/><rect x="2" y="6" width="12" height="7" fill="#3f4859"/><rect x="2" y="7" width="4" height="5" fill="#181c24"/><rect x="3" y="8" width="2" height="3" fill="#6c7a91"/><rect x="10" y="7" width="4" height="5" fill="#181c24"/><rect x="11" y="8" width="2" height="3" fill="#6c7a91"/><rect x="6" y="7" width="4" height="4" fill="#11151c"/><rect x="7" y="8" width="2" height="2" fill="#ff3b3b"/><rect x="6" y="5" width="4" height="1" fill="#ffe055"/></svg>`,
-  llave_calavera: `<svg viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="6" height="5" fill="#f2ead8"/><rect x="3" y="3" width="4" height="7" fill="#f2ead8"/><rect x="3" y="5" width="1" height="2" fill="#111"/><rect x="6" y="5" width="1" height="2" fill="#111"/><rect x="4" y="8" width="1" height="1" fill="#706250"/><rect x="5" y="8" width="1" height="1" fill="#706250"/><rect x="8" y="6" width="6" height="2" fill="#e6b042"/><rect x="10" y="8" width="1" height="2" fill="#c48a24"/><rect x="12" y="8" width="2" height="3" fill="#ffe175"/></svg>`,
-  marioneta_chico: `<svg viewBox="0 0 16 16" fill="none"><rect x="4" y="1" width="8" height="3" fill="#2b5e36"/><rect x="7" y="1" width="2" height="2" fill="#e6b84c"/><rect x="5" y="4" width="6" height="4" fill="#e8b896"/><rect x="6" y="6" width="4" height="2" fill="#3a2314"/><rect x="3" y="8" width="10" height="6" fill="#a81e1e"/><rect x="5" y="8" width="6" height="6" fill="#234d2c"/><rect x="6" y="10" width="4" height="3" fill="#d49b52"/><rect x="10" y="9" width="3" height="1" fill="#8f5c28"/></svg>`,
-  marioneta_chica: `<svg viewBox="0 0 16 16" fill="none"><rect x="4" y="1" width="8" height="7" fill="#c4451d"/><rect x="5" y="3" width="6" height="4" fill="#f0c2a0"/><rect x="6" y="4" width="1" height="1" fill="#1e6b3a"/><rect x="9" y="4" width="1" height="1" fill="#1e6b3a"/><rect x="4" y="8" width="8" height="6" fill="#365c36"/><rect x="6" y="9" width="4" height="5" fill="#ebd6b3"/><rect x="7" y="9" width="2" height="3" fill="#a86832"/><rect x="7" y="8" width="2" height="1" fill="#ffffff"/></svg>`,
-  doblon: `<svg viewBox="0 0 16 16" fill="none"><rect x="5" y="3" width="6" height="10" fill="#e0a82e"/><rect x="3" y="5" width="10" height="6" fill="#e0a82e"/><rect x="5" y="4" width="6" height="8" fill="#ffd95c"/><rect x="4" y="5" width="8" height="6" fill="#ffd95c"/><rect x="7" y="6" width="2" height="4" fill="#b87e14"/><rect x="6" y="7" width="4" height="2" fill="#b87e14"/></svg>`,
-  panuelo: `<svg viewBox="0 0 16 16" fill="none"><rect x="3" y="4" width="10" height="8" fill="#d8f0ff"/><rect x="4" y="5" width="8" height="6" fill="#ffffff"/><rect x="5" y="7" width="3" height="3" fill="#63d1ff"/><rect x="9" y="6" width="2" height="3" fill="#4cc2f7"/><rect x="7" y="12" width="2" height="2" fill="#4cc2f7"/></svg>`,
-  espada_madera: `<svg viewBox="0 0 16 16" fill="none"><polygon points="13,2 14,3 7,10 6,9" fill="#d9a15b"/><polygon points="12,2 13,2 6,9 5,8" fill="#f0c482"/><rect x="3" y="8" width="6" height="2" transform="rotate(45 6 9)" fill="#6e3f1d"/><rect x="3" y="11" width="3" height="2" transform="rotate(-45 4.5 12)" fill="#8c5429"/><rect x="2" y="12" width="2" height="2" fill="#c48a3a"/></svg>`
+  catalejo: `<svg viewBox="0 0 32 32" fill="none">
+    <path d="M4 21.5l6.5-3.2 2.2 4.4-6.5 3.2-2.2-4.4z" fill="#8f5b22" stroke="#361f08" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M10.2 17.5l7.5-3.8 2.8 5.6-7.5 3.8-2.8-5.6z" fill="#d49b35" stroke="#472b09" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M17.2 13l8.5-4.3 3.6 7.1-8.5 4.3-3.6-7.1z" fill="#f5c956" stroke="#472b09" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M19 13.8l6.5-3.2" stroke="#fff3b0" stroke-width="1.4" stroke-linecap="round"/>
+    <ellipse cx="27.3" cy="12.3" rx="2.1" ry="3.8" transform="rotate(-26 27.3 12.3)" fill="#6be2ff" stroke="#184d6b" stroke-width="1.3"/>
+    <circle cx="26.8" cy="11" r="1" fill="#ffffff"/>
+  </svg>`,
+  cuerda: `<svg viewBox="0 0 32 32" fill="none">
+    <ellipse cx="15.5" cy="15.5" rx="10" ry="9.5" fill="#c99552" stroke="#4a2e10" stroke-width="1.6"/>
+    <ellipse cx="15.5" cy="15.5" rx="6.8" ry="6.4" fill="#a87436" stroke="#5e3b15" stroke-width="1.4"/>
+    <ellipse cx="15.5" cy="15.5" rx="3.5" ry="3.3" fill="#0d1b2c" stroke="#4a2e10" stroke-width="1.4"/>
+    <path d="M8.5 11l3 2.5M14 6.5l1 3M21 9l-2 2.8M23.5 16l-3-.5M18 23.5l-1-3M10 21l2.5-2" stroke="#6b441a" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M21 22.5c3 1.5 5.5 2 7.5 1.2" stroke="#d9a662" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M21 22.5c3 1.5 5.5 2 7.5 1.2" stroke="#4a2e10" stroke-width="1" stroke-dasharray="2 2"/>
+  </svg>`,
+  llave: `<svg viewBox="0 0 32 32" fill="none">
+    <circle cx="9.5" cy="16" r="6.2" fill="#e8af38" stroke="#543308" stroke-width="1.6"/>
+    <circle cx="9.5" cy="16" r="2.7" fill="#0e1c2e" stroke="#543308" stroke-width="1.3"/>
+    <path d="M15.4 14h12.6a1.5 1.5 0 0 1 0 3h-2.5v4.5h-3V17h-2v3.5h-2.8V17h-2.3v-3z" fill="#f7cc54" stroke="#543308" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M16.5 15.2h10.5" stroke="#fff4b8" stroke-width="1.2" stroke-linecap="round"/>
+  </svg>`,
+  moneda: `<svg viewBox="0 0 32 32" fill="none">
+    <circle cx="16" cy="16" r="11.5" fill="#d99616" stroke="#593305" stroke-width="1.8"/>
+    <circle cx="16" cy="16" r="8.6" fill="#ffd94a" stroke="#b8760b" stroke-width="1.3"/>
+    <path d="M16 10l1.6 3.5 3.9.5-2.8 2.6.7 3.9-3.4-1.9-3.4 1.9.7-3.9-2.8-2.6 3.9-.5L16 10z" fill="#e69e17" stroke="#8c5407" stroke-width="1"/>
+    <path d="M10.5 10.5c1.5-1.5 3.3-2.3 5.5-2.3" stroke="#fff7c2" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`,
+  libro: `<svg viewBox="0 0 32 32" fill="none">
+    <rect x="6" y="4" width="20" height="24" rx="2" fill="#1d3575" stroke="#0b1536" stroke-width="1.8"/>
+    <rect x="6" y="4" width="4.5" height="24" rx="1" fill="#101f4d" stroke="#0b1536" stroke-width="1.4"/>
+    <rect x="24" y="6" width="2.2" height="20" fill="#f2e4c4"/>
+    <path d="M12.5 12c2.2 0 3.2 1.8 4.8 1.8s2.6-1.8 4.8-1.8c-1.2 2.4-1.6 4.4-4.8 5.8-3.2-1.4-3.6-3.4-4.8-5.8z" fill="#ffd83d" stroke="#5c4204" stroke-width="1"/>
+    <path d="M13 21.5h9M14.5 24h6" stroke="#ffe785" stroke-width="1.4" stroke-linecap="round"/>
+  </svg>`,
+  pluma: `<svg viewBox="0 0 32 32" fill="none">
+    <path d="M26.5 4.5C19 5.5 12.5 10.5 9.5 19l4.5 2.5c6.8-3.2 11.5-9.5 12.5-17z" fill="#f7faff" stroke="#3c4f6b" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M24 7.5L9 23.5" stroke="#b3c4de" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M21 11l-4-1.5M17.5 15l-4-1.2M14.5 18.5l-3.2-.8" stroke="#c8d8ed" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M9.5 19L5 27.5l5.5-3.5 2.5-3.5-3.5-1.5z" fill="#2b211a" stroke="#120d09" stroke-width="1.2" stroke-linejoin="round"/>
+    <circle cx="6.2" cy="26.2" r="1.1" fill="#4672c9"/>
+  </svg>`,
+  tintero: `<svg viewBox="0 0 32 32" fill="none">
+    <rect x="12" y="5" width="8" height="3.5" rx="1" fill="#c99a52" stroke="#4f330d" stroke-width="1.4"/>
+    <rect x="10.5" y="8.5" width="11" height="3.5" rx="1" fill="#2c4478" stroke="#0d1730" stroke-width="1.4"/>
+    <path d="M9 12h14l3 5.5v8a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 6 25.5v-8L9 12z" fill="#182b59" stroke="#091229" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M8.5 18h15v7.5h-15V18z" fill="#25438a"/>
+    <path d="M10.5 15.5v7.5" stroke="#78abff" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="19.5" cy="21" r="1.5" fill="#4c7ee0"/>
+  </svg>`,
+  vaso: `<svg viewBox="0 0 32 32" fill="none">
+    <path d="M7 6h18l-2.6 21H9.6L7 6z" fill="#de2a7e" stroke="#590d31" stroke-width="1.6" stroke-linejoin="round"/>
+    <rect x="6" y="4.5" width="20" height="3.2" rx="1.2" fill="#ffe86e" stroke="#6b4b08" stroke-width="1.3"/>
+    <path d="M8 12.5h16l-.5 4H8.5l-.5-4z" fill="#ffd43b"/>
+    <path d="M8.8 18.8h14.4l-.5 3.6H9.3l-.5-3.6z" fill="#45deff"/>
+    <path d="M11 9.5l1.2 14.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+  </svg>`,
+  garfio: `<svg viewBox="0 0 32 32" fill="none">
+    <path d="M16 18V12.5c0-5 3.5-7.5 6.8-7.5 2.6 0 4.2 1.8 4.2 4.2 0 2.6-2 4.3-4.6 4.1l1.2-2.4c.9-.1 1.4-.7 1.4-1.6 0-1-.7-1.7-1.9-1.7-2 0-3.7 1.5-3.7 4.9V18H16z" fill="#dce8f5" stroke="#2c3c4f" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M17.5 10.5c.8-2 2.4-3.3 4.5-3.4" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
+    <rect x="8.5" y="18" width="15" height="9.5" rx="2.5" fill="#7d4821" stroke="#361c09" stroke-width="1.6"/>
+    <rect x="10.5" y="20" width="11" height="5.5" rx="1" fill="#a86330"/>
+    <circle cx="12.5" cy="22.8" r="1" fill="#ffd95c"/><circle cx="19.5" cy="22.8" r="1" fill="#ffd95c"/>
+  </svg>`,
+  garfio_grog: `<svg viewBox="0 0 32 32" fill="none">
+    <path d="M16 18V12.5c0-5 3.5-7.5 6.8-7.5 2.6 0 4.2 1.8 4.2 4.2 0 2.6-2 4.3-4.6 4.1l1.2-2.4c.9-.1 1.4-.7 1.4-1.6 0-1-.7-1.7-1.9-1.7-2 0-3.7 1.5-3.7 4.9V18H16z" fill="#dce8f5" stroke="#2c3c4f" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M10.5 14.5c0-3 3-5.2 6.8-5.2 3.8 0 6.7 2.2 6.7 5.2 0 2.5-2.6 4-6.7 4-4.1 0-6.8-1.5-6.8-4z" fill="#46ff46" stroke="#116611" stroke-width="1.4"/>
+    <circle cx="14.5" cy="12" r="2" fill="#c9ffb3"/><circle cx="20" cy="13.5" r="1.4" fill="#b0ff99"/>
+    <circle cx="25" cy="18" r="1.8" fill="#52ff52" stroke="#126612" stroke-width="0.9"/>
+    <rect x="8.5" y="18.5" width="15" height="9" rx="2.5" fill="#7d4821" stroke="#361c09" stroke-width="1.6"/>
+    <rect x="10.5" y="20.5" width="11" height="5" rx="1" fill="#a86330"/>
+  </svg>`,
+  radiocassete: `<svg viewBox="0 0 32 32" fill="none">
+    <path d="M9 10V6.5A1.5 1.5 0 0 1 10.5 5h11A1.5 1.5 0 0 1 23 6.5V10" stroke="#9aa7b8" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="3" y="10" width="26" height="16.5" rx="2" fill="#2c3442" stroke="#0d1117" stroke-width="1.6"/>
+    <rect x="4.5" y="11.5" width="23" height="3" fill="#465266"/>
+    <rect x="11" y="12" width="10" height="2" rx="0.5" fill="#ffe055"/>
+    <circle cx="8.5" cy="20" r="4.2" fill="#151921" stroke="#6f7e94" stroke-width="1.4"/>
+    <circle cx="8.5" cy="20" r="1.6" fill="#465266"/>
+    <circle cx="23.5" cy="20" r="4.2" fill="#151921" stroke="#6f7e94" stroke-width="1.4"/>
+    <circle cx="23.5" cy="20" r="1.6" fill="#465266"/>
+    <rect x="13.5" y="16.5" width="5" height="7" rx="1" fill="#12161f" stroke="#5b6980" stroke-width="1"/>
+    <rect x="14.5" y="18.5" width="3" height="2.6" fill="#ff4242"/>
+  </svg>`,
+  llave_calavera: `<svg viewBox="0 0 32 32" fill="none">
+    <path d="M4.5 14c0-4 2.7-6.5 6.2-6.5s6.2 2.5 6.2 6.5c0 2.3-1.2 4-2.5 4.8v2.2H7v-2.2C5.7 18 4.5 16.3 4.5 14z" fill="#f5ede0" stroke="#3d3326" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="8.6" cy="14" r="1.6" fill="#141414"/><circle cx="12.8" cy="14" r="1.6" fill="#141414"/>
+    <path d="M10.7 16l-.8 1.5h1.6L10.7 16zM8.8 19v2M10.7 19v2M12.6 19v2" stroke="#3d3326" stroke-width="1.1"/>
+    <path d="M16.5 14h11.5a1.5 1.5 0 0 1 0 3h-2v4.5h-2.8V17h-2v3.5h-2.5V17h-2.2v-3z" fill="#f5c956" stroke="#543308" stroke-width="1.5" stroke-linejoin="round"/>
+  </svg>`,
+  marioneta_chico: `<svg viewBox="0 0 32 32" fill="none">
+    <path d="M9 4h14M16 2v4" stroke="#a66c32" stroke-width="2" stroke-linecap="round"/>
+    <path d="M11 4v6M21 4v6" stroke="#c8d6e5" stroke-width="0.9" stroke-dasharray="1.5 1.5"/>
+    <path d="M9.5 10.5h13l-1.5-3h-10l-1.5 3z" fill="#2e6b3a" stroke="#133319" stroke-width="1.3"/>
+    <circle cx="16" cy="13.5" r="3.8" fill="#f2c19b" stroke="#573118" stroke-width="1.3"/>
+    <path d="M13.5 15.2c1.2 1.2 3.8 1.2 5 0" stroke="#3b2111" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M10 18h12l2 8H8l2-8z" fill="#b82323" stroke="#4d0d0d" stroke-width="1.4" stroke-linejoin="round"/>
+    <rect x="13.5" y="18" width="5" height="8" fill="#255430"/>
+    <rect x="12" y="21.5" width="8" height="2" fill="#ffd859"/>
+  </svg>`,
+  marioneta_chica: `<svg viewBox="0 0 32 32" fill="none">
+    <path d="M9 4h14M16 2v4" stroke="#a66c32" stroke-width="2" stroke-linecap="round"/>
+    <path d="M11 4v6M21 4v6" stroke="#c8d6e5" stroke-width="0.9" stroke-dasharray="1.5 1.5"/>
+    <path d="M10.5 14c0-3.5 2.4-6 5.5-6s5.5 2.5 5.5 6v4h-11v-4z" fill="#b83c18" stroke="#4d1607" stroke-width="1.3"/>
+    <circle cx="16" cy="13.5" r="3.6" fill="#f5c6a3" stroke="#573118" stroke-width="1.2"/>
+    <circle cx="14.7" cy="13.2" r="0.8" fill="#1e6b3a"/><circle cx="17.3" cy="13.2" r="0.8" fill="#1e6b3a"/>
+    <path d="M11 18h10l2.2 9H8.8L11 18z" fill="#325c36" stroke="#152b17" stroke-width="1.4" stroke-linejoin="round"/>
+    <rect x="13.5" y="19" width="5" height="8" fill="#f0dcb8"/>
+    <path d="M14 19.5h4l-.6 4h-2.8l-.6-4z" fill="#9c5c26"/>
+  </svg>`,
+  doblon: `<svg viewBox="0 0 32 32" fill="none">
+    <circle cx="16" cy="16" r="11.5" fill="#d99a1e" stroke="#593506" stroke-width="1.8"/>
+    <circle cx="16" cy="16" r="8.5" fill="#ffe161" stroke="#b5770d" stroke-width="1.4"/>
+    <path d="M16 10.5v11M11 16h10" stroke="#9e6208" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="12" cy="12" r="1.2" fill="#b5770d"/><circle cx="20" cy="12" r="1.2" fill="#b5770d"/>
+    <circle cx="12" cy="20" r="1.2" fill="#b5770d"/><circle cx="20" cy="20" r="1.2" fill="#b5770d"/>
+  </svg>`,
+  panuelo: `<svg viewBox="0 0 32 32" fill="none">
+    <path d="M5 10c4-2.5 8-2 11 0 3-2 7-2.5 11 0l-2 13c-3.5-2-6.5-1.5-9 1-2.5-2.5-5.5-3-9-1L5 10z" fill="#eef9ff" stroke="#3c7399" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M16 10v14" stroke="#b8e3fa" stroke-width="1.4"/>
+    <path d="M11.5 14.5c0 0-2 2.4-2 3.8a2 2 0 0 0 4 0c0-1.4-2-3.8-2-3.8z" fill="#4cc8ff"/>
+    <path d="M21 13.5c0 0-1.7 2-1.7 3.2a1.7 1.7 0 0 0 3.4 0c0-1.2-1.7-3.2-1.7-3.2z" fill="#2aaef2"/>
+    <path d="M16.5 23.5c0 0-1.8 2.2-1.8 3.5a1.8 1.8 0 0 0 3.6 0c0-1.3-1.8-3.5-1.8-3.5z" fill="#4cc8ff"/>
+  </svg>`,
+  espada_madera: `<svg viewBox="0 0 32 32" fill="none">
+    <path d="M26.5 4.5l1 5-13.5 13.5-4-4L23.5 5.5l3-1z" fill="#d99a4e" stroke="#47270a" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M25.5 6.5l-12.5 12.5" stroke="#f7d397" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M11 16.5l4.5 4.5" stroke="#8f5522" stroke-width="1.2"/>
+    <path d="M8.5 15.5l8 8-2.2 2.2-8-8 2.2-2.2z" fill="#7d441b" stroke="#331906" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M9.5 22.5l-4.2 4.2" stroke="#c92e2e" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M9.5 22.5l-4.2 4.2" stroke="#520e0e" stroke-width="1.2" stroke-dasharray="1.6 1.6"/>
+    <circle cx="5" cy="27" r="2.3" fill="#f5c84c" stroke="#543308" stroke-width="1.3"/>
+  </svg>`
 };
 
 const DEAF_REPLIES = [

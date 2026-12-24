@@ -366,6 +366,9 @@ function drawPirateSprite(c) {
     ctx.scale(scaleX, scaleY);
   }
 
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+
   if (isKicking && images.femaleKick.complete && images.femaleKick.naturalWidth > 0) {
     const w = meta.kickW * sc;
     const h = meta.kickH * sc;
@@ -374,10 +377,12 @@ function drawPirateSprite(c) {
     const strip = c.id === "male" ? images.maleWalk : images.femaleWalk;
     if (strip.complete && strip.naturalWidth > 0) {
       const frame = Math.floor(c.strideDist / 34) % 4;
-      const sx = frame * meta.walkCellW;
+      const srcCellW = strip.naturalWidth / 4;
+      const srcCellH = strip.naturalHeight;
+      const sx = frame * srcCellW;
       const w = meta.walkCellW * sc;
       const h = meta.walkCellH * sc;
-      ctx.drawImage(strip, sx, 0, meta.walkCellW, meta.walkCellH, -w * meta.walkAnchorX, -h, w, h);
+      ctx.drawImage(strip, sx, 0, srcCellW, srcCellH, -w * meta.walkAnchorX, -h, w, h);
     }
   } else {
     const idleImg = c.id === "male" ? images.maleIdle : images.femaleIdle;
@@ -387,17 +392,20 @@ function drawPirateSprite(c) {
       const tSec = tick * 0.0166;
 
       if (c.id === "male" && maleIdleMode === "guitar") {
-        // === CAPITÁN TOCANDO EL POLLO DE GOMA COMO UNA GUITARRA (MEJORA GRÁFICA v15) ===
+        // === CAPITÁN TOCANDO EL POLLO DE GOMA COMO UNA GUITARRA (MEJORA GRÁFICA v15/v16) ===
         const rockBob = Math.abs(Math.sin(tSec * 7.8)) * 3.0 * sc;
         const rockTilt = Math.sin(tSec * 3.9) * 0.036;
         ctx.save();
         ctx.translate(0, rockBob);
         ctx.rotate(rockTilt);
 
-        // 1. Cuerpo del Capitán sin el pollo colgando (recorte x=0..76 de maleIdle)
-        const bodySrcW = 76;
-        const bodyW = bodySrcW * sc;
-        ctx.drawImage(idleImg, 0, 0, bodySrcW, 230, -w * meta.idleAnchorX, -h, bodyW, h);
+        // 1. Cuerpo del Capitán sin el pollo colgando (recorte proporcional de maleIdle HD)
+        const srcW = idleImg.naturalWidth;
+        const srcH = idleImg.naturalHeight;
+        const splitRatio = 0.65;
+        const bodySrcW = Math.round(srcW * splitRatio);
+        const bodyW = w * splitRatio;
+        ctx.drawImage(idleImg, 0, 0, bodySrcW, srcH, -w * meta.idleAnchorX, -h, bodyW, h);
 
         // 2. El pollo de goma real girado en diagonal sobre el pecho como guitarra rockera
         const strum = Math.sin(tSec * 19.0);
@@ -405,9 +413,14 @@ function drawPirateSprite(c) {
         ctx.save();
         ctx.translate(10 * sc, -112 * sc + neckBounce * 1.8 * sc);
         ctx.rotate(-1.18 + neckBounce * 0.085);
-        const chW = 32 * sc;
-        const chH = 116 * sc;
-        ctx.drawImage(idleImg, 76, 58, 32, 116, -chW * 0.5, -chH * 0.5, chW, chH);
+        const chW = 34 * sc;
+        const chH = 112 * sc;
+        ctx.drawImage(
+          idleImg,
+          bodySrcW, Math.round(srcH * 0.30),
+          srcW - bodySrcW, Math.round(srcH * 0.48),
+          -chW * 0.5, -chH * 0.5, chW, chH
+        );
         ctx.restore();
 
         ctx.lineJoin = "round";
