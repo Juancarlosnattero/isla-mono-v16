@@ -85,6 +85,14 @@ function createInitialState() {
       gotDoblon: false,
       gotPanuelo: false
     },
+    duel: {
+      knownInsults: ["starter_feo"],
+      knownComebacks: ["starter_cola"],
+      learnedFromPourata: 0,
+      learnedFromGarrapata: 0,
+      winsPourata: 0,
+      winsGarrapata: 0
+    },
     inventory: [
       { id: "pollo", name: "Pollo de goma" },
       { id: "mapa", name: "Mapa borroso" }

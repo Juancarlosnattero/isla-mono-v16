@@ -938,6 +938,17 @@ function openPourataDialogue() {
     { label: "¿Me puedes ayudar a bajar al camarote?", reply: "No", exit: false }
   ];
 
+  if (state.taken.espada_madera || hasItem("espada_madera")) {
+    pourataOptions.push({
+      label: "Te desafío a un duelo de espadas",
+      reply: "¡Ja, ja, ja! ¡Con mucho gusto! ¡Prepárate para probar mi acero y mis insultos!",
+      exit: true,
+      onExit: () => {
+        startSwordDuel("pourata");
+      }
+    });
+  }
+
   if (state.grogTapUsed && !state.taken.garfio) {
     pourataOptions.push({
       label: "¿Me dejas tu garfio? En seguida te lo devuelvo",
@@ -1091,6 +1102,17 @@ function openGarrapataDialogue() {
         { label: "¿Podemos pasar?", reply: "¡No! Estoy fregando", exit: false },
         { label: "Me piro", reply: "No me pises lo fregao", exit: true }
       ];
+
+  if (state.taken.espada_madera || hasItem("espada_madera")) {
+    garrapataOptions.unshift({
+      label: "Te desafío a un duelo de espadas",
+      reply: "¡Acepto! ¡Saca esa espada de madera y veamos de qué pasta estás hecho!",
+      exit: true,
+      onExit: () => {
+        startSwordDuel("garrapata");
+      }
+    });
+  }
 
   dialogueMenu.innerHTML = "";
   garrapataOptions.forEach((opt, idx) => {

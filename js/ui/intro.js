@@ -93,7 +93,17 @@ function syncJukeboxUI() {
   renderJukeboxPlaylist();
 }
 
+let introVideoWatchdog = null;
+
+function clearIntroVideoWatchdog() {
+  if (introVideoWatchdog) {
+    clearTimeout(introVideoWatchdog);
+    introVideoWatchdog = null;
+  }
+}
+
 function showTitleMenuOverFinalFrame() {
+  clearIntroVideoWatchdog();
   try {
     introVideo.pause();
   } catch (_) {}
@@ -108,6 +118,7 @@ function showTitleMenuOverFinalFrame() {
 }
 
 function playIntroVideo(forceUnmuted = false) {
+  clearIntroVideoWatchdog();
   // Pausar la música de fondo durante el vídeo de introducción para que no se solapen
   if (customMusicLoaded && !customMusic.paused) {
     customMusic.pause();
@@ -134,6 +145,18 @@ function playIntroVideo(forceUnmuted = false) {
     introVideo.src = INTRO_VIDEO_SRC;
   }
   try { introVideo.currentTime = 0; } catch (_) {}
+
+  // En el arranque automático, si el vídeo no empieza a avanzar en 2.5s (p. ej. panel embebido o autoplay bloqueado),
+  // mostrar directamente el menú principal sobre el fotograma de portada para evitar pantalla negra.
+  if (!forceUnmuted) {
+    introVideoWatchdog = setTimeout(() => {
+      introVideoWatchdog = null;
+      if (introPhase === "video" && (introVideo.paused || introVideo.readyState < 2 || introVideo.currentTime < 0.05)) {
+        showTitleMenuOverFinalFrame();
+      }
+    }, 2500);
+  }
+
   introVideo.muted = false;
   const p = introVideo.play();
   if (p && typeof p.catch === "function") {
@@ -352,6 +375,7 @@ function initIntroEvents() {
       e.stopPropagation();
       SFX.click();
       closeCinematicVideo(true);
+      if (typeof closeSwordDuel === "function") closeSwordDuel();
       cancelSequence();
       closeSpyglassOverlay();
       closeDialogue();

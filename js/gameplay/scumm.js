@@ -29,6 +29,7 @@ function switchActiveCharacter(newId) {
     state.chars.male.recoverTimer = 0;
   }
   cancelSequence();
+  if (typeof closeSwordDuel === "function" && duelActive) closeSwordDuel();
   closeDialogue();
 
   Object.values(state.chars).forEach((c) => {

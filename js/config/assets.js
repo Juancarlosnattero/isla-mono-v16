@@ -74,6 +74,10 @@ const EXTRA_ASSETS = {
   guardMopIdle: "./assets/images/sprites/guard_mop_idle.png",
   guardMopClean: "./assets/images/sprites/guard_mop_clean.png",
   namingPhoto: "./assets/images/ui/naming_photo.jpg",
+  duelMalePourata: "./assets/images/duels/duel_male_pourata.jpg",
+  duelFemalePourata: "./assets/images/duels/duel_female_pourata.jpg",
+  duelMaleGarrapata: "./assets/images/duels/duel_male_garrapata.jpg",
+  duelFemaleGarrapata: "./assets/images/duels/duel_female_garrapata.jpg",
 };
 
 const images = {};

@@ -28,25 +28,23 @@
       <button id="btn-music" class="tool-btn" type="button" title="Activar o pausar 'La isla del mono'">🎵 Música</button>
       <button id="btn-load-mp3" class="tool-btn" type="button" style="display:none;" title="Cambiar canción MP3">📂 MP3</button>
       <button id="btn-export-mp3" class="tool-btn active" type="button" style="display:none;" title="Guardar con MP3">💾 Guardar con MP3</button>
-      <input id="music-vol" type="range" min="0" max="1" step="0.05" value="0.5" title="Volumen de 'La isla del mono'" style="width:58px;accent-color:#f5c84c;cursor:pointer;" />
+      <input id="music-vol" type="range" min="0" max="1" step="0.05" value="0.5" title="Volumen de 'La isla del mono'" style="width:52px;accent-color:#f5c84c;cursor:pointer;" />
       <input id="mp3-input" type="file" accept="audio/mpeg,audio/mp3,audio/*" hidden />
       <audio id="custom-music" loop preload="auto"></audio>
       <button id="btn-hints" class="tool-btn" type="button" title="Resaltar elementos interactivos (también tecla Tab)">👁 Pistas</button>
-      <button id="btn-reset" class="tool-btn" type="button" title="Reiniciar la escena">↺ Reiniciar</button>
-    </div>
-
-    <!-- RETRATOS DE CAMBIO DE PERSONAJE EN LA BARRA SUPERIOR (FUERA DEL ESCENARIO) -->
-    <div id="char-switcher" role="group" aria-label="Cambiar de pirata jugable">
-      <button id="btn-char-male" class="char-card active" type="button" title="Controlar al Capitán (Chico) — Tecla Q">
-        <img src="./assets/images/ui/portrait_male.jpg" alt="Cara del pirata masculino" />
-        <span class="char-star" aria-hidden="true">★</span>
-        <span class="char-tag">Capitán</span>
-      </button>
-      <button id="btn-char-female" class="char-card" type="button" title="Controlar a la Pirata (Chica) — Tecla Q">
-        <img src="./assets/images/ui/portrait_female.jpg" alt="Cara de la pirata femenina" />
-        <span class="char-star" aria-hidden="true">★</span>
-        <span class="char-tag">Pirata</span>
-      </button>
+      <!-- RETRATOS DE CAMBIO DE PERSONAJE ARRIBA A LA DERECHA -->
+      <div id="char-switcher" role="group" aria-label="Cambiar de pirata jugable">
+        <button id="btn-char-male" class="char-card active" type="button" title="Controlar al Capitán (Chico) — Tecla Q">
+          <img src="./assets/images/ui/portrait_male.jpg" alt="Cara del pirata masculino" />
+          <span class="char-star" aria-hidden="true">★</span>
+          <span class="char-tag">Capitán</span>
+        </button>
+        <button id="btn-char-female" class="char-card" type="button" title="Controlar a la Pirata (Chica) — Tecla Q">
+          <img src="./assets/images/ui/portrait_female.jpg" alt="Cara de la pirata femenina" />
+          <span class="char-star" aria-hidden="true">★</span>
+          <span class="char-tag">Pirata</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -68,6 +66,21 @@
       <div id="pourata-nameplate">☠ Pourata</div>
       <div id="pourata-speech" aria-live="polite"></div>
       <div id="pourata-player-speech" aria-live="polite"></div>
+    </div>
+
+    <!-- DUELO DE ESPADAS E INSULTOS ESTILO MONKEY ISLAND -->
+    <div id="duel-overlay" aria-label="Duelo de espadas e insultos">
+      <img id="duel-bg-img" alt="Duelo de espadas pirata" />
+      <div id="duel-hud">
+        <span id="duel-score-player" class="duel-badge player">⚔ Tú: 0 / 3</span>
+        <span id="duel-turn-badge" class="duel-turn-pill">⚔ Duelo de insultos</span>
+        <span id="duel-score-enemy" class="duel-badge enemy">☠ Rival: 0 / 3</span>
+      </div>
+      <div id="duel-clash-flash" aria-hidden="true"></div>
+      <div id="duel-clash-word" aria-hidden="true">¡CLANG!</div>
+      <div id="duel-speech-player" class="duel-speech player" aria-live="polite"></div>
+      <div id="duel-speech-enemy" class="duel-speech enemy" aria-live="polite"></div>
+      <div id="duel-learn-banner" aria-live="polite"></div>
     </div>
 
     <!-- VISTA REDONDA DEL CATALEJO (CÍRCULO NEGRO) -->
@@ -228,8 +241,8 @@
 <!-- PANTALLA DE INTRODUCCIÓN (VÍDEO + MENÚ PRINCIPAL SOBRE EL ÚLTIMO FOTOGRAMA + MÚSICA) -->
 <div id="intro-overlay" role="dialog" aria-modal="true" aria-label="Introducción y menú principal de Isla Mono">
   <div id="intro-stage">
-    <img id="intro-final-img" alt="Isla Mono - Una Aventura de Piratas" />
-    <video id="intro-video" playsinline webkit-playsinline preload="auto"></video>
+    <img id="intro-final-img" src="./assets/media/intro_last_frame.jpg" alt="Isla Mono - Una Aventura de Piratas" />
+    <video id="intro-video" poster="./assets/media/intro_last_frame.jpg" playsinline webkit-playsinline preload="auto"></video>
 
     <div id="intro-video-hud">
       <button id="btn-unmute-intro" class="intro-hud-btn" type="button" style="display:none;">🔊 Activar sonido</button>
@@ -320,6 +333,7 @@
 <script defer src="./js/engine/movement.js"></script>
 <script defer src="./js/engine/particles.js"></script>
 <script defer src="./js/gameplay/scumm.js"></script>
+<script defer src="./js/gameplay/duel.js"></script>
 <script defer src="./js/gameplay/dialogues.js"></script>
 <script defer src="./js/gameplay/spyglass.js"></script>
 <script defer src="./js/gameplay/actions.js"></script>

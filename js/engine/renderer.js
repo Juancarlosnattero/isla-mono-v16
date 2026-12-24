@@ -867,12 +867,14 @@ function drawPourataSprite() {
 
   ctx.save();
   ctx.translate(Math.round(POURATA_NPC.x), Math.round(POURATA_NPC.y + breath));
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, -w * POURATA_NPC.anchorX, -h, w, h);
 
   // Destello ocasional en el garfio metálico plateado
   if (Math.sin(tick * 0.08) > 0.88) {
     const gx = w * (0.64 - POURATA_NPC.anchorX);
-    const gy = -h * 0.65;
+    const gy = -h * 0.62;
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(gx - 3, gy, 7, 2);
     ctx.fillRect(gx, gy - 3, 2, 7);
@@ -1004,13 +1006,13 @@ function drawGarrapataSprite() {
     const img = images.garrapataScrub;
     if (!img || !img.complete || img.naturalWidth === 0) return;
     const sc = scaleForY(GARRAPATA_NPC.scrubY) * 0.98;
-    const cellW = GARRAPATA_NPC.scrubW;
-    const cellH = GARRAPATA_NPC.scrubH;
-    const w = cellW * sc;
-    const h = cellH * sc;
+    const srcCellW = img.naturalWidth / 4;
+    const srcCellH = img.naturalHeight;
+    const w = GARRAPATA_NPC.scrubW * sc;
+    const h = GARRAPATA_NPC.scrubH * sc;
     // 4 frames animados reales de fregado agachado sobre las rodillas
     const frame = Math.floor(tick / 11) % 4;
-    const scrubDx = Math.sin(tick * 0.16) * 1.4;
+    const scrubDx = Math.sin(tick * 0.16) * 1.6;
 
     // Charco de agua jabonosa pixelado delante de la escotilla
     ctx.save();
@@ -1020,7 +1022,9 @@ function drawGarrapataSprite() {
     ctx.fill();
 
     ctx.translate(Math.round(GARRAPATA_NPC.scrubX + scrubDx), Math.round(GARRAPATA_NPC.scrubY));
-    ctx.drawImage(img, frame * cellW, 0, cellW, cellH, -w * 0.5, -h, w, h);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, frame * srcCellW, 0, srcCellW, srcCellH, -w * 0.5, -h, w, h);
 
     // Burbujitas de espuma vivas alrededor del cepillo
     const bPulse = Math.sin(tick * 0.24);
@@ -1040,16 +1044,18 @@ function drawGarrapataSprite() {
     ctx.save();
     ctx.fillStyle = "rgba(25, 12, 5, 0.4)";
     ctx.beginPath();
-    ctx.ellipse(GARRAPATA_NPC.idleX, GARRAPATA_NPC.idleY - 2, 22 * sc, 7 * sc, 0, 0, Math.PI * 2);
+    ctx.ellipse(GARRAPATA_NPC.idleX, GARRAPATA_NPC.idleY - 2, 24 * sc, 7 * sc, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.translate(Math.round(GARRAPATA_NPC.idleX), Math.round(GARRAPATA_NPC.idleY + breath));
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, -w * 0.5, -h, w, h);
 
     // Destello feliz en la moneda de oro que sostiene
     if (Math.sin(tick * 0.12) > 0.72) {
-      const mx = w * 0.40;
-      const my = -h * 0.70;
+      const mx = w * 0.38;
+      const my = -h * 0.74;
       ctx.fillStyle = "#fff8b8";
       ctx.fillRect(mx - 3, my, 7, 2);
       ctx.fillRect(mx, my - 3, 2, 7);
@@ -1160,90 +1166,105 @@ function drawPopaProps() {
     }
   }
 
-  // Espada de madera apoyada junto al poste derecho de la hamaca de Pirata Paco
+  // Espada de madera muy visible apoyada junto a la hamaca de Pirata Paco (x=382..466, y=176..308)
   if (!state.taken.espada_madera) {
-    // Sombra de contacto en las tablas de popa
-    ctx.fillStyle = "rgba(18, 9, 4, 0.48)";
+    // Halo dorado muy sutil en el suelo para destacar el objeto recogible
+    const halo = 0.24 + 0.14 * Math.sin(tick * 0.08);
+    const swordGlow = ctx.createRadialGradient(424, 246, 6, 424, 246, 56);
+    swordGlow.addColorStop(0, `rgba(255, 224, 110, ${halo.toFixed(2)})`);
+    swordGlow.addColorStop(1, "rgba(255, 210, 80, 0)");
+    ctx.fillStyle = swordGlow;
     ctx.beginPath();
-    ctx.ellipse(418, 285, 16, 4.5, 0, 0, Math.PI * 2);
+    ctx.arc(424, 246, 56, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sombra de contacto marcada sobre las tablas de popa
+    ctx.fillStyle = "rgba(14, 7, 3, 0.56)";
+    ctx.beginPath();
+    ctx.ellipse(416, 298, 26, 7, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.save();
-    ctx.translate(425, 245);
-    ctx.rotate(0.24);
+    ctx.translate(425, 242);
+    ctx.rotate(0.26);
 
-    // Contorno oscuro pixel-art de la espada de madera
-    ctx.fillStyle = "#2b1608";
-    ctx.fillRect(-5, -16, 10, 56);
+    // Contorno oscuro grueso de la espada de madera (escala grande y súper legible)
+    ctx.fillStyle = "#1c0e05";
+    ctx.fillRect(-8, -22, 16, 76);
     ctx.beginPath();
-    ctx.moveTo(-5, 40);
-    ctx.lineTo(0, 48);
-    ctx.lineTo(5, 40);
+    ctx.moveTo(-8, 54);
+    ctx.lineTo(0, 68);
+    ctx.lineTo(8, 54);
     ctx.closePath();
     ctx.fill();
 
-    // Hoja de madera tallada (roble claro con bisel y vetas)
-    ctx.fillStyle = "#c98e4b";
-    ctx.fillRect(-3.5, -14, 7, 53);
+    // Hoja ancha de madera clara de roble (destaca muchísimo sobre las tablas oscuras)
+    ctx.fillStyle = "#dfa358";
+    ctx.fillRect(-5.5, -20, 11, 73);
     ctx.beginPath();
-    ctx.moveTo(-3.5, 39);
-    ctx.lineTo(0, 45);
-    ctx.lineTo(3.5, 39);
+    ctx.moveTo(-5.5, 53);
+    ctx.lineTo(0, 63);
+    ctx.lineTo(5.5, 53);
     ctx.closePath();
     ctx.fill();
 
-    // Bisel iluminado izquierdo de la hoja
-    ctx.fillStyle = "#ebc07e";
-    ctx.fillRect(-3, -13, 3, 51);
-    // Vetas y muescas de entrenamiento en la madera
-    ctx.fillStyle = "#8a5624";
-    ctx.fillRect(-1, -4, 1.5, 12);
-    ctx.fillRect(1, 14, 1.5, 15);
-    ctx.fillRect(1.5, 5, 2, 2);
-    ctx.fillRect(-3.5, 24, 2, 2);
+    // Bisel iluminado muy claro en el filo izquierdo
+    ctx.fillStyle = "#ffe0a6";
+    ctx.fillRect(-5, -19, 4.5, 71);
+    ctx.beginPath();
+    ctx.moveTo(-5, 52);
+    ctx.lineTo(0, 61);
+    ctx.lineTo(0, 52);
+    ctx.closePath();
+    ctx.fill();
 
-    // Guarda cruzada (madera de nogal oscura + clavo de latón)
-    ctx.fillStyle = "#261206";
-    ctx.fillRect(-15, -21, 30, 8);
-    ctx.fillStyle = "#7a441e";
-    ctx.fillRect(-13.5, -19.5, 27, 5);
-    ctx.fillStyle = "#a86634";
-    ctx.fillRect(-13, -19, 26, 2);
-    ctx.fillStyle = "#f2c85b";
-    ctx.fillRect(-1.5, -18, 3, 2.5);
+    // Veta central y muescas de madera tallada
+    ctx.fillStyle = "#8c5321";
+    ctx.fillRect(0.5, -12, 2, 22);
+    ctx.fillRect(1.5, 18, 2, 26);
+    ctx.fillRect(3, 6, 3, 2.5);
+    ctx.fillRect(-5.5, 30, 3, 2.5);
 
-    // Empuñadura envuelta en cuero oscuro
-    ctx.fillStyle = "#241106";
-    ctx.fillRect(-4.5, -36, 9, 16);
-    ctx.fillStyle = "#5c3318";
-    ctx.fillRect(-3, -35, 6, 14);
-    ctx.fillStyle = "#8c5328";
-    for (let gy = -34; gy <= -23; gy += 3.5) {
-      ctx.fillRect(-3, gy, 6, 1.5);
+    // Guarda cruzada robusta de madera oscura con remache dorado
+    ctx.fillStyle = "#1c0e05";
+    ctx.fillRect(-23, -30, 46, 12);
+    ctx.fillStyle = "#6e3814";
+    ctx.fillRect(-20.5, -27.5, 41, 7);
+    ctx.fillStyle = "#b86f34";
+    ctx.fillRect(-20, -27, 40, 3);
+    ctx.fillStyle = "#ffe066";
+    ctx.fillRect(-2.5, -26, 5, 4);
+
+    // Empuñadura envuelta en tela roja pirata (altísimo contraste junto al poste)
+    ctx.fillStyle = "#1c0e05";
+    ctx.fillRect(-6.5, -52, 13, 23);
+    ctx.fillStyle = "#b82424";
+    ctx.fillRect(-4.5, -50, 9, 20);
+    ctx.fillStyle = "#e84a3c";
+    for (let gy = -49; gy <= -33; gy += 4.5) {
+      ctx.fillRect(-4.5, gy, 9, 2);
     }
 
-    // Pomo superior redondeado
-    ctx.fillStyle = "#261206";
+    // Pomo dorado brillante en la punta superior
+    ctx.fillStyle = "#1c0e05";
     ctx.beginPath();
-    ctx.arc(0, -39, 5.5, 0, Math.PI * 2);
+    ctx.arc(0, -56, 8, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#b87a38";
+    ctx.fillStyle = "#e2a936";
     ctx.beginPath();
-    ctx.arc(0, -39, 3.8, 0, Math.PI * 2);
+    ctx.arc(0, -56, 5.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#f5d08a";
-    ctx.fillRect(-2, -41, 2, 2);
+    ctx.fillStyle = "#fff3b0";
+    ctx.fillRect(-2.5, -58.5, 3, 3);
 
     ctx.restore();
 
-    // Destello sutil para hacerla fácilmente reconocible junto a la hamaca
-    const glint = 0.25 + 0.45 * Math.max(0, Math.sin(tick * 0.08));
-    if (glint > 0.42) {
-      ctx.fillStyle = `rgba(255, 244, 196, ${glint.toFixed(2)})`;
-      ctx.fillRect(421, 232, 3, 3);
-      ctx.fillRect(422, 229, 1, 9);
-      ctx.fillRect(418, 233, 9, 1);
-    }
+    // Destello estelar animado sobre la hoja para llamar la atención del jugador
+    const glint = 0.45 + 0.55 * Math.max(0, Math.sin(tick * 0.11));
+    ctx.fillStyle = `rgba(255, 250, 205, ${glint.toFixed(2)})`;
+    ctx.fillRect(419, 224, 4, 4);
+    ctx.fillRect(420.5, 218, 1.5, 16);
+    ctx.fillRect(413, 225.5, 16, 1.5);
   }
   ctx.restore();
 }

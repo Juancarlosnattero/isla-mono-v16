@@ -204,37 +204,46 @@ function initInputEvents() {
     if (spyglassActive) advanceOverlayStepNow();
   });
 
-  btnReset.addEventListener("click", () => {
-    SFX.click();
-    closeCinematicVideo(true);
-    cancelSequence();
-    closeSpyglassOverlay();
-    closeDialogue();
-    sceneFade.classList.remove("active");
-    resetGameState();
-    syncJukeboxUI();
-    tears.length = 0;
-    splashes.length = 0;
-    puddles.length = 0;
-    clickRipples.length = 0;
-    kickBursts.length = 0;
-    selectRings.length = 0;
-    sneezePuffs.length = 0;
-    grogSteam.length = 0;
-    setCupMeltAnimTimer(0);
-    idleNotes.length = 0;
-    burnSparks.length = 0;
-    resetIdleAnims();
-    setHammockTickleTimer(0);
-    if (chapterTagEl) chapterTagEl.textContent = "Cubierta · Escaleras al Camarote";
-    btnHints.classList.remove("active");
-    syncCharacterUI();
-    setVerb("Moverse", false);
-    renderInventory();
-    runSequence([
-      { who: "male", text: "¡A explorar el barco! Camina a la izquierda para ir al camarote o hasta la popa." }
-    ]);
-  });
+  if (duelOverlay) {
+    duelOverlay.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (duelActive) advanceDuelWaitNow();
+    });
+  }
+
+  if (btnReset) {
+    btnReset.addEventListener("click", () => {
+      SFX.click();
+      closeCinematicVideo(true);
+      cancelSequence();
+      closeSpyglassOverlay();
+      closeDialogue();
+      sceneFade.classList.remove("active");
+      resetGameState();
+      syncJukeboxUI();
+      tears.length = 0;
+      splashes.length = 0;
+      puddles.length = 0;
+      clickRipples.length = 0;
+      kickBursts.length = 0;
+      selectRings.length = 0;
+      sneezePuffs.length = 0;
+      grogSteam.length = 0;
+      setCupMeltAnimTimer(0);
+      idleNotes.length = 0;
+      burnSparks.length = 0;
+      resetIdleAnims();
+      setHammockTickleTimer(0);
+      if (chapterTagEl) chapterTagEl.textContent = "Cubierta · Escaleras al Camarote";
+      btnHints.classList.remove("active");
+      syncCharacterUI();
+      setVerb("Moverse", false);
+      renderInventory();
+      runSequence([
+        { who: "male", text: "¡A explorar el barco! Camina a la izquierda para ir al camarote o hasta la popa." }
+      ]);
+    });
+  }
 
   // Cualquier clic, toque, tecla o movimiento claro del ratón reinicia el temporizador de inactividad
   let lastIdleMouseX = -999;
@@ -302,6 +311,7 @@ function initInputEvents() {
       return;
     }
     if (e.key === "Escape") {
+      if (duelActive) { closeSwordDuel(); return; }
       if (spyglassActive) { closeSpyglassOverlay(); return; }
       if (state.dialogueOpen || pourataOverlay.classList.contains("visible")) {
         closeDialogue();
@@ -313,18 +323,19 @@ function initInputEvents() {
         return;
       }
     }
-    if (state.dialogueOpen && ["1", "2", "3", "4", "5", "6"].includes(e.key)) {
+    if (state.dialogueOpen && ["1", "2", "3", "4", "5", "6", "7", "8", "9"].includes(e.key)) {
       const target = dialogueMenu.querySelector(`.dlg-option[data-num="${e.key}"]`);
       if (target) target.click();
       return;
     }
-    if (e.key === " " && (state.isBusy || spyglassActive || pourataTalking)) {
+    if (e.key === " " && (state.isBusy || spyglassActive || pourataTalking || duelActive)) {
       e.preventDefault();
-      if (spyglassActive || pourataTalking) advanceOverlayStepNow();
+      if (duelActive) advanceDuelWaitNow();
+      else if (spyglassActive || pourataTalking) advanceOverlayStepNow();
       else advanceSpeechNow();
       return;
     }
-    if (!state.dialogueOpen && !spyglassActive && !pourataOverlay.classList.contains("visible")) {
+    if (!state.dialogueOpen && !spyglassActive && !duelActive && !pourataOverlay.classList.contains("visible")) {
       const k = e.key.toLowerCase();
       if (k === "q") {
         switchActiveCharacter(state.activeId === "male" ? "female" : "male");

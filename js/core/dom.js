@@ -79,5 +79,15 @@ const cinematicOverlay = document.getElementById("cinematic-overlay");
 const cinematicVideo = document.getElementById("cinematic-video");
 const btnSkipCinematic = document.getElementById("btn-skip-cinematic");
 const btnUnmuteCinematic = document.getElementById("btn-unmute-cinematic");
+const duelOverlay = document.getElementById("duel-overlay");
+const duelBgImg = document.getElementById("duel-bg-img");
+const duelScorePlayer = document.getElementById("duel-score-player");
+const duelScoreEnemy = document.getElementById("duel-score-enemy");
+const duelTurnBadge = document.getElementById("duel-turn-badge");
+const duelClashFlash = document.getElementById("duel-clash-flash");
+const duelClashWord = document.getElementById("duel-clash-word");
+const duelSpeechPlayer = document.getElementById("duel-speech-player");
+const duelSpeechEnemy = document.getElementById("duel-speech-enemy");
+const duelLearnBanner = document.getElementById("duel-learn-banner");
 
 const btnExportMp3 = document.getElementById("btn-export-mp3");

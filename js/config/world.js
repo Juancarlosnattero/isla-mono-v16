@@ -7,8 +7,8 @@ const POURATA_NPC = {
   name: "Pourata",
   x: 825,
   y: 396,
-  w: 96,
-  h: 202,
+  w: 94,
+  h: 206,
   anchorX: 0.50,
   walkTo: { x: 862, y: 428 }
 };
@@ -17,14 +17,14 @@ const GARRAPATA_NPC = {
   id: "garrapata",
   name: "Pirata Garrapata",
   scrubX: 425,
-  scrubY: 470,
-  scrubW: 184,
-  scrubH: 136,
+  scrubY: 472,
+  scrubW: 178,
+  scrubH: 144,
   scrubWalkTo: { x: 525, y: 466 },
   idleX: 505,
   idleY: 392,
-  idleW: 74,
-  idleH: 194,
+  idleW: 94,
+  idleH: 198,
   idleWalkTo: { x: 545, y: 422 }
 };
 
@@ -116,7 +116,7 @@ const CABIN_HOTSPOTS = [
 
 // Hotspots en la Popa (nueva sección al extremo izquierdo del barco, 0..960)
 const POPA_HOTSPOTS = [
-  { id: "espada_madera",    name: "Espada de madera",       x: 398, y: 196, w: 54,  h: 98,  walkTo: { x: 424, y: 342 } },
+  { id: "espada_madera",    name: "Espada de madera",       x: 382, y: 176, w: 84,  h: 132, walkTo: { x: 436, y: 348 } },
   { id: "escaleras_bodega", name: "Escaleras a la bodega",  x: 505, y: 262, w: 322, h: 158, walkTo: { x: 486, y: 432 } },
   { id: "volver_cubierta",  name: "Cubierta principal ▸",   x: 860, y: 195, w: 100, h: 330, walkTo: { x: 865, y: 454 } },
   { id: "farol_popa",       name: "Farol de popa",          x: 175, y: 36,  w: 58,  h: 92,  walkTo: { x: 220, y: 356 } }

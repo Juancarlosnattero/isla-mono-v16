@@ -68,6 +68,10 @@
   transition: opacity 0.45s ease;
 }
 
+#intro-video {
+  background: transparent;
+}
+
 #cinematic-hud {
   position: absolute;
   top: 12px;

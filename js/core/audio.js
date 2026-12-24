@@ -201,7 +201,19 @@ const SFX = {
     setTimeout(() => playTone(560, 0.24, "triangle", 0.05, 310), 560);
     setTimeout(() => this.treasureFanfare(), 820);
   },
-  nope() { playTone(190, 0.11, "square", 0.038, 130); }
+  nope() { playTone(190, 0.11, "square", 0.038, 130); },
+  swordClash() {
+    if (!sfxEnabled) return;
+    playTone(1180, 0.055, "sawtooth", 0.085, 620);
+    setTimeout(() => playTone(1640, 0.075, "triangle", 0.07, 940), 28);
+    setTimeout(() => playTone(920, 0.08, "square", 0.045, 420), 65);
+  },
+  duelWin() {
+    if (!sfxEnabled) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      setTimeout(() => playTone(f, 0.14, "triangle", 0.08), i * 85);
+    });
+  }
 };
 
 const MELODY = [
