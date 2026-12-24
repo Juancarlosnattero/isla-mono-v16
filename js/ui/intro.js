@@ -1,0 +1,326 @@
+/* =========================================================
+   INTRO DE VÍDEO, MENÚ PRINCIPAL, JUKEBOX Y PANTALLA DE NOMBRES
+   ========================================================= */
+
+import { INTRO_VIDEO_SRC } from "../config/assets.js";
+import { SFX, customMusicLoaded, setMusicEnabled } from "../core/audio.js";
+import {
+  btnHomeMenu,
+  btnJukeboxBack,
+  btnJukeboxToggle,
+  btnMenuMusic,
+  btnMenuPlay,
+  btnMenuVideoclip,
+  btnMusic,
+  btnReplayIntro,
+  btnSkipIntro,
+  btnUnmuteIntro,
+  customMusic,
+  inputNameFemale,
+  inputNameMale,
+  introOverlay,
+  introVideo,
+  introVideoHud,
+  jukeboxSeek,
+  jukeboxTimeCur,
+  jukeboxTimeTot,
+  jukeboxVol,
+  musicJukebox,
+  musicVol,
+  namingForm,
+  namingScreen,
+  titleMenuWrap,
+} from "../core/dom.js";
+import { cancelSequence, runSequence } from "../core/speech.js";
+import { savedPlayerNames, state } from "../core/state.js";
+import { closeDialogue } from "../gameplay/dialogues.js";
+import { syncCharacterUI } from "../gameplay/scumm.js";
+import { closeSpyglassOverlay } from "../gameplay/spyglass.js";
+
+export let introPhase = "video"; // "video" | "menu" | "music" | "naming" | "game"
+export let hasStartedGameOnce = false;
+
+export function fmtTimeSec(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return "00:00";
+  const s = Math.floor(sec);
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+
+export function syncJukeboxUI() {
+  const playing = customMusicLoaded && !customMusic.paused && !customMusic.ended;
+  btnJukeboxToggle.textContent = playing ? "⏸ Pausar" : "▶ Escuchar";
+  if (customMusicLoaded && Number.isFinite(customMusic.duration) && customMusic.duration > 0) {
+    jukeboxTimeTot.textContent = fmtTimeSec(customMusic.duration);
+    jukeboxTimeCur.textContent = fmtTimeSec(customMusic.currentTime);
+    jukeboxSeek.value = String((customMusic.currentTime / customMusic.duration) * 100);
+  }
+}
+
+export function showTitleMenuOverFinalFrame() {
+  try {
+    introVideo.pause();
+  } catch (_) {}
+  introPhase = "menu";
+  introVideo.classList.add("ended");
+  introVideoHud.classList.add("hidden");
+  btnUnmuteIntro.style.display = "none";
+  musicJukebox.classList.remove("visible");
+  if (namingScreen) namingScreen.classList.remove("visible");
+  titleMenuWrap.classList.add("visible");
+  introOverlay.classList.remove("hidden");
+}
+
+export function playIntroVideo(forceUnmuted = false) {
+  // Pausar la música de fondo durante el vídeo de introducción para que no se solapen
+  if (customMusicLoaded && !customMusic.paused) {
+    customMusic.pause();
+    setMusicEnabled(false);
+    btnMusic.classList.remove("active");
+    syncJukeboxUI();
+  }
+
+  if (!INTRO_VIDEO_SRC) {
+    showTitleMenuOverFinalFrame();
+    return;
+  }
+
+  introPhase = "video";
+  introOverlay.classList.remove("hidden");
+  titleMenuWrap.classList.remove("visible");
+  musicJukebox.classList.remove("visible");
+  if (namingScreen) namingScreen.classList.remove("visible");
+  introVideo.classList.remove("ended");
+  introVideoHud.classList.remove("hidden");
+  btnUnmuteIntro.style.display = "none";
+
+  if (introVideo.getAttribute("src") !== INTRO_VIDEO_SRC) {
+    introVideo.src = INTRO_VIDEO_SRC;
+  }
+  try { introVideo.currentTime = 0; } catch (_) {}
+  introVideo.muted = false;
+  const p = introVideo.play();
+  if (p && typeof p.catch === "function") {
+    p.catch(() => {
+      if (forceUnmuted) {
+        showTitleMenuOverFinalFrame();
+        return;
+      }
+      // Si el navegador bloquea autoplay con sonido, reproducir silenciado y ofrecer botón de sonido
+      introVideo.muted = true;
+      btnUnmuteIntro.style.display = "inline-block";
+      introVideo.play().catch(() => {
+        showTitleMenuOverFinalFrame();
+      });
+    });
+  }
+}
+
+export function openNamingScreen() {
+  introPhase = "naming";
+  try { introVideo.pause(); } catch (_) {}
+  titleMenuWrap.classList.remove("visible");
+  musicJukebox.classList.remove("visible");
+  if (inputNameMale) inputNameMale.value = savedPlayerNames.male || "Juancalimocho";
+  if (inputNameFemale) inputNameFemale.value = savedPlayerNames.female || "Cris";
+  if (namingScreen) namingScreen.classList.add("visible");
+  introOverlay.classList.remove("hidden");
+  setTimeout(() => {
+    if (inputNameMale) {
+      inputNameMale.focus();
+      inputNameMale.select();
+    }
+  }, 60);
+}
+
+export function confirmNamesAndStart() {
+  SFX.click();
+  const rawMale = inputNameMale ? inputNameMale.value.trim().slice(0, 20) : "";
+  const rawFemale = inputNameFemale ? inputNameFemale.value.trim().slice(0, 20) : "";
+  const maleName = rawMale || "Juancalimocho";
+  const femaleName = rawFemale || "Cris";
+
+  savedPlayerNames.male = maleName;
+  savedPlayerNames.female = femaleName;
+  state.chars.male.name = maleName;
+  state.chars.female.name = femaleName;
+  syncCharacterUI();
+
+  introPhase = "game";
+  if (namingScreen) namingScreen.classList.remove("visible");
+  musicJukebox.classList.remove("visible");
+  introOverlay.classList.add("hidden");
+
+  // Arrancar "La isla del mono" suavemente si no estaba ya sonando desde el menú Música
+  if (customMusicLoaded && customMusic.paused) {
+    setMusicEnabled(true);
+    btnMusic.classList.add("active");
+    customMusic.volume = parseFloat(musicVol.value) || 0.5;
+    customMusic.play().catch(() => {});
+    syncJukeboxUI();
+  }
+
+  hasStartedGameOnce = true;
+  state.chars.male.facing = -1;
+  state.chars.female.facing = 1;
+  setTimeout(() => {
+    runSequence([
+      {
+        who: "male",
+        text: `Soy ${maleName} y voy a ser un gran pirata`,
+        duration: 3100
+      },
+      {
+        who: "female",
+        text: `Soy ${femaleName} y me vais a comer el PIIIIII`,
+        duration: 3300,
+        onStart: () => {
+          setTimeout(() => SFX.censorBeep(), 760);
+        }
+      }
+    ]);
+  }, 360);
+}
+
+export function enterGameFromMenu() {
+  SFX.click();
+  if (!hasStartedGameOnce && namingScreen) {
+    openNamingScreen();
+    return;
+  }
+
+  introPhase = "game";
+  try { introVideo.pause(); } catch (_) {}
+  musicJukebox.classList.remove("visible");
+  if (namingScreen) namingScreen.classList.remove("visible");
+  introOverlay.classList.add("hidden");
+
+  // Arrancar "La isla del mono" suavemente si no estaba ya sonando desde el menú Música
+  if (customMusicLoaded && customMusic.paused) {
+    setMusicEnabled(true);
+    btnMusic.classList.add("active");
+    customMusic.volume = parseFloat(musicVol.value) || 0.5;
+    customMusic.play().catch(() => {});
+    syncJukeboxUI();
+  }
+}
+
+
+export function setIntroPhase(phase) {
+  introPhase = phase;
+}
+
+export function initIntroEvents() {
+  if (namingForm) {
+    namingForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      confirmNamesAndStart();
+    });
+  }
+
+  introVideo.addEventListener("ended", () => {
+    if (introPhase === "video") showTitleMenuOverFinalFrame();
+  });
+
+  introVideo.addEventListener("error", () => {
+    if (introPhase === "video") showTitleMenuOverFinalFrame();
+  });
+
+  btnSkipIntro.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    showTitleMenuOverFinalFrame();
+  });
+
+  btnUnmuteIntro.addEventListener("click", (e) => {
+    e.stopPropagation();
+    introVideo.muted = false;
+    btnUnmuteIntro.style.display = "none";
+    introVideo.play().catch(() => {});
+  });
+
+  btnReplayIntro.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    playIntroVideo(true);
+  });
+
+  btnMenuPlay.addEventListener("click", (e) => {
+    e.stopPropagation();
+    enterGameFromMenu();
+  });
+
+  btnMenuVideoclip.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+  });
+
+  btnMenuMusic.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    introPhase = "music";
+    musicJukebox.classList.add("visible");
+    syncJukeboxUI();
+  });
+
+  btnJukeboxBack.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    introPhase = "menu";
+    musicJukebox.classList.remove("visible");
+  });
+
+  btnJukeboxToggle.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    if (!customMusicLoaded) return;
+    if (customMusic.paused) {
+      setMusicEnabled(true);
+      btnMusic.classList.add("active");
+      customMusic.volume = parseFloat(jukeboxVol.value) || 0.5;
+      musicVol.value = jukeboxVol.value;
+      customMusic.play().catch(() => {});
+    } else {
+      setMusicEnabled(false);
+      btnMusic.classList.remove("active");
+      customMusic.pause();
+    }
+    syncJukeboxUI();
+  });
+
+  jukeboxSeek.addEventListener("input", () => {
+    if (customMusicLoaded && Number.isFinite(customMusic.duration) && customMusic.duration > 0) {
+      customMusic.currentTime = (parseFloat(jukeboxSeek.value) / 100) * customMusic.duration;
+      jukeboxTimeCur.textContent = fmtTimeSec(customMusic.currentTime);
+    }
+  });
+
+  jukeboxVol.addEventListener("input", () => {
+    const v = parseFloat(jukeboxVol.value) || 0.5;
+    musicVol.value = jukeboxVol.value;
+    customMusic.volume = v;
+  });
+
+  musicVol.addEventListener("input", () => {
+    jukeboxVol.value = musicVol.value;
+  });
+
+  customMusic.addEventListener("timeupdate", syncJukeboxUI);
+  customMusic.addEventListener("loadedmetadata", syncJukeboxUI);
+  customMusic.addEventListener("play", syncJukeboxUI);
+  customMusic.addEventListener("pause", syncJukeboxUI);
+
+  if (btnHomeMenu) {
+    btnHomeMenu.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.click();
+      cancelSequence();
+      closeSpyglassOverlay();
+      closeDialogue();
+      showTitleMenuOverFinalFrame();
+    });
+  }
+
+}

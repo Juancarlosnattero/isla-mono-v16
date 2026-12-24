@@ -1,0 +1,136 @@
+/* =========================================================
+   MUNDO PANORÁMICO 1520x540, NPCs, CÁMARA Y HOTSPOTS
+   ========================================================= */
+
+export const POURATA_NPC = {
+  id: "pourata",
+  name: "Pourata",
+  x: 825,
+  y: 396,
+  w: 96,
+  h: 202,
+  anchorX: 0.50,
+  walkTo: { x: 862, y: 428 }
+};
+
+export const GARRAPATA_NPC = {
+  id: "garrapata",
+  name: "Pirata Garrapata",
+  scrubX: 425,
+  scrubY: 470,
+  scrubW: 184,
+  scrubH: 136,
+  scrubWalkTo: { x: 525, y: 466 },
+  idleX: 505,
+  idleY: 392,
+  idleW: 74,
+  idleH: 194,
+  idleWalkTo: { x: 545, y: 422 }
+};
+
+export const HAMMOCK_NPC = {
+  id: "hamaca",
+  name: "Pirata Paco",
+  x: 274,
+  y: 222,
+  w: 256,
+  h: 144,
+  walkTo: { x: 274, y: 360 }
+};
+
+export const BODEGA_NPCS = {
+  cerveza: {
+    id: "grumetillo_cerveza",
+    name: "Grumetillo cervecero",
+    x: 446,
+    y: 222,
+    w: 172,
+    h: 224,
+    walkTo: { x: 422, y: 454 }
+  },
+  lechuga: {
+    id: "grumetillo_lechuga",
+    name: "Grumetillo de la lechuga",
+    x: 674,
+    y: 232,
+    w: 172,
+    h: 224,
+    walkTo: { x: 642, y: 468 }
+  }
+};
+
+export const GUARD_NPC = {
+  id: "guardia_fregona",
+  name: "Pirata de la fregona",
+  guardX: 746,
+  guardY: 424,
+  w: 184,
+  h: 248,
+  cleanW: 204,
+  cleanH: 248,
+  walkTo: { x: 604, y: 444 }
+};
+
+
+export const VIEW_W = 960;
+export const H = 540;
+export const WORLD_W = 1520;
+export const MAX_CAM_X = WORLD_W - VIEW_W; // 560
+
+export function scaleForY(y) {
+  const t = Math.max(0, Math.min(1, (y - 340) / (520 - 340)));
+  return 0.78 + t * 0.28;
+}
+
+// Hotspots en cubierta (coordenadas DEL MUNDO 0..1520)
+export const STATIC_HOTSPOTS = [
+  { id: "ir_popa",   name: "Popa (ir a la izquierda)", x: 0,    y: 230, w: 96,  h: 295, walkTo: { x: 132, y: 512 } },
+  { id: "escaleras", name: "Escaleras al camarote",    x: 96,   y: 300, w: 352, h: 196, walkTo: { x: 472, y: 452 } },
+  { id: "farol",     name: "Farol del barco",          x: 52,   y: 164, w: 66,  h: 70,  walkTo: { x: 472, y: 452 } },
+  { id: "barril",    name: "Barril de grog",           x: 564,  y: 266, w: 98,  h: 122, walkTo: { x: 618, y: 432 } },
+  { id: "cofre",     name: "Cofre",                    x: 660,  y: 304, w: 112, h: 84,  walkTo: { x: 756, y: 432 } },
+  { id: "cuerda",    name: "Cuerda",                   x: 584,  y: 374, w: 132, h: 52,  walkTo: { x: 728, y: 438 } },
+  { id: "tablon",    name: "Tablón salido",            x: 1018, y: 380, w: 112, h: 46,  walkTo: { x: 1074, y: 434 } },
+  { id: "mastil",    name: "Mástil",                   x: 1064, y: 0,   w: 62,  h: 354, walkTo: { x: 1094, y: 368 } },
+  { id: "timon",     name: "Timón",                    x: 1378, y: 188, w: 98,  h: 134, walkTo: { x: 1385, y: 356 } },
+  { id: "catalejo",  name: "Catalejo",                 x: 1408, y: 412, w: 98,  h: 40,  walkTo: { x: 1320, y: 424 } },
+  { id: "mar",       name: "Mar Caribe",               x: 775,  y: 268, w: 280, h: 66,  walkTo: { x: 910, y: 364 } }
+];
+
+// Hotspots en la Habitación del Capitán panorámica (0..1520: escritorio/loro/vela a la izq., ojo de buey y cama con peluches/marionetas a la der.)
+export const CABIN_HOTSPOTS = [
+  { id: "vaso_gracia",     name: "Vaso Fiestas de Gràcia",  x: 744,  y: 214, w: 48,  h: 60,  walkTo: { x: 734,  y: 424 } },
+  { id: "pluma",           name: "Pluma",                   x: 814,  y: 210, w: 50,  h: 64,  walkTo: { x: 760,  y: 424 } },
+  { id: "tintero",         name: "Tintero",                 x: 862,  y: 234, w: 46,  h: 50,  walkTo: { x: 775,  y: 424 } },
+  { id: "vela",            name: "Vela encendida",          x: 902,  y: 196, w: 38,  h: 78,  walkTo: { x: 868,  y: 424 } },
+  { id: "loro",            name: "Loro verde en la jaula",  x: 658,  y: 114, w: 116, h: 164, walkTo: { x: 678,  y: 406 } },
+  { id: "estanteria",      name: "Estantería de libros",    x: 222,  y: 74,  w: 196, h: 264, walkTo: { x: 320,  y: 396 } },
+  { id: "escaleras_subir", name: "Escaleras a cubierta",    x: 12,   y: 18,  w: 196, h: 392, walkTo: { x: 196,  y: 424 } },
+  { id: "mesa_capitan",    name: "Mesa del capitán",        x: 734,  y: 264, w: 220, h: 144, walkTo: { x: 750,  y: 424 } },
+  { id: "ojo_buey",        name: "Ojo de buey",             x: 1052, y: 92,  w: 108, h: 112, walkTo: { x: 1106, y: 432 } },
+  { id: "marioneta_chica", name: "Marioneta de tavernera",  x: 1144, y: 272, w: 74,  h: 108, walkTo: { x: 1162, y: 458 } },
+  { id: "marioneta_chico", name: "Marioneta de bardo",      x: 1216, y: 260, w: 86,  h: 116, walkTo: { x: 1244, y: 458 } },
+  { id: "cama_capitan",    name: "Cama con peluches",       x: 1054, y: 222, w: 396, h: 214, walkTo: { x: 1180, y: 462 } }
+];
+
+// Hotspots en la Popa (nueva sección al extremo izquierdo del barco, 0..960)
+export const POPA_HOTSPOTS = [
+  { id: "escaleras_bodega", name: "Escaleras a la bodega",  x: 505, y: 262, w: 322, h: 158, walkTo: { x: 486, y: 432 } },
+  { id: "volver_cubierta",  name: "Cubierta principal ▸",   x: 860, y: 195, w: 100, h: 330, walkTo: { x: 865, y: 454 } },
+  { id: "farol_popa",       name: "Farol de popa",          x: 175, y: 36,  w: 58,  h: 92,  walkTo: { x: 220, y: 356 } }
+];
+
+// Hotspots en la Bodega (llena de barriles de grog + puerta al pasillo de la calavera, 0..960)
+export const BODEGA_HOTSPOTS = [
+  { id: "escaleras_popa",   name: "Escaleras a Popa",       x: 52,  y: 96,  w: 256, h: 330, walkTo: { x: 235, y: 438 } },
+  { id: "grifo_grog",       name: "Barril de grog con grifo", x: 304, y: 268, w: 112, h: 118, walkTo: { x: 358, y: 430 } },
+  { id: "barriles_grog",    name: "Barriles de grog",       x: 282, y: 215, w: 210, h: 168, walkTo: { x: 375, y: 432 } },
+  { id: "puerta_bodega",    name: "Puerta del pasillo",     x: 786, y: 192, w: 112, h: 168, walkTo: { x: 826, y: 422 } }
+];
+
+// Hotspots en la nueva cámara custodiada: Pasillo de la Puerta de la Calavera (0..960)
+export const CALAVERA_HOTSPOTS = [
+  { id: "volver_bodega",    name: "Volver a la Bodega",     x: 82,  y: 142, w: 138, h: 268, walkTo: { x: 184, y: 432 } },
+  { id: "puerta_calavera",  name: "Puerta de la Calavera",  x: 730, y: 172, w: 146, h: 196, walkTo: { x: 742, y: 424 } }
+];
+

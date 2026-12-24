@@ -1,0 +1,1380 @@
+/* =========================================================
+   INTERACCIONES DE ESCENA (8 VERBOS SCUMM) E INVENTARIO
+   ========================================================= */
+
+import { nextFemaleInsult } from "../config/items.js";
+import { BODEGA_NPCS, GARRAPATA_NPC, GUARD_NPC, HAMMOCK_NPC, POURATA_NPC } from "../config/world.js";
+import { SFX } from "../core/audio.js";
+import { advanceSpeechNow, runSequence, showToast } from "../core/speech.js";
+import { getActiveChar, state } from "../core/state.js";
+import { commandLeaderWalk } from "../engine/movement.js";
+import { spawnCryBurst, spawnPickupSparkles } from "../engine/particles.js";
+import { setHammockExtraSwing } from "../engine/renderer.js";
+import {
+  candleBurnSequence,
+  fillHookWithGrogSequence,
+  giveHookGrogToHammockSequence,
+  inspectLoosePlankAction,
+  openBarrelAction,
+  openChestWithKeyAction,
+  openGrogTapAction,
+  performCry,
+  performKick,
+  transitionToScene,
+  triggerFemaleKickAnimation,
+  tryEnterCabinStairs,
+  tryInteractSkullDoor,
+  useCupOnGrogTapSequence,
+  wakeHammockWithFeatherSequence,
+  walkToTalkToCompanion,
+} from "./actions.js";
+import {
+  advanceOverlayStepNow,
+  openBatmalBookMenu,
+  openBodegaSailorDialogue,
+  openBookshelfMenu,
+  openGarrapataDialogue,
+  openMarionetaLinkMenu,
+  openWithOptionalInsult,
+  pourataTalking,
+  startPacoConversation,
+  startPourataConversation,
+} from "./dialogues.js";
+import {
+  addItem,
+  checkWetHandkerchiefUnlock,
+  clearSelectedItem,
+  hasItem,
+  highlightVerbButton,
+  removeItem,
+  renderInventory,
+  selectRings,
+  updateStatus,
+} from "./scumm.js";
+import { lookThroughPortholeSequence, spyglassActive, useSpyglassSequence } from "./spyglass.js";
+
+export function interactWithTarget(target, wx, wy) {
+  const v = state.currentVerb;
+  const activeId = state.activeId;
+  const otherId = activeId === "male" ? "female" : "male";
+  const id = target.id;
+  const name = target.name;
+
+  // ===== VERBO: MOVERSE =====
+  if (v === "Moverse") {
+    if (id === "escaleras") {
+      tryEnterCabinStairs();
+      return;
+    }
+    if (id === "escaleras_subir") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        getActiveChar().facing = -1;
+        transitionToScene("deck");
+      }, true, true);
+      return;
+    }
+    if (id === "ir_popa") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        getActiveChar().facing = -1;
+        transitionToScene("popa");
+      }, true, true);
+      return;
+    }
+    if (id === "volver_cubierta") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        getActiveChar().facing = 1;
+        transitionToScene("deck", "fromPopa");
+      }, true, true);
+      return;
+    }
+    if (id === "escaleras_bodega") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        getActiveChar().facing = 1;
+        transitionToScene("bodega");
+      }, true, true);
+      return;
+    }
+    if (id === "escaleras_popa") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        getActiveChar().facing = -1;
+        transitionToScene("popa", "fromBodega");
+      }, true, true);
+      return;
+    }
+    if (id === "puerta_bodega") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        getActiveChar().facing = 1;
+        transitionToScene("calavera");
+      }, true, true);
+      return;
+    }
+    if (id === "volver_bodega") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        getActiveChar().facing = -1;
+        transitionToScene("bodega", "fromCalavera");
+      }, true, true);
+      return;
+    }
+    if (id === "puerta_calavera") {
+      tryInteractSkullDoor(false);
+      return;
+    }
+    commandLeaderWalk(wx, wy);
+    return;
+  }
+
+  // ===== VERBO: MIRAR (OBSERVAR) =====
+  if (v === "Mirar") {
+    state.verbLocked = false;
+    clearSelectedItem();
+    if (id === "puerta_bodega") {
+      runSequence([{ who: activeId, text: "Una robusta puerta de madera en la pared de la bodega. Lleva a otra sección del barco." }]);
+      return;
+    }
+    if (id === "volver_bodega") {
+      runSequence([{ who: activeId, text: "La puerta para volver a la bodega de los barriles de grog." }]);
+      return;
+    }
+    if (id === "guardia_fregona") {
+      runSequence([{
+        who: activeId,
+        text: state.guardMopping
+          ? "Está completamente absorto pasando la fregona sobre el charco de lágrimas. ¡No aparta la vista del suelo!"
+          : "Un pirata enorme y fortachón con una fregona en la mano, vigilando la Puerta de la Calavera y obsesionado con tener el suelo seco."
+      }]);
+      return;
+    }
+    if (id === "puerta_calavera") {
+      runSequence([{
+        who: activeId,
+        text: state.skullDoorOpen
+          ? "¡La Puerta de la Calavera está abierta! Un resplandor dorado sale de su interior."
+          : !state.guardMopping
+            ? "Una imponente puerta cerrada con una calavera tallada... pero ese pirata forzudo con fregona nos impide el paso."
+            : "Una pesada puerta cerrada con llave y una enorme calavera tallada en el centro. ¡Necesita la llave de Paco!"
+      }]);
+      return;
+    }
+    if (id === "tablon") {
+      inspectLoosePlankAction();
+      return;
+    }
+    if (id === "estanteria") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        openBookshelfMenu();
+      }, false, true);
+      return;
+    }
+    if (id === "loro") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        SFX.parrotSquawk();
+        runSequence([
+          { who: activeId, text: "Un loro verde metido en una jaula dorada. Me mira la mano con demasiada hambre..." }
+        ]);
+      }, false, true);
+      return;
+    }
+    if (id === "pluma") {
+      runSequence([{ who: activeId, text: "Una elegante pluma blanca sobre la mesa del capitán. Puedo cogerla... ¡y seguro que hace unas cosquillas tremendas!" }]);
+      return;
+    }
+    if (id === "tintero") {
+      runSequence([{ who: activeId, text: "Un tintero de cristal oscuro lleno de tinta. También puedo cogerlo." }]);
+      return;
+    }
+    if (id === "mesa_capitan") {
+      const extra = (!state.taken.pluma || !state.taken.tintero)
+        ? " Encima hay un mapa, una vela... ¡y útiles de escritura!"
+        : " Encima quedan el mapa náutico y la vela parpadeando.";
+      runSequence([{ who: activeId, text: "El escritorio de roble del capitán." + extra }]);
+      return;
+    }
+    if (id === "escaleras_subir") {
+      runSequence([{ who: activeId, text: "Las escaleras de madera para volver a subir a la cubierta del barco." }]);
+      return;
+    }
+    if (id === "ir_popa") {
+      runSequence([{ who: activeId, text: "Si seguimos hacia la izquierda llegaremos a la popa del barco." }]);
+      return;
+    }
+    if (id === "volver_cubierta") {
+      runSequence([{ who: activeId, text: "El paso hacia la derecha lleva de vuelta a la cubierta principal." }]);
+      return;
+    }
+    if (id === "escaleras_bodega") {
+      runSequence([{ who: activeId, text: "Unas escaleras empinadas que bajan a la bodega. ¡Desde aquí arriba huele a grog!" }]);
+      return;
+    }
+    if (id === "escaleras_popa") {
+      runSequence([{ who: activeId, text: "Las escaleras para subir de vuelta a la popa del barco." }]);
+      return;
+    }
+    if (id === "farol_popa") {
+      runSequence([{ who: activeId, text: "Un farol de latón que ilumina la popa con luz cálida." }]);
+      return;
+    }
+    if (id === "barriles_grog" || id === "barriles_grog_d") {
+      runSequence([{ who: activeId, text: "Decenas de barriles de grog apilados hasta el techo. Huele a ron especiado y queroseno pirata." }]);
+      return;
+    }
+    if (id === "grumetillo_cerveza") {
+      runSequence([{ who: activeId, text: "Un grumetillo vestido de marinero disfrutando de una enorme jarra de cerveza espumosa." }]);
+      return;
+    }
+    if (id === "grumetillo_lechuga") {
+      runSequence([{ who: activeId, text: "Un grumetillo vestido de marinero comiéndose un plato de lechuga fresca con total concentración." }]);
+      return;
+    }
+    if (id === "garrapata") {
+      runSequence([{
+        who: activeId,
+        text: state.garrapataBribed
+          ? "Pirata Garrapata está feliz admirando su moneda de oro y nos deja pasar."
+          : "Es el Pirata Garrapata, fregando la entrada de la escotilla con mucha mala leche."
+      }]);
+      return;
+    }
+    if (id === "pourata") {
+      runSequence([{ who: activeId, text: "Pourata, con su pañuelo de calavera, sus gafas y ese reluciente garfio." }]);
+      return;
+    }
+    if (id === "vaso_gracia") {
+      runSequence([{ who: activeId, text: "Un vaso reutilizable de plástico de las Fiestas de Gràcia. ¡Qué joya fiestera, me lo puedo llevar!" }]);
+      return;
+    }
+    if (id === "ojo_buey") {
+      lookThroughPortholeSequence();
+      return;
+    }
+    if (id === "vela") {
+      candleBurnSequence();
+      return;
+    }
+    if (id === "cama_capitan") {
+      runSequence([{ who: activeId, text: "La cama del capitán... ¡está repleta de peluches y hay dos marionetas muy sospechosas encima!" }]);
+      return;
+    }
+    if (id === "marioneta_chico") {
+      runSequence([{ who: activeId, text: "Una marioneta de bardo barbudo con boina verde con pluma, capa roja y laúd. ¡Se parece muchísimo a alguien!" }]);
+      return;
+    }
+    if (id === "marioneta_chica") {
+      runSequence([{ who: activeId, text: "Una marioneta de tavernera pelirroja con vestido verde, delantal blanco y una jarra de cerveza espumosa." }]);
+      return;
+    }
+    if (id === "grifo_grog") {
+      runSequence([{
+        who: activeId,
+        text: state.grogTapOpen
+          ? "El grifo está abierto y el grog verde sigue fundiendo los tablones del suelo."
+          : "Un enorme barril de grog con un reluciente grifo de latón. ¡Se puede abrir!"
+      }]);
+      return;
+    }
+    if (id === "hamaca") {
+      runSequence([{
+        who: activeId,
+        text: state.hammockGivenGrog
+          ? "Pirata Paco está en la gloria en su hamaca con camisa hawaiana después de beberse su trago de grog."
+          : state.hammockAwake
+            ? "Pirata Paco ya está despierto en su hamaca, con camisa de flores rojas y ganas de un buen trago de grog."
+            : "Un pirata con camisa hawaiana echándose una siesta legendaria en su hamaca en popa. Tal vez unas cosquillas en la nariz con una pluma lo despierten..."
+      }]);
+      return;
+    }
+    if (id === "cofre") {
+      runSequence([{
+        who: activeId,
+        text: state.chestOpened
+          ? "Un cofre ya abierto. Solo escondía aquella solitaria moneda."
+          : "Un cofre cerrado con un gran candado. Seguro que se abre con una llave."
+      }]);
+      return;
+    }
+    if (id === "barril") {
+      runSequence([{
+        who: activeId,
+        text: state.barrelOpen
+          ? "El barril ya está abierto y sin su tesoro rojiblanco."
+          : "Un barril de grog sospechosamente cerrado. Habría que abrirlo."
+      }]);
+      return;
+    }
+    if (id === "escaleras") {
+      runSequence([{
+        who: activeId,
+        text: state.garrapataBribed
+          ? "¡El paso está libre! Estas escaleras llevan a la habitación del capitán."
+          : "Bajan a la habitación del capitán, pero el Pirata Garrapata está fregando en medio."
+      }]);
+      return;
+    }
+    runSequence([{ who: activeId, text: `Parece un buen ejemplar de ${name.toLowerCase()}.` }]);
+    return;
+  }
+
+  // ===== VERBO: DAR (OBJETO DEL INVENTARIO A UN PERSONAJE) =====
+  if (v === "Dar") {
+    if (!state.selectedItem) {
+      SFX.nope();
+      runSequence([{ who: activeId, text: "Primero selecciona un objeto del inventario para poder dárselo." }]);
+      return;
+    }
+    const givenItem = { ...state.selectedItem };
+    state.verbLocked = false;
+    clearSelectedItem();
+    highlightVerbButton("Moverse");
+
+    // Nunca regalar el pollo de goma a nadie
+    if (givenItem.id === "pollo") {
+      SFX.chicken();
+      runSequence([
+        { who: "male", text: "No pienso darle mi pollo. Es mío" }
+      ]);
+      return;
+    }
+
+    if (id === "garrapata") {
+      const walkSpot = state.garrapataBribed ? GARRAPATA_NPC.idleWalkTo : GARRAPATA_NPC.scrubWalkTo;
+      commandLeaderWalk(walkSpot.x, walkSpot.y, () => {
+        getActiveChar().facing = -1;
+        if (givenItem.id === "garfio_grog") {
+          SFX.nope();
+          runSequence([
+            { who: activeId, text: "¿Quieres un trago de grog del garfio, Pirata Garrapata?" },
+            { who: "garrapata", text: "Yo no bebo ese veneno", duration: 2200 }
+          ]);
+        } else if (givenItem.id === "moneda" && !state.garrapataBribed) {
+          removeItem("moneda");
+          state.garrapataBribed = true;
+          SFX.coinClink();
+          setTimeout(() => SFX.treasureFanfare(), 160);
+          spawnPickupSparkles(GARRAPATA_NPC.scrubX, GARRAPATA_NPC.scrubY - 55, false);
+          runSequence([
+            { who: activeId, text: "Toma esta moneda de oro, Pirata Garrapata. ¿Nos dejas pasar?" },
+            {
+              who: "garrapata",
+              text: "¡Ooh, una moneda reluciente! Dejo de fregar ahora mismo... ¡Paso libre hacia la habitación del capitán!",
+              duration: 3200
+            }
+          ], () => {
+            showToast("★ ¡Paso libre! Haz clic en las escaleras para bajar a la Habitación del Capitán ★");
+          });
+        } else {
+          SFX.nope();
+          runSequence([
+            { who: activeId, text: `¿Quieres ${givenItem.name.toLowerCase()}, Pirata Garrapata?` },
+            { who: "garrapata", text: "No me interesa", duration: 1900 }
+          ]);
+        }
+      }, false, true);
+      return;
+    }
+
+    if (id === "pourata") {
+      commandLeaderWalk(POURATA_NPC.walkTo.x, POURATA_NPC.walkTo.y, () => {
+        getActiveChar().facing = -1;
+        if (givenItem.id === "garfio_grog") {
+          if (state.hammockGivenGrog && !state.hookReturnedToPourata) {
+            startPourataConversation();
+          } else {
+            SFX.nope();
+            runSequence([
+              { who: activeId, text: "¿Quieres probar este grog en tu garfio, Pourata?" },
+              { who: "pourata", text: "Yo no bebo ese veneno", duration: 2200 }
+            ]);
+          }
+        } else if (givenItem.id === "garfio") {
+          runSequence([
+            { who: activeId, text: "Toma tu garfio, Pourata..." },
+            { who: "pourata", text: "Quédatelo un poco más, escoria. ¡Yo tengo prisa cero!" }
+          ]);
+        } else {
+          runSequence([
+            { who: activeId, text: `¿Te interesa ${givenItem.name.toLowerCase()}, Pourata?` },
+            { who: "pourata", text: "Guárdatelo, escoria.", duration: 1800 }
+          ]);
+        }
+      }, false, true);
+      return;
+    }
+
+    if (id === "hamaca") {
+      if (givenItem.id === "garfio_grog") {
+        giveHookGrogToHammockSequence();
+        return;
+      }
+      if (givenItem.id === "pluma") {
+        wakeHammockWithFeatherSequence();
+        return;
+      }
+      commandLeaderWalk(HAMMOCK_NPC.walkTo.x, HAMMOCK_NPC.walkTo.y, () => {
+        getActiveChar().facing = -1;
+        if (!state.hammockAwake) {
+          runSequence([
+            { who: activeId, text: `Oye, ¿quieres ${givenItem.name.toLowerCase()}?` },
+            { who: "hamaca", text: "Zzz... (ni se inmuta)", duration: 1900 }
+          ]);
+        } else if (!state.hammockGivenGrog) {
+          runSequence([
+            { who: activeId, text: `¿Te sirve ${givenItem.name.toLowerCase()}, Paco?` },
+            { who: "hamaca", text: "No quiero eso... ¡Lo que necesito es un buen trago de grog!" }
+          ]);
+        } else {
+          runSequence([
+            { who: activeId, text: `¿Quieres ${givenItem.name.toLowerCase()}, Paco?` },
+            { who: "hamaca", text: "No gracias, con aquel trago de grog ya soy el pirata más feliz de los siete mares." }
+          ]);
+        }
+      }, false, true);
+      return;
+    }
+
+    if (id === "grumetillo_cerveza") {
+      commandLeaderWalk(BODEGA_NPCS.cerveza.walkTo.x, BODEGA_NPCS.cerveza.walkTo.y, () => {
+        getActiveChar().facing = 1;
+        if (givenItem.id === "garfio_grog") {
+          SFX.nope();
+          runSequence([
+            { who: activeId, text: "¿Te apetece un trago de grog de este garfio?" },
+            { who: "cerveza", text: "Yo no bebo ese veneno", duration: 2200 }
+          ]);
+        } else {
+          runSequence([
+            { who: activeId, text: `¿Te interesa ${givenItem.name.toLowerCase()}?` },
+            { who: "cerveza", text: "Si no es otra jarra de cerveza bien fría, ¡quédatelo!", duration: 2200 }
+          ]);
+        }
+      }, false, true);
+      return;
+    }
+
+    if (id === "grumetillo_lechuga") {
+      commandLeaderWalk(BODEGA_NPCS.lechuga.walkTo.x, BODEGA_NPCS.lechuga.walkTo.y, () => {
+        getActiveChar().facing = 1;
+        if (givenItem.id === "garfio_grog") {
+          SFX.nope();
+          runSequence([
+            { who: activeId, text: "¿Quieres probar un trago de grog?" },
+            { who: "lechuga", text: "Yo no bebo ese veneno", duration: 2200 }
+          ]);
+        } else {
+          runSequence([
+            { who: activeId, text: `¿Quieres ${givenItem.name.toLowerCase()}?` },
+            { who: "lechuga", text: "¿Eso lleva calorías? Mejor sigo con mi plato de lechuga fresca.", duration: 2200 }
+          ]);
+        }
+      }, false, true);
+      return;
+    }
+
+    if (id === "guardia_fregona") {
+      commandLeaderWalk(Math.min(state.guardX - 92, 608), 444, () => {
+        getActiveChar().facing = state.guardX >= getActiveChar().x ? 1 : -1;
+        if (givenItem.id === "garfio_grog") {
+          SFX.nope();
+          runSequence([
+            { who: activeId, text: "¿Te apetece un trago de grog, grandullón?" },
+            { who: "guardia", text: "Yo no bebo ese veneno", duration: 2200 }
+          ]);
+        } else if (state.guardMopping) {
+          runSequence([
+            { who: activeId, text: `Oye, ¿te interesa ${givenItem.name.toLowerCase()}?` },
+            { who: "guardia", text: "¡Ahora no me distraigas! ¡Tengo que limpiar este maldito charco de agua!", duration: 2400 }
+          ]);
+        } else {
+          runSequence([
+            { who: activeId, text: `¿Te interesa ${givenItem.name.toLowerCase()}?` },
+            { who: "guardia", text: "No quiero nada. Tengo el suelo seco, que siga así", duration: 2300 }
+          ]);
+        }
+      }, false, true);
+      return;
+    }
+
+    if (id === otherId) {
+      if (givenItem.id === "garfio_grog") {
+        SFX.nope();
+        runSequence([
+          { who: activeId, text: "¿Quieres un sorbito de grog del garfio?" },
+          { who: otherId, text: "Yo no bebo ese veneno", duration: 2200 }
+        ]);
+      } else {
+        runSequence([
+          { who: activeId, text: `Toma, guárdame ${givenItem.name.toLowerCase()}.` },
+          { who: otherId, text: otherId === "female" ? "¿Qué? ¡Llévalo tú, que ya tenemos inventario compartido!" : "¡Si compartimos bolsillo, capitana!" }
+        ]);
+      }
+      return;
+    }
+
+    SFX.nope();
+    runSequence([{ who: activeId, text: `No puedo darle ${givenItem.name.toLowerCase()} a ${name.toLowerCase()}.` }]);
+    return;
+  }
+
+  // ===== VERBO: ABRIR =====
+  if (v === "Abrir") {
+    if (id === "puerta_bodega") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        getActiveChar().facing = 1;
+        transitionToScene("calavera");
+      }, true, true);
+      return;
+    }
+    if (id === "volver_bodega") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        getActiveChar().facing = -1;
+        transitionToScene("bodega", "fromCalavera");
+      }, true, true);
+      return;
+    }
+    if (id === "puerta_calavera") {
+      tryInteractSkullDoor(false);
+      return;
+    }
+    if (id === "ojo_buey") {
+      lookThroughPortholeSequence();
+      return;
+    }
+    if (id === "vela") {
+      candleBurnSequence();
+      return;
+    }
+    if (id === "barril") {
+      openBarrelAction();
+      return;
+    }
+    if (id === "grifo_grog") {
+      openGrogTapAction();
+      return;
+    }
+    if (id === "cofre") {
+      openChestWithKeyAction();
+      return;
+    }
+    if (id === "tablon") {
+      inspectLoosePlankAction();
+      return;
+    }
+    if (id === "escaleras") {
+      tryEnterCabinStairs();
+      return;
+    }
+    if (id === "escaleras_subir") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => transitionToScene("deck"), true, true);
+      return;
+    }
+    if (id === "ir_popa") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => transitionToScene("popa"), true, true);
+      return;
+    }
+    if (id === "volver_cubierta") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => transitionToScene("deck", "fromPopa"), true, true);
+      return;
+    }
+    if (id === "escaleras_bodega") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => transitionToScene("bodega"), true, true);
+      return;
+    }
+    if (id === "escaleras_popa") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => transitionToScene("popa", "fromBodega"), true, true);
+      return;
+    }
+    if (id === "barriles_grog" || id === "barriles_grog_d") {
+      state.verbLocked = false;
+      SFX.nope();
+      runSequence([{ who: activeId, text: "Esos barriles están sellados, pero el de delante tiene un grifo de latón que sí se puede abrir." }]);
+      return;
+    }
+    if (id === "loro") {
+      state.verbLocked = false;
+      SFX.parrotSquawk();
+      runSequence([{ who: activeId, text: "¡Ni hablar! No quiero acabar como Pourata." }]);
+      return;
+    }
+    state.verbLocked = false;
+    clearSelectedItem();
+    SFX.nope();
+    runSequence([{ who: activeId, text: `No veo cómo abrir ${name.toLowerCase()}.` }]);
+    return;
+  }
+
+  // ===== VERBO: LLORAR =====
+  if (v === "Llorar") {
+    state.verbLocked = false;
+    clearSelectedItem();
+    performCry(id);
+    return;
+  }
+
+  // ===== VERBO: PATEAR =====
+  if (v === "Patear") {
+    clearSelectedItem();
+    if (id === "guardia_fregona") {
+      state.verbLocked = false;
+      SFX.nope();
+      runSequence([{
+        who: "female",
+        text: state.guardMopping
+          ? "Mejor lo dejo limpiando el charco tan concentrado, con esos bíceps no conviene provocarlo."
+          : "Con esos músculos y esa fregona, ni loca le doy una patada a él... aunque igual a mi compañero sí."
+      }]);
+      return;
+    }
+    if (id === "pourata") {
+      commandLeaderWalk(POURATA_NPC.walkTo.x, POURATA_NPC.walkTo.y, () => {
+        state.verbLocked = false;
+        getActiveChar().facing = -1;
+        triggerFemaleKickAnimation("¡CLANG!", false);
+        runSequence([
+          { who: "female", text: "¡Oye! Ese garfio suyo impone demasiado para patearle de verdad." }
+        ]);
+      }, false, true);
+      return;
+    }
+    if (id === "garrapata") {
+      const ws = state.garrapataBribed ? GARRAPATA_NPC.idleWalkTo : GARRAPATA_NPC.scrubWalkTo;
+      commandLeaderWalk(ws.x, ws.y, () => {
+        state.verbLocked = false;
+        getActiveChar().facing = -1;
+        triggerFemaleKickAnimation("¡SPLASH!", false);
+        runSequence([
+          { who: "garrapata", text: "¡EH! ¡Que me tiras el cubo de agua y me pisas lo fregao!" }
+        ]);
+      }, false, true);
+      return;
+    }
+    if (id === "grumetillo_cerveza" || id === "grumetillo_lechuga") {
+      state.verbLocked = false;
+      SFX.nope();
+      runSequence([{ who: "female", text: "Deja en paz a los grumetillos, bastante tienen con su cerveza y su lechuga." }]);
+      return;
+    }
+    performKick(target);
+    return;
+  }
+
+  // ===== VERBO: USAR =====
+  if (v === "Usar") {
+    const usedItem = state.selectedItem ? { ...state.selectedItem } : null;
+    state.verbLocked = false;
+    clearSelectedItem();
+    highlightVerbButton("Moverse");
+
+    if (usedItem) {
+      if (usedItem.id === "llave_calavera" && id === "puerta_calavera") {
+        tryInteractSkullDoor(true);
+        return;
+      }
+      if (usedItem.id === "llave" && id === "puerta_calavera") {
+        SFX.nope();
+        runSequence([{ who: activeId, text: "Esta llave oxidada no encaja aquí. ¡Solo sirve la llave con forma de calavera de Paco!" }]);
+        return;
+      }
+      if (usedItem.id === "vaso" && (id === "grifo_grog" || id === "barriles_grog" || id === "barriles_grog_d")) {
+        useCupOnGrogTapSequence();
+        return;
+      }
+      if (usedItem.id === "garfio" && (id === "grifo_grog" || id === "barriles_grog" || id === "barriles_grog_d")) {
+        fillHookWithGrogSequence();
+        return;
+      }
+      if (usedItem.id === "garfio_grog" && id === "hamaca") {
+        giveHookGrogToHammockSequence();
+        return;
+      }
+      if (usedItem.id === "pluma" && id === "hamaca") {
+        wakeHammockWithFeatherSequence();
+        return;
+      }
+      if (usedItem.id === "llave" && id === "cofre") {
+        openChestWithKeyAction();
+        return;
+      }
+      if (usedItem.id === "moneda" && id === "garrapata") {
+        // Por comodidad, usar la moneda en Garrapata equivale a dársela
+        state.selectedItem = usedItem;
+        state.currentVerb = "Dar";
+        interactWithTarget(target, wx, wy);
+        return;
+      }
+      if (id === "garrapata") {
+        const ws = state.garrapataBribed ? GARRAPATA_NPC.idleWalkTo : GARRAPATA_NPC.scrubWalkTo;
+        commandLeaderWalk(ws.x, ws.y, () => {
+          getActiveChar().facing = -1;
+          SFX.nope();
+          runSequence([{ who: "garrapata", text: "No me interesa", duration: 1800 }]);
+        }, false, true);
+        return;
+      }
+      SFX.nope();
+      runSequence([{ who: activeId, text: `No veo cómo usar ${usedItem.name.toLowerCase()} con ${name.toLowerCase()}.` }]);
+      return;
+    }
+
+    if (id === "puerta_bodega") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => transitionToScene("calavera"), true, true);
+      return;
+    }
+    if (id === "volver_bodega") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => transitionToScene("bodega", "fromCalavera"), true, true);
+      return;
+    }
+    if (id === "puerta_calavera") {
+      tryInteractSkullDoor(false);
+      return;
+    }
+
+    if (id === "ojo_buey") {
+      lookThroughPortholeSequence();
+      return;
+    }
+    if (id === "vela") {
+      candleBurnSequence();
+      return;
+    }
+    if (id === "grifo_grog") {
+      openGrogTapAction();
+      return;
+    }
+    if (id === "hamaca" && state.hammockAwake && hasItem("garfio_grog")) {
+      giveHookGrogToHammockSequence();
+      return;
+    }
+    if (id === "hamaca" && hasItem("pluma") && !state.hammockAwake) {
+      wakeHammockWithFeatherSequence();
+      return;
+    }
+    if (id === "escaleras") {
+      tryEnterCabinStairs();
+      return;
+    }
+    if (id === "escaleras_subir") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => transitionToScene("deck"), true, true);
+      return;
+    }
+    if (id === "ir_popa") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => transitionToScene("popa"), true, true);
+      return;
+    }
+    if (id === "volver_cubierta") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => transitionToScene("deck", "fromPopa"), true, true);
+      return;
+    }
+    if (id === "escaleras_bodega") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => transitionToScene("bodega"), true, true);
+      return;
+    }
+    if (id === "escaleras_popa") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => transitionToScene("popa", "fromBodega"), true, true);
+      return;
+    }
+    if (id === "cofre" && hasItem("llave") && !state.chestOpened) {
+      openChestWithKeyAction();
+      return;
+    }
+    if (id === "catalejo" && !state.taken.catalejo) {
+      runSequence([{ who: activeId, text: "Primero tengo que coger el catalejo para poder usarlo." }]);
+      return;
+    }
+    if (id === "barril" && !state.barrelOpen) {
+      openBarrelAction();
+      return;
+    }
+    SFX.nope();
+    runSequence([{ who: activeId, text: `No sé cómo usar ${name.toLowerCase()} así directamente.` }]);
+    return;
+  }
+
+  // ===== VERBO: HABLAR / INSULTAR =====
+  if (v === "Hablar" || v === "Insultar") {
+    const isInsult = v === "Insultar" || activeId === "female";
+    state.verbLocked = false;
+    clearSelectedItem();
+    if (id === "guardia_fregona") {
+      SFX.click();
+      const walkX = Math.max(210, Math.min(state.guardX - 96, GUARD_NPC.walkTo.x));
+      commandLeaderWalk(walkX, GUARD_NPC.walkTo.y, () => {
+        getActiveChar().facing = state.guardX >= getActiveChar().x ? 1 : -1;
+        const opener = isInsult ? nextFemaleInsult() + " " : "";
+        if (!state.guardMopping) {
+          runSequence([
+            { who: activeId, text: opener + "Hola, grandullón... ¿nos dejas pasar por esa puerta?" },
+            { who: "guardia", text: "Tengo el suelo seco, que siga así", duration: 2400 }
+          ]);
+        } else {
+          runSequence([
+            { who: activeId, text: opener + "¿Qué tal va esa limpieza del charco?" },
+            { who: "guardia", text: "¡Ahora no me hables! ¡Tengo que limpiar este maldito charco de agua!", duration: 2400 }
+          ]);
+        }
+      }, false, true);
+      return;
+    }
+    if (id === "garrapata") {
+      SFX.click();
+      const active = getActiveChar();
+      const gx = state.garrapataBribed ? GARRAPATA_NPC.idleX : GARRAPATA_NPC.scrubX;
+      const gy = state.garrapataBribed ? GARRAPATA_NPC.idleY : GARRAPATA_NPC.scrubY;
+      const walkSpot = state.garrapataBribed ? GARRAPATA_NPC.idleWalkTo : GARRAPATA_NPC.scrubWalkTo;
+      if (Math.hypot(active.x - gx, active.y - gy) <= 155) {
+        active.moving = false;
+        active.speedCur = 0;
+        active.facing = gx >= active.x ? 1 : -1;
+        openWithOptionalInsult(() => openGarrapataDialogue());
+      } else {
+        commandLeaderWalk(walkSpot.x, walkSpot.y, () => {
+          active.facing = gx >= active.x ? 1 : -1;
+          openWithOptionalInsult(() => openGarrapataDialogue());
+        }, false, true);
+      }
+      return;
+    }
+    if (id === "pourata") {
+      SFX.click();
+      // Si llevamos el garfio lleno de grog antes de dárselo a Paco, ni nos acercamos a hablarle
+      if (hasItem("garfio_grog") && !state.hammockGivenGrog) {
+        startPourataConversation();
+        return;
+      }
+      const active = getActiveChar();
+      if (Math.hypot(active.x - POURATA_NPC.x, active.y - POURATA_NPC.y) <= 130) {
+        active.moving = false;
+        active.speedCur = 0;
+        active.facing = POURATA_NPC.x >= active.x ? 1 : -1;
+        startPourataConversation();
+      } else {
+        commandLeaderWalk(POURATA_NPC.walkTo.x, POURATA_NPC.walkTo.y, () => {
+          active.facing = POURATA_NPC.x >= active.x ? 1 : -1;
+          startPourataConversation();
+        }, false, true);
+      }
+      return;
+    }
+    if (id === "grumetillo_cerveza") {
+      SFX.click();
+      const active = getActiveChar();
+      const npc = BODEGA_NPCS.cerveza;
+      if (Math.hypot(active.x - (npc.x + npc.w * 0.5), active.y - (npc.y + npc.h)) <= 165) {
+        active.moving = false;
+        active.speedCur = 0;
+        active.facing = npc.x + npc.w * 0.5 >= active.x ? 1 : -1;
+        openWithOptionalInsult(() => openBodegaSailorDialogue("cerveza"));
+      } else {
+        commandLeaderWalk(npc.walkTo.x, npc.walkTo.y, () => {
+          active.facing = npc.x + npc.w * 0.5 >= active.x ? 1 : -1;
+          openWithOptionalInsult(() => openBodegaSailorDialogue("cerveza"));
+        }, false, true);
+      }
+      return;
+    }
+    if (id === "grumetillo_lechuga") {
+      SFX.click();
+      const active = getActiveChar();
+      const npc = BODEGA_NPCS.lechuga;
+      if (Math.hypot(active.x - (npc.x + npc.w * 0.5), active.y - (npc.y + npc.h)) <= 165) {
+        active.moving = false;
+        active.speedCur = 0;
+        active.facing = npc.x + npc.w * 0.5 >= active.x ? 1 : -1;
+        openWithOptionalInsult(() => openBodegaSailorDialogue("lechuga"));
+      } else {
+        commandLeaderWalk(npc.walkTo.x, npc.walkTo.y, () => {
+          active.facing = npc.x + npc.w * 0.5 >= active.x ? 1 : -1;
+          openWithOptionalInsult(() => openBodegaSailorDialogue("lechuga"));
+        }, false, true);
+      }
+      return;
+    }
+    if (id === "hamaca") {
+      SFX.click();
+      commandLeaderWalk(HAMMOCK_NPC.walkTo.x, HAMMOCK_NPC.walkTo.y, () => {
+        getActiveChar().facing = -1;
+        if (!state.hammockAwake) {
+          const opener = isInsult ? nextFemaleInsult() + " " : "";
+          setHammockExtraSwing(0.03);
+          runSequence([
+            { who: activeId, text: opener + "¡Eh! ¡Tú, el de la hamaca! ¡Despierta!" },
+            { who: "hamaca", text: "Zzz... zzz...", duration: 1700 },
+            { who: activeId, text: "No hace ni caso porque está profundamente dormido. Tal vez con una pluma podría hacerle cosquillas..." }
+          ]);
+        } else {
+          setHammockExtraSwing(0.04);
+          startPacoConversation();
+        }
+      }, false, true);
+      return;
+    }
+    if (id === otherId) {
+      SFX.click();
+      walkToTalkToCompanion();
+      return;
+    }
+    if (id === "loro") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (activeId === "male") {
+          runSequence([
+            { who: "male", text: "Hola, lorito..." },
+            { who: "loro", text: "¿Qué?", duration: 1650 },
+            {
+              who: "male",
+              text: "Me recuerda a alguien",
+              duration: 2600,
+              onStart: () => {
+                const m = state.chars.male;
+                m.facing = 1;
+                m.hearBounce = 0.28;
+                selectRings.push({ x: m.x, y: m.y, life: 26, maxLife: 26 });
+              }
+            }
+          ]);
+        } else {
+          runSequence([
+            { who: "female", text: `${nextFemaleInsult()} ¡Pajarraco verde!` },
+            { who: "loro", text: "¡RRRK! ¡Como metas la mano te dejo igual que a Pourata! ¡RRRK!" }
+          ]);
+        }
+      }, false, true);
+      return;
+    }
+    if (id === "pollo") {
+      SFX.chicken();
+      runSequence([
+        { who: activeId, text: isInsult ? `${nextFemaleInsult()} ¡Pollo de goma inútil!` : "Dime, pollo de goma... ¿dónde escondieron el tesoro?" },
+        { who: activeId, text: "*...silencio de goma.*" }
+      ]);
+      return;
+    }
+    if (id === "escaleras") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        runSequence([{ who: activeId, text: (isInsult ? nextFemaleInsult() + " " : "") + "¡¿Hay alguien abajo en el camarote?! ...Solo se oye un loro verde graznando." }]);
+      }, false);
+      return;
+    }
+    if (id === "timon") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        runSequence([
+          { who: activeId, text: isInsult ? `${nextFemaleInsult()} ¡Gira bien, timón de madera!` : "Hola, timón. ¿Ponemos rumbo a Isla Mêlée?" },
+          { who: otherId, text: otherId === "female" ? "¿Qué?" : "¡Rumbo firme, capitana!" }
+        ]);
+      }, false);
+      return;
+    }
+    if (id === "self") {
+      runSequence([
+        { who: activeId, text: activeId === "male" ? "¡Qué elegancia la mía paseando por el barco!" : "Soy la pirata más temible y malhablada de este barco." },
+        { who: otherId, text: otherId === "female" ? "¿Qué?" : "¡Totalmente de acuerdo!" }
+      ]);
+      return;
+    }
+    runSequence([{
+      who: activeId,
+      text: isInsult
+        ? `${nextFemaleInsult()} ...Aunque insultar a ${name.toLowerCase()} no sirve de mucho.`
+        : `No creo que ${name.toLowerCase()} me vaya a responder.`
+    }]);
+    return;
+  }
+
+  // ===== VERBO: COGER =====
+  if (v === "Coger") {
+    state.verbLocked = false;
+    clearSelectedItem();
+    if (id === "vela") {
+      candleBurnSequence();
+      return;
+    }
+    if (id === "marioneta_chico") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (state.taken.marioneta_chico) return;
+        if (activeId === "male") {
+          state.taken.marioneta_chico = true;
+          getActiveChar().facing = 1;
+          addItem("marioneta_chico", "Marioneta de bardo", [1258, 316]);
+          runSequence([{ who: "male", text: "¡Qué marioneta de bardo tan maja! Con su boina verde y su laúd... Me la guardo en el inventario." }]);
+        } else {
+          const f = state.chars.female;
+          f.facing = 1;
+          f.hearBounce = 0.28;
+          selectRings.push({ x: f.x, y: f.y, life: 26, maxLife: 26 });
+          SFX.nope();
+          runSequence([{
+            who: "female",
+            text: "No quiero esa marioneta. Me recuerda a alguien. Me da mal rollo",
+            duration: 3400
+          }]);
+        }
+      }, false, true);
+      return;
+    }
+    if (id === "marioneta_chica") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (state.taken.marioneta_chica) return;
+        if (activeId === "female") {
+          state.taken.marioneta_chica = true;
+          getActiveChar().facing = 1;
+          addItem("marioneta_chica", "Marioneta de tavernera", [1180, 324]);
+          runSequence([{ who: "female", text: "¡Esta marioneta de tavernera sí que mola! Con su vestido verde y su jarra de cerveza... ¡pa' la saca!" }]);
+        } else {
+          const m = state.chars.male;
+          m.facing = 1;
+          m.hearBounce = 0.28;
+          selectRings.push({ x: m.x, y: m.y, life: 26, maxLife: 26 });
+          SFX.nope();
+          runSequence([{
+            who: "male",
+            text: "No quiero esa marioneta. Me recuerda a alguien. Me da mal rollo",
+            duration: 3400
+          }]);
+        }
+      }, false, true);
+      return;
+    }
+    if (id === "cama_capitan") {
+      SFX.nope();
+      runSequence([{ who: activeId, text: "La cama del capitán no me cabe en el bolsillo... ¡y los peluches están muy a gusto!" }]);
+      return;
+    }
+    if (id === "vaso_gracia") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (!state.taken.vaso) {
+          state.taken.vaso = true;
+          getActiveChar().facing = 1;
+          addItem("vaso", "Vaso Fiestas Gràcia", [768, 250]);
+          runSequence([{ who: activeId, text: "¡Un vaso de plástico reutilizable de las Fiestas de Gràcia! Ideal para llevarse un trago." }]);
+        }
+      }, false, true);
+      return;
+    }
+    if (id === "loro") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        SFX.parrotSquawk();
+        runSequence([
+          { who: activeId, text: "No quiero acabar como Pourata", duration: 2400 }
+        ]);
+      }, false, true);
+      return;
+    }
+    if (id === "pluma") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (!state.taken.pluma) {
+          state.taken.pluma = true;
+          getActiveChar().facing = 1;
+          addItem("pluma", "Pluma", [842, 238]);
+          runSequence([{ who: activeId, text: "¡Pluma al bolsillo! Suave y perfecta para escribir... o hacer cosquillas." }]);
+        }
+      }, false, true);
+      return;
+    }
+    if (id === "tintero") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (!state.taken.tintero) {
+          state.taken.tintero = true;
+          getActiveChar().facing = 1;
+          addItem("tintero", "Tintero", [885, 260]);
+          runSequence([{ who: activeId, text: "Me llevo el tintero del capitán. ¡Con cuidado de no mancharme!" }]);
+        }
+      }, false, true);
+      return;
+    }
+    if (id === "estanteria") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (!state.taken.libro) {
+          state.taken.libro = true;
+          addItem("libro", "Batmal y Bobin", [315, 165]);
+          runSequence([
+            { who: activeId, text: "He cogido el libro que sobresalía... Pone: «Las aventuras de Batmal y Bobin».", duration: 3000 }
+          ]);
+        } else {
+          runSequence([{ who: activeId, text: "Ya me llevé el único libro interesante: «Las aventuras de Batmal y Bobin»." }]);
+        }
+      }, false, true);
+      return;
+    }
+    if (id === "tablon") {
+      inspectLoosePlankAction();
+      return;
+    }
+    if (id === "guardia_fregona") {
+      SFX.nope();
+      runSequence([{ who: activeId, text: "Con esos músculos y esa fregona, como para intentar guardármelo en el bolsillo." }]);
+      return;
+    }
+    if (id === "garrapata") {
+      SFX.nope();
+      runSequence([{ who: activeId, text: "Ni loco me guardo al Pirata Garrapata con su cubo jabonoso." }]);
+      return;
+    }
+    if (id === "pourata") {
+      SFX.nope();
+      runSequence([{ who: activeId, text: "No creo que Pourata quiera meterse en mi bolsillo... y ese garfio pincha." }]);
+      return;
+    }
+    if (id === "hamaca") {
+      SFX.nope();
+      runSequence([{ who: activeId, text: "Pesa demasiado con la hamaca y todo, mejor lo dejo ahí." }]);
+      return;
+    }
+    if (id === "grumetillo_cerveza") {
+      SFX.nope();
+      runSequence([{ who: activeId, text: "No suelta la jarra de cerveza ni a tiros, como para meterlo en el bolsillo." }]);
+      return;
+    }
+    if (id === "grumetillo_lechuga") {
+      SFX.nope();
+      runSequence([{ who: activeId, text: "No me cabe el grumetillo con su plato de lechuga en el inventario." }]);
+      return;
+    }
+    if (id === "grifo_grog") {
+      SFX.nope();
+      runSequence([{ who: activeId, text: "El barril pesa media tonelada, pero puedo abrir el grifo o usar un recipiente para llenarlo de grog." }]);
+      return;
+    }
+    if (id === "barriles_grog" || id === "barriles_grog_d") {
+      SFX.nope();
+      runSequence([{ who: activeId, text: "Cada barril de grog pesa media tonelada y me quemaría el bolsillo." }]);
+      return;
+    }
+    if (id === "catalejo") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (!state.taken.catalejo) {
+          state.taken.catalejo = true;
+          getActiveChar().facing = 1;
+          addItem("catalejo", "Catalejo", [1456, 426]);
+          runSequence([
+            { who: activeId, text: activeId === "male" ? "¡Genial! Un catalejo de latón. ¡Ya puedo usarlo desde el inventario!" : "Me llevo el catalejo. ¡Ahora puedo usarlo desde el inventario!" },
+            { who: otherId, text: otherId === "female" ? "¿Qué? ¿Has cogido algo?" : "¡Buen ojo, capitana!" }
+          ]);
+        }
+      }, false);
+      return;
+    }
+    if (id === "cuerda") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (!state.taken.cuerda) {
+          state.taken.cuerda = true;
+          getActiveChar().facing = -1;
+          addItem("cuerda", "Cuerda", [650, 400]);
+          runSequence([{ who: activeId, text: "Una cuerda resistente. Todo buen aventurero pirata necesita una." }]);
+        }
+      }, false);
+      return;
+    }
+    if (id === "barril") {
+      if (!state.barrelOpen) {
+        openBarrelAction();
+      } else {
+        SFX.nope();
+        runSequence([{ who: activeId, text: "El barril pesa demasiado, pero ya me llevé el tesoro de dentro." }]);
+      }
+      return;
+    }
+    if (id === otherId) {
+      SFX.nope();
+      runSequence([
+        { who: activeId, text: activeId === "male" ? "No creo que quepa en el inventario... ¡y ya me sigue a todas partes!" : "No voy a cargar con él y su pollo de goma encima." },
+        { who: otherId, text: otherId === "female" ? "¿Qué?" : "¡Oye, que no peso tanto!" }
+      ]);
+      return;
+    }
+    if (id === "pollo") {
+      SFX.chicken();
+      runSequence([{ who: activeId, text: "¡Ya lo llevo agarrado! Nunca suelto mi pollo de goma." }]);
+      return;
+    }
+    if (id === "cofre") {
+      if (!state.chestOpened && hasItem("llave")) {
+        openChestWithKeyAction();
+      } else {
+        commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+          SFX.nope();
+          runSequence([{
+            who: activeId,
+            text: state.chestOpened
+              ? "El cofre ya está vacío y pesa una tonelada."
+              : "Está clavado a la cubierta y cerrado con candado. Necesito una llave."
+          }]);
+        }, false);
+      }
+      return;
+    }
+    SFX.nope();
+    runSequence([{ who: activeId, text: `No puedo meter ${name.toLowerCase()} en el bolsillo.` }]);
+  }
+}
+
+/* =========================================================
+   16. INTERACCIONES CON EL INVENTARIO
+   ========================================================= */
+export function handleInventoryClick(item) {
+  if (spyglassActive || pourataTalking) {
+    advanceOverlayStepNow();
+    return;
+  }
+  if (state.isBusy) {
+    advanceSpeechNow();
+    return;
+  }
+  const v = state.currentVerb;
+  const who = state.activeId;
+
+  // 1. VERBO "DAR" -> selecciona el objeto para darlo a alguien (o clicar moneda / garfio con grog en modo inteligente)
+  if (v === "Dar" || (!state.verbLocked && (item.id === "moneda" || item.id === "garfio_grog"))) {
+    SFX.click();
+    state.verbLocked = true;
+    highlightVerbButton("Dar");
+    state.selectedItem = { id: item.id, name: item.name };
+    renderInventory();
+    updateStatus("");
+    return;
+  }
+
+  // 2. USAR CATALEJO (vista redonda real animada)
+  if (item.id === "catalejo" && (v === "Usar" || !state.verbLocked)) {
+    clearSelectedItem();
+    useSpyglassSequence();
+    return;
+  }
+
+  // 3. USAR LLAVE, LLAVE CALAVERA, PLUMA, VASO, GARFIO O GARFIO CON GROG (seleccionar para combinar con la escena)
+  if (
+    (item.id === "llave" || item.id === "llave_calavera" || item.id === "pluma" || item.id === "vaso" || item.id === "garfio" || item.id === "garfio_grog") &&
+    (v === "Usar" || !state.verbLocked)
+  ) {
+    SFX.click();
+    state.verbLocked = true;
+    highlightVerbButton("Usar");
+    state.selectedItem = { id: item.id, name: item.name };
+    renderInventory();
+    updateStatus("");
+    return;
+  }
+
+  // 4. MIRAR / USAR EL LIBRO -> "Las aventuras de Batmal y Bobin" + enlace YouTube
+  if (item.id === "libro" && (v === "Mirar" || v === "Usar" || v === "Abrir" || !state.verbLocked)) {
+    SFX.click();
+    state.verbLocked = false;
+    clearSelectedItem();
+    openBatmalBookMenu();
+    return;
+  }
+
+  // 4b. MIRAR CUALQUIERA DE LAS DOS MARIONETAS -> "Hay un enlace, ¿quieres acceder?"
+  if (
+    (item.id === "marioneta_chico" || item.id === "marioneta_chica") &&
+    (v === "Mirar" || v === "Usar" || v === "Abrir" || !state.verbLocked)
+  ) {
+    SFX.click();
+    state.verbLocked = false;
+    clearSelectedItem();
+    openMarionetaLinkMenu(item);
+    return;
+  }
+
+  if (v === "Usar") {
+    state.verbLocked = false;
+    clearSelectedItem();
+    if (item.id === "pollo") {
+      SFX.chicken();
+      runSequence([{ who, text: "¡PÍO! Todavía no he encontrado ninguna tirolina para usar el pollo de goma." }]);
+    } else if (item.id === "radiocassete") {
+      SFX.metalRiff();
+      runSequence([{ who, text: "¡PLAY! 🤘 ¡A todo volumen suena Gigatron en alta mar! ¡El barco entero tiembla de puro heavy metal!" }]);
+    } else if (item.id === "llave_calavera") {
+      runSequence([{ who, text: "Esta llave con forma de calavera tiene pinta de abrir algo muy importante en nuestra aventura..." }]);
+    } else if (item.id === "atleti") {
+      runSequence([{ who, text: "Me lo pongo en el pecho con orgullo. ¡Oh, esto sí que es un tesoro!" }]);
+    } else if (item.id === "mapa") {
+      runSequence([{ who, text: "Según el mapa, la X está... debajo de una mancha sospechosa de grog." }]);
+    } else if (item.id === "tintero") {
+      runSequence([{ who, text: "Con pluma y tintero ya podría escribir mis propias aventuras piratas." }]);
+    } else {
+      runSequence([{ who, text: `Ahora mismo no sé dónde usar ${item.name.toLowerCase()}.` }]);
+    }
+    return;
+  }
+
+  if (item.id === "atleti") {
+    if (v === "Patear") {
+      SFX.nope();
+      runSequence([{ who: "female", text: "¡Ni hablar! ¡El escudo del Atleti se respeta, jamás se patea!" }]);
+    } else if (v === "Llorar") {
+      runSequence([
+        { who: "male", text: "*Sniff...* Lloro de pura emoción rojiblanca. ¡Aúpa Atleti!", onStart: () => spawnCryBurst(16) }
+      ], checkWetHandkerchiefUnlock);
+    } else {
+      runSequence([{ who, text: "El escudo del Atlético de Madrid... ¡Oh, esto sí que es un tesoro!" }]);
+    }
+    return;
+  }
+
+  if (v === "Moverse") {
+    runSequence([{ who, text: `No puedo caminar sobre ${item.name.toLowerCase()}.` }]);
+    return;
+  }
+  if (v === "Llorar") {
+    if (item.id === "pollo") performCry("pollo");
+    else {
+      runSequence([
+        { who: "male", text: `*Sniff...* Llorar sobre mi ${item.name.toLowerCase()} no resuelve nada.`, onStart: () => spawnCryBurst(14) }
+      ], checkWetHandkerchiefUnlock);
+    }
+    return;
+  }
+  if (v === "Patear") {
+    triggerFemaleKickAnimation("¡ZAS!", false);
+    if (item.id === "pollo") {
+      SFX.chicken();
+      runSequence([
+        { who: "female", text: "¡Al menos así deja de mirarme con esa cara!" },
+        { who: "male", text: "¡EH! ¡Con mi pollo de goma no te metas!" }
+      ]);
+    } else {
+      runSequence([{ who: "female", text: `Mejor no pateo ${item.name.toLowerCase()} o lo rompo.` }]);
+    }
+    return;
+  }
+  if (v === "Hablar" || v === "Insultar") {
+    const isInsult = v === "Insultar" || who === "female";
+    if (item.id === "pollo") {
+      SFX.chicken();
+      runSequence([{ who, text: isInsult ? `${nextFemaleInsult()} ¡Pollo de goma inútil! ...Solo hace ¡pío!` : "¡Habla, pollo de goma! ...Solo hace ¡pío!" }]);
+    } else {
+      runSequence([{ who, text: isInsult ? `${nextFemaleInsult()} ...${item.name} ni se inmuta.` : `${item.name} guarda un silencio muy profesional.` }]);
+    }
+    return;
+  }
+  if (v === "Abrir") {
+    runSequence([{ who, text: `No hay nada que abrir en ${item.name.toLowerCase()}.` }]);
+    return;
+  }
+  if (item.id === "radiocassete") {
+    SFX.metalRiff();
+  }
+  const desc = {
+    pollo: "Un auténtico pollo de goma amarillo de alta mar.",
+    mapa: "Marca una X borrosa sobre una mancha de grog.",
+    catalejo: "Catalejo de latón. Ideal para avistar barcos enemigos.",
+    cuerda: "Una buena cuerda pirata, siempre útil.",
+    llave: "Una llave oxidada encontrada bajo el tablón salido. Seguro que abre el cofre.",
+    moneda: "Una brillante moneda de oro. Seguro que convence a cierto grumete que friega...",
+    libro: "En la portada pone: «Las aventuras de Batmal y Bobin».",
+    pluma: "Una pluma blanca muy suave de la mesa del capitán. Ideal para hacer cosquillas en la nariz...",
+    tintero: "Un tintero lleno de tinta azul noche.",
+    vaso: "Un vaso reutilizable de plástico de las Fiestas de Gràcia. A ver si aguanta el grog de la bodega...",
+    garfio: "El reluciente garfio metálico que nos ha prestado Pourata. Seguro que resiste el grog corrosivo.",
+    garfio_grog: state.hammockGivenGrog
+      ? "El garfio de Pourata todavía con restos de grog apestoso. ¡Ya podemos devolvérselo hablando con Pourata!"
+      : "¡El garfio de Pourata lleno hasta el borde de grog burbujeante! Perfecto para Pirata Paco.",
+    radiocassete: "¡Un radiocassete retro de «Gigatron» con cinta de heavy metal pirata incluida! 🤘 Regalo de Paco.",
+    llave_calavera: "Una misteriosa llave con forma de calavera que nos ha dado Pirata Paco. ¡Qué pinta tan pirata!",
+    marioneta_chico: "Marioneta de bardo barbudo con boina verde con pluma, capa roja y laúd. ¡Lleva un enlace pegado!",
+    marioneta_chica: "Marioneta de tavernera pelirroja con vestido verde, delantal y jarra de cerveza. ¡Lleva un enlace pegado!",
+    doblon: "Un flamante doblón oxidado. ¡Riqueza pura!",
+    panuelo: "Pesa dos kilos de pura lágrima salada."
+  };
+  state.verbLocked = false;
+  clearSelectedItem();
+  runSequence([{ who, text: desc[item.id] || "Ya lo llevamos encima." }]);
+}
+

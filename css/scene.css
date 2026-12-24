@@ -1,0 +1,327 @@
+/* =========================================================
+   Isla Mono v16 — Escenario 16:9, globos y overlays HD
+   ========================================================= */
+
+/* ESCENA 16:9 CON CÁMARA PANORÁMICA */
+#scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0a2036;
+  overflow: hidden;
+  cursor: crosshair;
+}
+
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+
+/* Indicadores sutiles de desplazamiento panorámico */
+.pan-edge-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 22;
+  background: rgba(7, 16, 28, 0.72);
+  color: #ffe27a;
+  border: 1px solid rgba(245, 200, 76, 0.7);
+  padding: 7px 9px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 3px;
+  text-shadow: 1px 1px 0 #000;
+  transition: background 0.12s, opacity 0.2s, transform 0.12s;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pan-edge-btn:hover {
+  background: rgba(34, 24, 10, 0.92);
+  transform: translateY(-50%) scale(1.04);
+}
+
+#pan-left-btn { left: 8px; }
+#pan-right-btn { right: 8px; display: none; }
+
+/* Diálogos flotantes dinámicos estilo LucasArts SCUMM */
+.speech {
+  position: absolute;
+  max-width: min(46%, 380px);
+  padding: 4px 10px;
+  font-size: clamp(13px, 1.8vw, 18px);
+  font-weight: bold;
+  line-height: 1.24;
+  text-align: center;
+  pointer-events: none;
+  z-index: 25;
+  display: none;
+  transform: translate(-50%, -100%);
+  text-shadow:
+    2px 2px 0 #000,
+    -2px -2px 0 #000,
+    2px -2px 0 #000,
+    -2px 2px 0 #000,
+    0 2px 0 #000,
+    0 -2px 0 #000,
+    2px 0 0 #000,
+    -2px 0 0 #000;
+  letter-spacing: 0.3px;
+}
+
+#speech-male { color: #ffffff; }
+#speech-female { color: #ffe36e; }
+
+/* Banner flotante */
+#toast-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(9, 20, 34, 0.95);
+  border: 2px solid #f5c84c;
+  color: #ffe88a;
+  padding: 6px 14px;
+  font-size: clamp(12px, 1.5vw, 15px);
+  font-weight: bold;
+  text-shadow: 1px 1px 0 #000;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 30;
+  transition: opacity 0.2s, transform 0.2s;
+  white-space: nowrap;
+}
+
+#toast-banner.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+#skip-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  background: rgba(7, 16, 28, 0.72);
+  color: #b7d7eb;
+  font-size: 12px;
+  padding: 2px 7px;
+  border: 1px solid rgba(130, 185, 220, 0.35);
+  pointer-events: none;
+  z-index: 24;
+  display: none;
+}
+
+
+/* OVERLAY PRIMER PLANO HD DE POURATA (SIN PIXELAR) */
+#pourata-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: #060b14;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#pourata-overlay.visible {
+  display: flex;
+  animation: fadeOverlayIn 0.22s ease-out;
+}
+
+#pourata-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: auto;
+}
+
+#pourata-nameplate {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  background: rgba(7, 16, 28, 0.85);
+  border: 2px solid #f5c84c;
+  color: #ffe87c;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  text-shadow: 1px 1px 0 #000;
+  pointer-events: none;
+}
+
+#pourata-speech {
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  transform: translateX(-50%);
+  max-width: 78%;
+  padding: 6px 14px;
+  font-size: clamp(16px, 2.2vw, 24px);
+  font-weight: bold;
+  color: #ffe36e;
+  text-align: center;
+  pointer-events: none;
+  display: none;
+  text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 0 2px 0 #000, 0 -2px 0 #000;
+}
+
+#pourata-player-speech {
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  transform: translateX(-50%);
+  max-width: 82%;
+  padding: 5px 12px;
+  font-size: clamp(14px, 1.9vw, 20px);
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+  pointer-events: none;
+  display: none;
+  text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
+}
+
+/* OVERLAY CATALEJO (CÍRCULO NEGRO REDONDO CON IMAGEN REAL ANIMADA) */
+#spyglass-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 42;
+  background: #000000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#spyglass-overlay.visible {
+  display: flex;
+  animation: fadeOverlayIn 0.26s ease-out;
+}
+
+#spyglass-lens {
+  position: relative;
+  height: 88%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 6px solid #4a3518;
+  box-shadow:
+    0 0 0 4px #1a1106,
+    0 0 0 9999px #000000,
+    inset 0 0 46px 14px rgba(0, 0, 0, 0.85);
+  background: #000;
+}
+
+#spyglass-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: auto;
+}
+
+/* Retícula óptica sutil y brillo del catalejo */
+#spyglass-lens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 36%),
+    radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+#spyglass-overlay.mode-porthole #spyglass-lens {
+  height: 92%;
+  border: 6px solid #8a6428;
+  box-shadow:
+    0 0 0 5px #2e1d0a,
+    0 0 42px rgba(255, 198, 92, 0.28),
+    0 0 0 9999px #07050a,
+    inset 0 0 24px 6px rgba(0, 0, 0, 0.55);
+}
+
+#spyglass-overlay.mode-porthole #spyglass-lens::after {
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255, 240, 200, 0.10) 0%, rgba(255, 255, 255, 0) 34%),
+    radial-gradient(circle at center, transparent 74%, rgba(0, 0, 0, 0.50) 100%);
+}
+
+#spyglass-badge {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 44;
+  background: rgba(15, 11, 5, 0.82);
+  border: 1px solid #c99a42;
+  color: #ffe382;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.6px;
+  pointer-events: none;
+}
+
+#spyglass-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 45;
+  max-width: 86%;
+  background: rgba(5, 10, 18, 0.82);
+  border: 1px solid rgba(245, 200, 76, 0.55);
+  padding: 5px 14px;
+  font-size: clamp(13px, 1.8vw, 18px);
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+  text-shadow: 2px 2px 0 #000;
+  pointer-events: none;
+  display: none;
+}
+
+@keyframes fadeOverlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Fundido suave entre Cubierta y Habitación del Capitán */
+#scene-fade {
+  position: absolute;
+  inset: 0;
+  background: #04070d;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 45;
+  transition: opacity 0.24s ease-in-out;
+}
+
+#scene-fade.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@keyframes slotPop {
+  0% { transform: scale(0.8); border-color: #ffe066; background: #4a3512; }
+  60% { transform: scale(1.06); border-color: #ffe066; background: #3b2a10; }
+  100% { transform: scale(1); }
+}
+
+.inv-slot.just-added {
+  animation: slotPop 0.55s ease-out;
+}
+

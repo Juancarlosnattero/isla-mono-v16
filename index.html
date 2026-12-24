@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Isla Mono — Una Aventura de Piratas</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230d1d30'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='44' fill='%23f5c84c'>☠</text></svg>" />
+  <!-- build: v16.0 Isla Mono (arquitectura modular a partir de v15.0) -->
+  <meta name="description" content="Aventura gráfica pirata estilo Monkey Island con vídeo de introducción, menú principal, reproductor de música, cámara panorámica y juego móvil." />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/scene.css" />
+  <link rel="stylesheet" href="./css/scumm.css" />
+  <link rel="stylesheet" href="./css/intro.css" />
+</head>
+<body>
+
+<main id="game-cabinet" aria-label="Isla Mono - Aventura Pirata estilo Monkey Island">
+  <!-- CABECERA NÁUTICA -->
+  <header id="top-bar">
+    <div class="title-group">
+      <span class="skull-mark" aria-hidden="true">☠</span>
+      <h1 class="game-title">Isla Mono</h1>
+      <span class="chapter-tag">Cubierta · Escaleras al Camarote</span>
+    </div>
+    <div class="top-tools">
+      <button id="btn-home-menu" class="tool-btn" type="button" title="Volver al menú principal">🏠 Menú</button>
+      <button id="btn-sfx" class="tool-btn active" type="button" title="Activar o silenciar efectos de sonido">🔊 SFX</button>
+      <button id="btn-music" class="tool-btn" type="button" title="Activar o pausar 'La isla del mono'">🎵 Música</button>
+      <button id="btn-load-mp3" class="tool-btn" type="button" style="display:none;" title="Cambiar canción MP3">📂 MP3</button>
+      <button id="btn-export-mp3" class="tool-btn active" type="button" style="display:none;" title="Guardar con MP3">💾 Guardar con MP3</button>
+      <input id="music-vol" type="range" min="0" max="1" step="0.05" value="0.5" title="Volumen de 'La isla del mono'" style="width:58px;accent-color:#f5c84c;cursor:pointer;" />
+      <input id="mp3-input" type="file" accept="audio/mpeg,audio/mp3,audio/*" hidden />
+      <audio id="custom-music" loop preload="auto"></audio>
+      <button id="btn-hints" class="tool-btn" type="button" title="Resaltar elementos interactivos (también tecla Tab)">👁 Pistas</button>
+      <button id="btn-reset" class="tool-btn" type="button" title="Reiniciar la escena">↺ Reiniciar</button>
+    </div>
+
+    <!-- RETRATOS DE CAMBIO DE PERSONAJE EN LA BARRA SUPERIOR (FUERA DEL ESCENARIO) -->
+    <div id="char-switcher" role="group" aria-label="Cambiar de pirata jugable">
+      <button id="btn-char-male" class="char-card active" type="button" title="Controlar al Capitán (Chico) — Tecla Q">
+        <img src="./assets/images/ui/portrait_male.jpg" alt="Cara del pirata masculino" />
+        <span class="char-star" aria-hidden="true">★</span>
+        <span class="char-tag">Capitán</span>
+      </button>
+      <button id="btn-char-female" class="char-card" type="button" title="Controlar a la Pirata (Chica) — Tecla Q">
+        <img src="./assets/images/ui/portrait_female.jpg" alt="Cara de la pirata femenina" />
+        <span class="char-star" aria-hidden="true">★</span>
+        <span class="char-tag">Pirata</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ESCENA PRINCIPAL 16:9 -->
+  <section id="scene" aria-label="Cubierta panorámica del barco pirata">
+    <canvas id="game-canvas" width="960" height="540" role="application" aria-label="Escena interactiva del barco pirata"></canvas>
+
+    <!-- Botones sutiles para explorar izquierda/derecha -->
+    <button id="pan-left-btn" class="pan-edge-btn" type="button" title="Caminar hacia las escaleras del camarote">◂ Escaleras</button>
+    <button id="pan-right-btn" class="pan-edge-btn" type="button" title="Volver hacia el timón">Timón ▸</button>
+
+    <!-- Diálogos flotantes sobre cada pirata -->
+    <div id="speech-male" class="speech" aria-live="polite"></div>
+    <div id="speech-female" class="speech" aria-live="polite"></div>
+
+    <!-- PRIMER PLANO HD DE POURATA (SIN PIXELAR) AL HABLAR CON ÉL -->
+    <div id="pourata-overlay" aria-label="Conversación en primer plano con Pourata">
+      <canvas id="pourata-canvas" width="960" height="540" aria-label="Retrato animado de Pourata"></canvas>
+      <div id="pourata-nameplate">☠ Pourata</div>
+      <div id="pourata-speech" aria-live="polite"></div>
+      <div id="pourata-player-speech" aria-live="polite"></div>
+    </div>
+
+    <!-- VISTA REDONDA DEL CATALEJO (CÍRCULO NEGRO) -->
+    <div id="spyglass-overlay" aria-label="Vista a través del catalejo">
+      <div id="spyglass-badge">🔭 Catalejo</div>
+      <div id="spyglass-lens">
+        <canvas id="spyglass-canvas" width="480" height="480" aria-label="Vista animada a través del catalejo"></canvas>
+      </div>
+      <div id="spyglass-caption" aria-live="polite"></div>
+    </div>
+
+    <!-- Fundido de transición de escenario -->
+    <div id="scene-fade" aria-hidden="true"></div>
+
+    <!-- Banner flotante -->
+    <div id="toast-banner" aria-live="polite"></div>
+    <div id="skip-hint">Clic para continuar ▸</div>
+  </section>
+
+  <!-- BARRA INFERIOR SCUMM -->
+  <section id="scumm-bar" aria-label="Panel de acciones e inventario SCUMM">
+    <div id="status-line"><span class="verb-word">Moverse</span> a...</div>
+
+    <div id="controls-area">
+      <!-- 8 ACCIONES EN 4x2: Moverse, Mirar, Hablar, Dar, Abrir, Coger, Usar, Llorar/Patear -->
+      <div id="verbs-panel">
+        <div class="panel-caption">
+          <span id="verbs-owner">Acciones · Capitán</span>
+          <span>1-8 · Q cambiar</span>
+        </div>
+        <div id="verbs" role="group" aria-label="Acciones del personaje activo">
+          <button class="verb-btn active" data-verb="Moverse" type="button">
+            <span class="verb-left">
+              <svg class="verb-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="4" y="2" width="4" height="7" fill="#c48a52"/>
+                <rect x="3" y="9" width="7" height="4" fill="#8f5728"/>
+                <rect x="3" y="13" width="9" height="2" fill="#4f2c12"/>
+                <rect x="10" y="6" width="2" height="2" fill="#ffe066"/>
+                <rect x="12" y="7" width="2" height="2" fill="#ffe066"/>
+                <rect x="10" y="9" width="2" height="1" fill="#ffe066"/>
+              </svg>
+              <span>Moverse</span>
+            </span>
+            <span class="verb-key">1</span>
+          </button>
+
+          <button class="verb-btn" data-verb="Mirar" type="button">
+            <span class="verb-left">
+              <svg class="verb-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="3" y="5" width="10" height="6" fill="#d6ecfa"/>
+                <rect x="2" y="6" width="12" height="4" fill="#ffffff"/>
+                <rect x="6" y="5" width="4" height="6" fill="#2d7dd2"/>
+                <rect x="7" y="6" width="2" height="4" fill="#0b1829"/>
+                <rect x="8" y="6" width="1" height="1" fill="#ffffff"/>
+              </svg>
+              <span>Mirar</span>
+            </span>
+            <span class="verb-key">2</span>
+          </button>
+
+          <button id="btn-talk-verb" class="verb-btn" data-verb="Hablar" type="button">
+            <span class="verb-left">
+              <span id="talk-verb-icon">
+                <svg class="verb-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="2" y="2" width="12" height="9" fill="#ffe066"/>
+                  <rect x="3" y="3" width="10" height="7" fill="#10253b"/>
+                  <rect x="4" y="11" width="3" height="2" fill="#ffe066"/>
+                  <rect x="3" y="13" width="2" height="1" fill="#ffe066"/>
+                  <rect x="5" y="5" width="6" height="1" fill="#7de2ff"/>
+                  <rect x="5" y="7" width="4" height="1" fill="#7de2ff"/>
+                </svg>
+              </span>
+              <span id="talk-verb-label">Hablar</span>
+            </span>
+            <span class="verb-key">3</span>
+          </button>
+
+          <button class="verb-btn" data-verb="Dar" type="button">
+            <span class="verb-left">
+              <svg class="verb-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="8" y="2" width="5" height="5" fill="#ffd95c"/>
+                <rect x="9" y="3" width="3" height="3" fill="#ffe98a"/>
+                <rect x="2" y="9" width="7" height="3" fill="#f3b88b"/>
+                <rect x="8" y="8" width="5" height="3" fill="#e5a071"/>
+                <rect x="3" y="12" width="8" height="2" fill="#b36c45"/>
+              </svg>
+              <span>Dar</span>
+            </span>
+            <span class="verb-key">4</span>
+          </button>
+
+          <button class="verb-btn" data-verb="Abrir" type="button">
+            <span class="verb-left">
+              <svg class="verb-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="3" y="6" width="10" height="8" fill="#a86a38"/>
+                <rect x="4" y="7" width="8" height="6" fill="#5e3619"/>
+                <rect x="2" y="3" width="11" height="3" fill="#c98549"/>
+                <rect x="7" y="9" width="2" height="2" fill="#ffe066"/>
+              </svg>
+              <span>Abrir</span>
+            </span>
+            <span class="verb-key">5</span>
+          </button>
+
+          <button class="verb-btn" data-verb="Coger" type="button">
+            <span class="verb-left">
+              <svg class="verb-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="6" y="2" width="2" height="6" fill="#f3b88b"/>
+                <rect x="9" y="2" width="2" height="6" fill="#f3b88b"/>
+                <rect x="12" y="4" width="2" height="5" fill="#f3b88b"/>
+                <rect x="3" y="5" width="2" height="5" fill="#f3b88b"/>
+                <rect x="5" y="7" width="8" height="6" fill="#e5a071"/>
+                <rect x="6" y="13" width="6" height="2" fill="#b36c45"/>
+              </svg>
+              <span>Coger</span>
+            </span>
+            <span class="verb-key">6</span>
+          </button>
+
+          <button class="verb-btn" data-verb="Usar" type="button">
+            <span class="verb-left">
+              <svg class="verb-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="2" y="9" width="4" height="3" fill="#b8862d"/>
+                <rect x="6" y="8" width="4" height="4" fill="#d9a441"/>
+                <rect x="10" y="7" width="4" height="5" fill="#f2c45a"/>
+                <rect x="13" y="8" width="1" height="3" fill="#7de2ff"/>
+              </svg>
+              <span>Usar</span>
+            </span>
+            <span class="verb-key">7</span>
+          </button>
+
+          <button id="btn-special-verb" class="verb-btn" data-verb="Llorar" type="button">
+            <span class="verb-left">
+              <span id="special-verb-icon" aria-hidden="true"></span>
+              <span id="special-verb-label">Llorar</span>
+            </span>
+            <span class="verb-key">8</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- INVENTARIO PIRATA (10 HUECOS) -->
+      <div id="inventory-panel">
+        <div class="panel-caption">
+          <span>Inventario</span>
+          <span id="inv-counter">2 / 10 objetos</span>
+        </div>
+        <div id="inventory" aria-label="Inventario pirata"></div>
+      </div>
+
+      <!-- MENÚ DE DIÁLOGO -->
+      <div id="dialogue-menu" role="menu" aria-label="Opciones de diálogo"></div>
+    </div>
+  </section>
+</main>
+
+<!-- PANTALLA DE INTRODUCCIÓN (VÍDEO + MENÚ PRINCIPAL SOBRE EL ÚLTIMO FOTOGRAMA + MÚSICA) -->
+<div id="intro-overlay" role="dialog" aria-modal="true" aria-label="Introducción y menú principal de Isla Mono">
+  <div id="intro-stage">
+    <img id="intro-final-img" alt="Isla Mono - Una Aventura de Piratas" />
+    <video id="intro-video" playsinline webkit-playsinline preload="auto"></video>
+
+    <div id="intro-video-hud">
+      <button id="btn-unmute-intro" class="intro-hud-btn" type="button" style="display:none;">🔊 Activar sonido</button>
+      <span style="flex:1;"></span>
+      <button id="btn-skip-intro" class="intro-hud-btn" type="button" title="Saltar introducción (tecla ESC)">⏭ Saltar (ESC)</button>
+    </div>
+
+    <div id="title-menu-wrap" aria-label="Menú principal">
+      <button id="btn-replay-intro" type="button" title="Volver a ver el vídeo de introducción">↺ Ver intro</button>
+      <div id="title-menu-buttons">
+        <button id="btn-menu-play" class="title-menu-btn primary" type="button">▶ Jugar</button>
+        <a id="btn-menu-videoclip" class="title-menu-btn" href="https://youtu.be/VEVATgvj33E?si=iJ_IDgqsUbo1skg_" target="_blank" rel="noopener noreferrer">🎬 Videoclip</a>
+        <button id="btn-menu-music" class="title-menu-btn" type="button">🎵 Música</button>
+      </div>
+    </div>
+
+    <div id="music-jukebox" role="dialog" aria-label="Reproductor de música pirata">
+      <div class="jukebox-card">
+        <div class="jukebox-title">♫ Música — Isla Mono ♫</div>
+        <div class="jukebox-track">
+          <div class="jukebox-track-top">
+            <div>
+              <div class="jukebox-track-name">1. La isla del mono</div>
+              <div class="jukebox-track-sub">Tema principal · Canción completa</div>
+            </div>
+            <button id="btn-jukebox-toggle" class="jukebox-play-btn" type="button">▶ Escuchar</button>
+          </div>
+          <div class="jukebox-progress-row">
+            <span id="jukebox-time-cur">00:00</span>
+            <input id="jukebox-seek" type="range" min="0" max="100" step="0.5" value="0" aria-label="Progreso de la canción" />
+            <span id="jukebox-time-tot">03:42</span>
+          </div>
+        </div>
+        <div class="jukebox-footer">
+          <label class="jukebox-vol-wrap">
+            <span>🔊 Volumen</span>
+            <input id="jukebox-vol" type="range" min="0" max="1" step="0.05" value="0.5" style="width:92px;accent-color:#f5c84c;cursor:pointer;" />
+          </label>
+          <button id="btn-jukebox-back" class="jukebox-back-btn" type="button">← Volver al menú</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="naming-screen" role="dialog" aria-label="Elegir nombres de los protagonistas">
+      <img id="naming-photo" alt="Los dos piratas protagonistas en la cubierta" />
+      <form id="naming-form" class="naming-card" autocomplete="off">
+        <div class="naming-question">¿Cómo te llamas, marinero de agua dulce?</div>
+        <div class="naming-fields">
+          <div class="naming-field">
+            <label for="input-name-male">☠ Pirata masculino (máx. 20):</label>
+            <input id="input-name-male" type="text" maxlength="20" value="Juancalimocho" placeholder="Juancalimocho" required />
+          </div>
+          <div class="naming-field">
+            <label for="input-name-female">⚔ Chica pirata (máx. 20):</label>
+            <input id="input-name-female" type="text" maxlength="20" value="Cris" placeholder="Cris" required />
+          </div>
+        </div>
+        <div class="naming-actions">
+          <button id="btn-naming-continue" type="submit">Continuar ▸</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

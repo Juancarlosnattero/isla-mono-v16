@@ -1,0 +1,485 @@
+/* =========================================================
+   Isla Mono v16 — Intro de vídeo, menú principal, jukebox y nombres
+   ========================================================= */
+
+/* =========================================================
+   PANTALLA DE INTRODUCCIÓN (VÍDEO) + MENÚ PRINCIPAL + MÚSICA
+   ========================================================= */
+#intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: radial-gradient(circle at 50% 35%, #0c1d34 0%, #040911 80%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+
+#intro-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+#intro-stage {
+  position: relative;
+  width: min(100%, 1040px, calc(100dvh * 16 / 9 - 16px));
+  aspect-ratio: 16 / 9;
+  background: #02050a;
+  border: 3px solid #8a5630;
+  box-shadow:
+    inset 0 0 0 2px #2c190d,
+    0 20px 60px rgba(0, 0, 0, 0.92),
+    0 0 36px rgba(245, 200, 76, 0.14);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+#intro-final-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 1;
+}
+
+#intro-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+  z-index: 3;
+  display: block;
+  transition: opacity 0.45s ease;
+}
+
+#intro-video.ended {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#intro-video-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: clamp(8px, 2vw, 18px);
+}
+
+#intro-video-hud.hidden {
+  display: none;
+}
+
+.intro-hud-btn {
+  pointer-events: auto;
+  background: rgba(8, 17, 30, 0.84);
+  border: 2px solid #d4a648;
+  color: #ffe899;
+  font-family: inherit;
+  font-size: clamp(11px, 1.5vw, 14px);
+  font-weight: bold;
+  padding: 7px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 #000;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+  transition: transform 0.12s, background 0.15s, border-color 0.15s;
+}
+
+.intro-hud-btn:hover,
+.intro-hud-btn:focus-visible {
+  background: rgba(25, 48, 78, 0.95);
+  border-color: #ffe26a;
+  color: #fff;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+/* MENÚ PRINCIPAL SOBRE EL FOTOGRAMA FINAL ("ISLA MONO") */
+#title-menu-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: clamp(10px, 2.4vw, 24px);
+  padding-bottom: clamp(12px, 3.6%, 30px);
+  background: linear-gradient(180deg, rgba(4, 10, 18, 0) 44%, rgba(4, 10, 18, 0.68) 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s ease;
+}
+
+#title-menu-wrap.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#title-menu-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.8vw, 16px);
+  width: 100%;
+  max-width: 680px;
+}
+
+.title-menu-btn {
+  flex: 1 1 150px;
+  max-width: 210px;
+  min-height: clamp(38px, 6.2vh, 52px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(180deg, rgba(24, 48, 78, 0.92) 0%, rgba(10, 22, 40, 0.95) 100%);
+  border: 2px solid #e2b54d;
+  border-radius: 5px;
+  color: #ffe99e;
+  font-family: inherit;
+  font-size: clamp(13px, 1.8vw, 17px);
+  font-weight: bold;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-shadow: 2px 2px 0 #000;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 180, 0.35),
+    0 6px 18px rgba(0, 0, 0, 0.78);
+  cursor: pointer;
+  padding: 8px 14px;
+  transition: transform 0.14s, background 0.16s, border-color 0.16s, box-shadow 0.16s;
+}
+
+.title-menu-btn:hover,
+.title-menu-btn:focus-visible {
+  background: linear-gradient(180deg, #2d5e96 0%, #163357 100%);
+  border-color: #fff199;
+  color: #ffffff;
+  transform: translateY(-2px) scale(1.03);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 210, 0.55),
+    0 8px 24px rgba(245, 200, 76, 0.35);
+  outline: none;
+}
+
+.title-menu-btn.primary {
+  background: linear-gradient(180deg, rgba(168, 92, 24, 0.94) 0%, rgba(96, 46, 12, 0.96) 100%);
+  border-color: #ffe26a;
+  color: #fff7cf;
+}
+
+.title-menu-btn.primary:hover,
+.title-menu-btn.primary:focus-visible {
+  background: linear-gradient(180deg, #cf7422 0%, #7d3c10 100%);
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+#btn-replay-intro {
+  position: absolute;
+  top: clamp(8px, 1.8vw, 14px);
+  right: clamp(8px, 1.8vw, 14px);
+  background: rgba(8, 17, 30, 0.72);
+  border: 1px solid rgba(226, 181, 77, 0.7);
+  color: #f4d67c;
+  font-family: inherit;
+  font-size: clamp(10px, 1.25vw, 12px);
+  font-weight: bold;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 #000;
+}
+
+#btn-replay-intro:hover {
+  background: rgba(24, 48, 78, 0.92);
+  color: #fff;
+  border-color: #ffe26a;
+}
+
+/* PANEL DE MÚSICA SOBRE LA IMAGEN FINAL */
+#music-jukebox {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  background: rgba(5, 11, 20, 0.74);
+  backdrop-filter: blur(3px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 2.5vw, 24px);
+}
+
+#music-jukebox.visible {
+  display: flex;
+}
+
+.jukebox-card {
+  width: min(94%, 520px);
+  background: linear-gradient(180deg, #10243d 0%, #071222 100%);
+  border: 2px solid #e2b54d;
+  border-radius: 6px;
+  padding: clamp(12px, 2.5vw, 22px);
+  box-shadow:
+    inset 0 0 0 2px #1c3a5e,
+    0 18px 46px rgba(0, 0, 0, 0.88);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #f4e6c8;
+}
+
+.jukebox-title {
+  text-align: center;
+  color: #ffe26a;
+  font-size: clamp(14px, 2vw, 19px);
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 #000;
+  border-bottom: 1px solid #2b5078;
+  padding-bottom: 8px;
+}
+
+.jukebox-track {
+  background: rgba(9, 21, 37, 0.92);
+  border: 1px solid #35608c;
+  border-radius: 5px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.jukebox-track-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.jukebox-track-name {
+  font-size: clamp(13px, 1.7vw, 16px);
+  font-weight: bold;
+  color: #fff2b8;
+}
+
+.jukebox-track-sub {
+  font-size: 11px;
+  color: #8cb8d6;
+}
+
+.jukebox-play-btn {
+  background: linear-gradient(180deg, #b8671c 0%, #6e370b 100%);
+  border: 1px solid #ffe26a;
+  color: #fff8d6;
+  font-family: inherit;
+  font-size: clamp(12px, 1.4vw, 14px);
+  font-weight: bold;
+  padding: 6px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.jukebox-play-btn:hover {
+  background: linear-gradient(180deg, #d87c24 0%, #8c4810 100%);
+}
+
+.jukebox-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #a9d0ea;
+}
+
+.jukebox-progress-row input[type="range"] {
+  flex: 1;
+  accent-color: #f5c84c;
+  cursor: pointer;
+}
+
+.jukebox-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+.jukebox-vol-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #d6c59f;
+}
+
+.jukebox-back-btn {
+  background: #142a44;
+  border: 1px solid #6fa3cc;
+  color: #e6f4ff;
+  font-family: inherit;
+  font-size: clamp(12px, 1.5vw, 14px);
+  font-weight: bold;
+  padding: 7px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.jukebox-back-btn:hover {
+  background: #1e4169;
+  border-color: #ffe26a;
+  color: #ffe26a;
+}
+
+/* PANTALLA DE NOMBRES DE PROTAGONISTAS (FOTO REAL + FORMULARIO PIRATA) */
+#naming-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: none;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  background: #050a12;
+  overflow: hidden;
+}
+
+#naming-screen.visible {
+  display: flex;
+  animation: fadeOverlayIn 0.35s ease-out;
+}
+
+#naming-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+#naming-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 10, 18, 0.25) 0%,
+    rgba(4, 10, 18, 0.10) 36%,
+    rgba(5, 11, 20, 0.78) 64%,
+    rgba(4, 9, 16, 0.96) 100%
+  );
+  pointer-events: none;
+}
+
+.naming-card {
+  position: relative;
+  z-index: 2;
+  width: min(94%, 640px);
+  margin-bottom: clamp(10px, 2.5%, 22px);
+  background: rgba(8, 18, 32, 0.88);
+  border: 2px solid #d4a442;
+  border-radius: 8px;
+  padding: clamp(10px, 2vw, 18px) clamp(14px, 2.6vw, 24px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.85), inset 0 0 18px rgba(255, 224, 102, 0.08);
+  backdrop-filter: blur(4px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.naming-question {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(15px, 2.2vw, 22px);
+  font-weight: bold;
+  color: #ffe26a;
+  text-shadow: 2px 2px 0 #000;
+  letter-spacing: 0.4px;
+}
+
+.naming-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.naming-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.naming-field label {
+  font-size: clamp(11px, 1.3vw, 13px);
+  font-weight: bold;
+  color: #bfe8ff;
+  letter-spacing: 0.3px;
+}
+
+.naming-field input {
+  width: 100%;
+  background: #0c1b2e;
+  border: 2px solid #35608f;
+  border-radius: 5px;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: clamp(13px, 1.55vw, 16px);
+  font-weight: bold;
+  padding: 6px 10px;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.naming-field input:focus {
+  border-color: #ffe26a;
+  box-shadow: 0 0 10px rgba(255, 226, 106, 0.35);
+}
+
+.naming-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+#btn-naming-continue {
+  background: linear-gradient(180deg, #c9731e 0%, #7d3e0c 100%);
+  border: 2px solid #ffe26a;
+  border-radius: 6px;
+  color: #fffbe0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(14px, 1.8vw, 18px);
+  font-weight: bold;
+  letter-spacing: 0.8px;
+  padding: 8px 28px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+  transition: transform 0.12s, background 0.15s;
+}
+
+#btn-naming-continue:hover {
+  background: linear-gradient(180deg, #e08826 0%, #994e12 100%);
+  transform: translateY(-2px);
+}

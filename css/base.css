@@ -1,0 +1,218 @@
+/* =========================================================
+   Isla Mono v16 — Estilos base, cabina náutica y barra superior
+   ========================================================= */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a, canvas {
+  touch-action: manipulation;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100%;
+  background: radial-gradient(circle at 50% 20%, #10243d 0%, #07101c 75%, #040911 100%);
+  color: #f4e6c8;
+  font-family: "Courier New", "Lucida Console", Monaco, monospace;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  overflow-x: hidden;
+}
+
+/* Marco principal estilo cabina LucasArts / madera náutica */
+#game-cabinet {
+  position: relative;
+  width: min(100%, 980px);
+  background: #1a110b;
+  border: 3px solid #7d4e2d;
+  box-shadow:
+    inset 0 0 0 2px #362012,
+    0 18px 48px rgba(0, 0, 0, 0.85),
+    0 0 0 1px #050a10;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Barra superior compacta */
+#top-bar {
+  background: linear-gradient(180deg, #2b1a10 0%, #1b1009 100%);
+  border-bottom: 2px solid #59351d;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.skull-mark {
+  color: #f5c84c;
+  font-size: 16px;
+  line-height: 1;
+  text-shadow: 1px 1px 0 #000;
+}
+
+h1.game-title {
+  font-size: clamp(13px, 1.8vw, 16px);
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #f6d57a;
+  text-shadow: 2px 2px 0 #000;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.chapter-tag {
+  font-size: 12px;
+  color: #9ec4d8;
+  background: #0c1b2a;
+  border: 1px solid #294c69;
+  padding: 1px 7px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.top-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tool-btn {
+  background: #132233;
+  color: #cde3f2;
+  border: 1px solid #355878;
+  border-radius: 2px;
+  padding: 3px 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tool-btn:hover {
+  background: #1d354e;
+  border-color: #66a3cf;
+  color: #ffffff;
+}
+
+.tool-btn.active {
+  background: #2f230e;
+  border-color: #f5c84c;
+  color: #ffe27a;
+}
+
+
+/* SELECTOR DE PERSONAJES EN LA BARRA SUPERIOR (FUERA DEL ESCENARIO) */
+#char-switcher {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(7, 16, 28, 0.86);
+  border: 2px solid #7d4e2d;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 224, 102, 0.15);
+  padding: 3px 5px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.char-card {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid #355878;
+  border-radius: 4px;
+  background: #09131f;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s, filter 0.15s;
+  filter: brightness(0.68) saturate(0.75);
+}
+
+.char-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.char-card:hover {
+  filter: brightness(0.95) saturate(1);
+  border-color: #8cc9f2;
+  transform: translateY(-1px);
+}
+
+.char-card.active {
+  border-color: #ffe066;
+  box-shadow: 0 0 0 2px rgba(255, 224, 102, 0.45), 0 0 10px rgba(245, 200, 76, 0.55);
+  filter: brightness(1.04) saturate(1.06);
+  transform: scale(1.04);
+}
+
+.char-tag {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: none;
+  background: rgba(5, 12, 21, 0.85);
+  color: #cde3f2;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: bold;
+  text-align: center;
+  line-height: 1.2;
+  padding: 1px 1px;
+  letter-spacing: 0.2px;
+  pointer-events: none;
+}
+
+.char-card.active .char-tag {
+  display: block;
+  background: rgba(65, 41, 10, 0.94);
+  color: #ffe87c;
+}
+
+.char-star {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  color: #ffe066;
+  font-size: 10px;
+  line-height: 1;
+  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.char-card.active .char-star {
+  opacity: 1;
+}
+
