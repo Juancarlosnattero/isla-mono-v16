@@ -2,8 +2,8 @@
    INTRO DE VÍDEO, MENÚ PRINCIPAL, JUKEBOX Y PANTALLA DE NOMBRES
    ========================================================= */
 
-import { INTRO_VIDEO_SRC } from "../config/assets.js";
-import { SFX, customMusicLoaded, setMusicEnabled } from "../core/audio.js";
+import { INTRO_VIDEO_SRC, MUSIC_TRACKS } from "../config/assets.js";
+import { SFX, customMusicLoaded, getCurrentTrack, selectMusicTrack, setMusicEnabled } from "../core/audio.js";
 import {
   btnHomeMenu,
   btnJukeboxBack,
@@ -21,6 +21,9 @@ import {
   introOverlay,
   introVideo,
   introVideoHud,
+  jukeboxNowName,
+  jukeboxNowSub,
+  jukeboxPlaylist,
   jukeboxSeek,
   jukeboxTimeCur,
   jukeboxTimeTot,
@@ -48,14 +51,82 @@ export function fmtTimeSec(sec) {
   return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
 }
 
-export function syncJukeboxUI() {
+export function renderJukeboxPlaylist() {
+  if (!jukeboxPlaylist) return;
+  const activeTrack = getCurrentTrack();
   const playing = customMusicLoaded && !customMusic.paused && !customMusic.ended;
+
+  if (jukeboxPlaylist.children.length !== MUSIC_TRACKS.length) {
+    jukeboxPlaylist.innerHTML = "";
+    MUSIC_TRACKS.forEach((track, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "jukebox-track-item";
+      btn.dataset.trackId = track.id;
+      btn.setAttribute("role", "option");
+      btn.innerHTML = `
+        <span class="jukebox-item-info">
+          <span class="jukebox-item-title">${idx + 1}. ${track.title}</span>
+          <span class="jukebox-item-sub">${track.subtitle}</span>
+        </span>
+        <span class="jukebox-item-badge">▶ Poner</span>
+      `;
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        SFX.click();
+        const alreadyActive = getCurrentTrack().id === track.id;
+        if (alreadyActive && customMusicLoaded && !customMusic.paused) {
+          setMusicEnabled(false);
+          btnMusic.classList.remove("active");
+          customMusic.pause();
+        } else {
+          musicVol.value = jukeboxVol.value;
+          selectMusicTrack(track.id, { autoplay: true, restart: !alreadyActive });
+        }
+        syncJukeboxUI();
+      });
+
+      jukeboxPlaylist.appendChild(btn);
+    });
+  }
+
+  Array.from(jukeboxPlaylist.children).forEach((btn) => {
+    const isActive = btn.dataset.trackId === activeTrack.id;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-selected", String(isActive));
+    const badge = btn.querySelector(".jukebox-item-badge");
+    if (badge) {
+      badge.textContent = isActive
+        ? (playing ? "♫ Sonando" : "♪ Elegida")
+        : "▶ Poner";
+    }
+  });
+}
+
+export function syncJukeboxUI() {
+  const activeTrack = getCurrentTrack();
+  const activeIdx = Math.max(0, MUSIC_TRACKS.findIndex((t) => t.id === activeTrack.id));
+  const playing = customMusicLoaded && !customMusic.paused && !customMusic.ended;
+
+  if (jukeboxNowName) {
+    jukeboxNowName.textContent = `${activeIdx + 1}. ${activeTrack.title}`;
+  }
+  if (jukeboxNowSub) {
+    jukeboxNowSub.textContent = activeTrack.subtitle;
+  }
+
   btnJukeboxToggle.textContent = playing ? "⏸ Pausar" : "▶ Escuchar";
   if (customMusicLoaded && Number.isFinite(customMusic.duration) && customMusic.duration > 0) {
     jukeboxTimeTot.textContent = fmtTimeSec(customMusic.duration);
     jukeboxTimeCur.textContent = fmtTimeSec(customMusic.currentTime);
     jukeboxSeek.value = String((customMusic.currentTime / customMusic.duration) * 100);
+  } else {
+    jukeboxTimeCur.textContent = "00:00";
+    jukeboxTimeTot.textContent = "00:00";
+    jukeboxSeek.value = "0";
   }
+  renderJukeboxPlaylist();
 }
 
 export function showTitleMenuOverFinalFrame() {

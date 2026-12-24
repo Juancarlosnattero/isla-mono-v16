@@ -35,6 +35,7 @@ import {
   openBookshelfMenu,
   openGarrapataDialogue,
   openMarionetaLinkMenu,
+  openRadioCassetteMenu,
   openWithOptionalInsult,
   pourataTalking,
   startPacoConversation,
@@ -127,6 +128,13 @@ export function interactWithTarget(target, wx, wy) {
   if (v === "Mirar") {
     state.verbLocked = false;
     clearSelectedItem();
+    if (id === "radiocassette") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        getActiveChar().facing = 1;
+        openRadioCassetteMenu("Mirar");
+      }, false, true);
+      return;
+    }
     if (id === "puerta_bodega") {
       runSequence([{ who: activeId, text: "Una robusta puerta de madera en la pared de la bodega. Lleva a otra sección del barco." }]);
       return;
@@ -541,6 +549,13 @@ export function interactWithTarget(target, wx, wy) {
       candleBurnSequence();
       return;
     }
+    if (id === "radiocassette") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        getActiveChar().facing = 1;
+        openRadioCassetteMenu("Abrir");
+      }, false, true);
+      return;
+    }
     if (id === "barril") {
       openBarrelAction();
       return;
@@ -643,6 +658,12 @@ export function interactWithTarget(target, wx, wy) {
           { who: "garrapata", text: "¡EH! ¡Que me tiras el cubo de agua y me pisas lo fregao!" }
         ]);
       }, false, true);
+      return;
+    }
+    if (id === "radiocassette") {
+      state.verbLocked = false;
+      SFX.nope();
+      runSequence([{ who: "female", text: "¡Ni hablar! Si lo rompo de una patada nos quedamos sin música en mitad del Caribe." }]);
       return;
     }
     if (id === "grumetillo_cerveza" || id === "grumetillo_lechuga") {
@@ -776,6 +797,13 @@ export function interactWithTarget(target, wx, wy) {
     }
     if (id === "catalejo" && !state.taken.catalejo) {
       runSequence([{ who: activeId, text: "Primero tengo que coger el catalejo para poder usarlo." }]);
+      return;
+    }
+    if (id === "radiocassette") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        getActiveChar().facing = 1;
+        openRadioCassetteMenu("Usar");
+      }, false, true);
       return;
     }
     if (id === "barril" && !state.barrelOpen) {
@@ -951,6 +979,15 @@ export function interactWithTarget(target, wx, wy) {
       }, false);
       return;
     }
+    if (id === "radiocassette") {
+      runSequence([{
+        who: activeId,
+        text: isInsult
+          ? `${nextFemaleInsult()} ¡Pon un buen temazo pirata! (Mejor lo miro o lo uso para cambiar la cinta.)`
+          : "No responde por voz, pero si lo miro o lo uso puedo cambiar la cinta de música."
+      }]);
+      return;
+    }
     if (id === "timon") {
       commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
         runSequence([
@@ -980,6 +1017,11 @@ export function interactWithTarget(target, wx, wy) {
   if (v === "Coger") {
     state.verbLocked = false;
     clearSelectedItem();
+    if (id === "radiocassette") {
+      SFX.nope();
+      runSequence([{ who: activeId, text: "Pesa como un ancla y lleva ocho pilas tamaño cañón. Mejor lo dejo junto al timón y lo uso desde aquí." }]);
+      return;
+    }
     if (id === "vela") {
       candleBurnSequence();
       return;

@@ -2,13 +2,13 @@
    PUNTO DE ENTRADA — ARRANQUE DE ISLA MONO v16
    ========================================================= */
 
-import { DEFAULT_MUSIC_URI, EXTRA_ASSETS, INTRO_FINAL_FRAME_SRC } from "./config/assets.js";
-import { setCustomMusicLoaded } from "./core/audio.js";
+import { EXTRA_ASSETS, INTRO_FINAL_FRAME_SRC, MUSIC_TRACKS } from "./config/assets.js";
+import { selectMusicTrack } from "./core/audio.js";
 import { customMusic, introFinalImg, jukeboxVol, musicVol, namingPhoto } from "./core/dom.js";
 import { gameLoop } from "./engine/renderer.js";
 import { renderInventory, syncCharacterUI, updateStatus } from "./gameplay/scumm.js";
 import { initInputEvents } from "./ui/input.js";
-import { initIntroEvents, playIntroVideo } from "./ui/intro.js";
+import { initIntroEvents, playIntroVideo, syncJukeboxUI } from "./ui/intro.js";
 
 initInputEvents();
 initIntroEvents();
@@ -26,11 +26,11 @@ if (EXTRA_ASSETS.namingPhoto && namingPhoto) {
   namingPhoto.src = EXTRA_ASSETS.namingPhoto;
 }
 
-if (DEFAULT_MUSIC_URI) {
-  customMusic.src = DEFAULT_MUSIC_URI;
+if (MUSIC_TRACKS.length > 0) {
   customMusic.volume = parseFloat(musicVol.value) || 0.5;
   jukeboxVol.value = musicVol.value;
-  setCustomMusicLoaded(true);
+  selectMusicTrack(MUSIC_TRACKS[0].id, { autoplay: false });
+  syncJukeboxUI();
 }
 
 // Al arrancar el juego reproduce el vídeo de introducción (saltable con ESC)

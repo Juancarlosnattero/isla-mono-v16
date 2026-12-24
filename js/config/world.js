@@ -91,9 +91,10 @@ export const STATIC_HOTSPOTS = [
   { id: "cofre",     name: "Cofre",                    x: 660,  y: 304, w: 112, h: 84,  walkTo: { x: 756, y: 432 } },
   { id: "cuerda",    name: "Cuerda",                   x: 584,  y: 374, w: 132, h: 52,  walkTo: { x: 728, y: 438 } },
   { id: "tablon",    name: "Tablón salido",            x: 1018, y: 380, w: 112, h: 46,  walkTo: { x: 1074, y: 434 } },
-  { id: "mastil",    name: "Mástil",                   x: 1064, y: 0,   w: 62,  h: 354, walkTo: { x: 1094, y: 368 } },
-  { id: "timon",     name: "Timón",                    x: 1378, y: 188, w: 98,  h: 134, walkTo: { x: 1385, y: 356 } },
-  { id: "catalejo",  name: "Catalejo",                 x: 1408, y: 412, w: 98,  h: 40,  walkTo: { x: 1320, y: 424 } },
+  { id: "mastil",        name: "Mástil",                   x: 1064, y: 0,   w: 62,  h: 354, walkTo: { x: 1094, y: 368 } },
+  { id: "radiocassette", name: "Radiocassette antiguo",    x: 1296, y: 254, w: 78,  h: 68,  walkTo: { x: 1246, y: 368 } },
+  { id: "timon",         name: "Timón",                    x: 1378, y: 188, w: 98,  h: 134, walkTo: { x: 1385, y: 356 } },
+  { id: "catalejo",      name: "Catalejo",                 x: 1408, y: 412, w: 98,  h: 40,  walkTo: { x: 1320, y: 424 } },
   { id: "mar",       name: "Mar Caribe",               x: 775,  y: 268, w: 280, h: 66,  walkTo: { x: 910, y: 364 } }
 ];
 

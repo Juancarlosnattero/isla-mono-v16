@@ -16,7 +16,7 @@ isla-mono-v16/
 │   │   ├── sprites/            # Sprites de protagonistas, NPCs y objetos
 │   │   ├── closeups/           # Retratos HD para diálogos en primer plano y catalejo
 │   │   └── ui/                 # Retratos de la barra superior y foto de la pantalla de nombres
-│   └── media/                  # intro.mp4, intro_last_frame.jpg, la_isla_del_mono.mp3
+│   └── media/                  # intro.mp4, intro_last_frame.jpg, la_isla_del_mono.mp3, el_pepino_de_mar.mp3, monkey_island.mp3
 ├── css/
 │   ├── base.css                # Reset, cabina náutica, barra superior y selector de personajes
 │   ├── scene.css               # Escenario 16:9, globos de diálogo, toasts y overlays HD

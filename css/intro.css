@@ -229,17 +229,19 @@
 }
 
 .jukebox-card {
-  width: min(94%, 520px);
+  width: min(94%, 540px);
+  max-height: 92%;
+  overflow-y: auto;
   background: linear-gradient(180deg, #10243d 0%, #071222 100%);
   border: 2px solid #e2b54d;
   border-radius: 6px;
-  padding: clamp(12px, 2.5vw, 22px);
+  padding: clamp(10px, 2.2vw, 20px);
   box-shadow:
     inset 0 0 0 2px #1c3a5e,
     0 18px 46px rgba(0, 0, 0, 0.88);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   color: #f4e6c8;
 }
 
@@ -255,14 +257,84 @@
   padding-bottom: 8px;
 }
 
+.jukebox-playlist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jukebox-track-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  background: rgba(11, 27, 47, 0.88);
+  border: 1px solid #2c537b;
+  border-radius: 5px;
+  padding: 7px 11px;
+  color: #f4e6c8;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, transform 0.1s;
+}
+
+.jukebox-track-item:hover {
+  background: rgba(20, 48, 82, 0.96);
+  border-color: #8cc2eb;
+  transform: translateX(2px);
+}
+
+.jukebox-track-item.active {
+  background: linear-gradient(90deg, rgba(61, 41, 14, 0.92) 0%, rgba(20, 45, 76, 0.96) 100%);
+  border-color: #ffe26a;
+  box-shadow: 0 0 12px rgba(255, 226, 106, 0.2);
+}
+
+.jukebox-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.jukebox-item-title {
+  font-size: clamp(12px, 1.55vw, 15px);
+  font-weight: bold;
+  color: #fff2b8;
+}
+
+.jukebox-item-sub {
+  font-size: 11px;
+  color: #8cb8d6;
+}
+
+.jukebox-item-badge {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(14, 33, 56, 0.95);
+  border: 1px solid #4875a3;
+  color: #cfe8ff;
+}
+
+.jukebox-track-item.active .jukebox-item-badge {
+  background: linear-gradient(180deg, #c9731e 0%, #7d3e0c 100%);
+  border-color: #ffe26a;
+  color: #fffbe0;
+}
+
 .jukebox-track {
   background: rgba(9, 21, 37, 0.92);
   border: 1px solid #35608c;
   border-radius: 5px;
-  padding: 10px 12px;
+  padding: 9px 12px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 
 .jukebox-track-top {

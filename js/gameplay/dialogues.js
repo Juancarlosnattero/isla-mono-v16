@@ -2,11 +2,13 @@
    DIÁLOGOS DE PROTAGONISTAS, PRIMEROS PLANOS HD Y MENÚS
    ========================================================= */
 
-import { images } from "../config/assets.js";
+import { MUSIC_TRACKS, images } from "../config/assets.js";
 import { BATMAL_LINK_URL, DEAF_REPLIES, MARIONETA_LINK_URL, nextFemaleInsult } from "../config/items.js";
 import { BODEGA_NPCS, GARRAPATA_NPC, POURATA_NPC } from "../config/world.js";
-import { SFX } from "../core/audio.js";
+import { SFX, customMusicLoaded, getCurrentTrack, selectMusicTrack, setMusicEnabled } from "../core/audio.js";
 import {
+  btnMusic,
+  customMusic,
   dialogueMenu,
   pourataCanvas,
   pourataCtx,
@@ -1358,6 +1360,98 @@ export function openMarionetaLinkMenu(item) {
 
   dialogueMenu.style.display = "flex";
   statusLine.innerHTML = `<span class="verb-word">Mirar</span> ${item.name} — Hay un enlace, ¿quieres acceder?`;
+}
+
+// Menú interactivo del radiocassette antiguo junto al timón (permite cambiar la banda sonora en cualquier momento)
+export function openRadioCassetteMenu(verbLabel = "Usar") {
+  if (state.isBusy) return;
+  cancelSequence();
+  const activeId = state.activeId;
+  const activeTrack = getCurrentTrack();
+  const isPlaying = customMusicLoaded && !customMusic.paused && !customMusic.ended;
+
+  state.dialogueOpen = true;
+  dialogueMenu.innerHTML = "";
+
+  const promptHdr = document.createElement("div");
+  promptHdr.style.cssText = "color:#ffe26a;font-weight:bold;font-size:clamp(12px,1.45vw,15px);padding:2px 8px 4px;border-bottom:1px solid #23466c;margin-bottom:2px;";
+  promptHdr.textContent = isPlaying
+    ? `📻 Radiocassette antiguo — Sonando: «${activeTrack.title}» · Elige cinta:`
+    : `📻 Radiocassette antiguo — En pausa (cinta cargada: «${activeTrack.title}») · Elige canción:`;
+  dialogueMenu.appendChild(promptHdr);
+
+  const trackLines = {
+    isla_del_mono: "¡Nada como «La isla del mono» a todo volumen para surcar el Caribe!",
+    pepino_de_mar: "¡Cinta metida! ¡Que suene «El Pepino de Mar» por toda la cubierta!",
+    monkey_island: "¡Un clásico inmortal! ¡Que suene «Monkey Island» mientras buscamos tesoros!",
+  };
+
+  MUSIC_TRACKS.forEach((track, idx) => {
+    const isCurrentPlaying = isPlaying && activeTrack.id === track.id;
+    const isSelected = activeTrack.id === track.id;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dlg-option";
+    btn.dataset.num = String(idx + 1);
+    const badge = isCurrentPlaying
+      ? ' <span style="color:#ffe26a;">★ Sonando</span>'
+      : isSelected
+        ? ' <span style="color:#8cb8d6;">(pausada)</span>'
+        : "";
+    btn.innerHTML = `<span class="dlg-num">${idx + 1}.</span>♫ ${track.title}${badge}`;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.click();
+      selectMusicTrack(track.id, { autoplay: true, restart: !isCurrentPlaying });
+      closeDialogue();
+      showToast(`📻 Banda sonora: «${track.title}» ♪`);
+      runSequence([
+        { who: activeId, text: trackLines[track.id] || `¡Ahora suena «${track.title}»!`, duration: 2400 }
+      ]);
+    });
+    dialogueMenu.appendChild(btn);
+  });
+
+  const toggleBtn = document.createElement("button");
+  toggleBtn.type = "button";
+  toggleBtn.className = "dlg-option";
+  toggleBtn.dataset.num = String(MUSIC_TRACKS.length + 1);
+  toggleBtn.innerHTML = isPlaying
+    ? `<span class="dlg-num">${MUSIC_TRACKS.length + 1}.</span>⏹ Pausar el radiocassette`
+    : `<span class="dlg-num">${MUSIC_TRACKS.length + 1}.</span>▶ Reanudar «${activeTrack.title}»`;
+  toggleBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    if (isPlaying) {
+      setMusicEnabled(false);
+      if (btnMusic) btnMusic.classList.remove("active");
+      customMusic.pause();
+      closeDialogue();
+      showToast("📻 Radiocassette en pausa");
+      runSequence([{ who: activeId, text: "Un poco de silencio marino tampoco viene mal.", duration: 2000 }]);
+    } else {
+      selectMusicTrack(activeTrack.id, { autoplay: true, restart: false });
+      closeDialogue();
+      showToast(`📻 Sonando: «${activeTrack.title}» ♪`);
+      runSequence([{ who: activeId, text: `¡Otra vez en marcha con «${activeTrack.title}»!`, duration: 2100 }]);
+    }
+  });
+  dialogueMenu.appendChild(toggleBtn);
+
+  const leaveBtn = document.createElement("button");
+  leaveBtn.type = "button";
+  leaveBtn.className = "dlg-option";
+  leaveBtn.dataset.num = String(MUSIC_TRACKS.length + 2);
+  leaveBtn.innerHTML = `<span class="dlg-num">${MUSIC_TRACKS.length + 2}.</span>Dejar el radiocassette como está`;
+  leaveBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    closeDialogue();
+  });
+  dialogueMenu.appendChild(leaveBtn);
+
+  dialogueMenu.style.display = "flex";
+  statusLine.innerHTML = `<span class="verb-word">${verbLabel}</span> Radiocassette antiguo`;
 }
 
 // Cuando la Pirata inicia conversación con "Insultar", suelta primero un insulto pirata antes del diálogo normal

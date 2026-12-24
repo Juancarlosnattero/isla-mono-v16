@@ -4,7 +4,27 @@
 
 export const INTRO_VIDEO_SRC = "./assets/media/intro.mp4";
 export const INTRO_FINAL_FRAME_SRC = "./assets/media/intro_last_frame.jpg";
-export const DEFAULT_MUSIC_URI = "./assets/media/la_isla_del_mono.mp3";
+export const MUSIC_TRACKS = [
+  {
+    id: "isla_del_mono",
+    title: "La isla del mono",
+    subtitle: "Tema principal · Canción completa",
+    src: "./assets/media/la_isla_del_mono.mp3",
+  },
+  {
+    id: "pepino_de_mar",
+    title: "El Pepino de Mar",
+    subtitle: "Canción pirata · Pista extra",
+    src: "./assets/media/el_pepino_de_mar.mp3",
+  },
+  {
+    id: "monkey_island",
+    title: "Monkey Island",
+    subtitle: "Clásico del Caribe · Banda sonora",
+    src: "./assets/media/monkey_island.mp3",
+  },
+];
+export const DEFAULT_MUSIC_URI = MUSIC_TRACKS[0].src;
 
 export const ASSETS = {
   deck: "./assets/images/scenes/deck.jpg",

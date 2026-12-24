@@ -19,7 +19,8 @@ import {
   WORLD_W,
   scaleForY,
 } from "../config/world.js";
-import { ctx, pourataOverlay } from "../core/dom.js";
+import { customMusicLoaded, musicEnabled } from "../core/audio.js";
+import { ctx, customMusic, pourataOverlay } from "../core/dom.js";
 import { getFollowerChar, state } from "../core/state.js";
 import { getCharRect, getGarrapataRect, getGuardRect, getHammockRect, getPourataRect } from "./hitTest.js";
 import {
@@ -181,6 +182,181 @@ export function drawLanternGlow() {
   g2.addColorStop(1, "rgba(255, 160, 40, 0)");
   ctx.fillStyle = g2;
   ctx.fillRect(114, 392, 110, 105);
+}
+
+export function drawDeckRadioCassette() {
+  // Radiocassette retro ochentero apoyado sobre la tarima junto al timón (x=1304..1368, y=274..316)
+  const rx = 1304;
+  const ry = 274;
+  const rw = 64;
+  const rh = 40;
+  const isPlaying = musicEnabled && ((customMusicLoaded && !customMusic.paused && !customMusic.ended) || !customMusicLoaded);
+  const beat = isPlaying ? Math.abs(Math.sin(tick * 0.24)) : 0;
+
+  ctx.save();
+
+  // 1. Sombra de contacto sobre las tablas junto al timón
+  ctx.fillStyle = "rgba(18, 9, 4, 0.50)";
+  ctx.beginPath();
+  ctx.ellipse(rx + rw * 0.5, ry + rh + 2, rw * 0.56, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2. Antena telescópica metálica inclinada hacia arriba-izquierda
+  ctx.strokeStyle = "#3a4552";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(rx + 10, ry + 2);
+  ctx.lineTo(rx - 4, ry - 20);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#d9e4ee";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(rx + 10, ry + 1);
+  ctx.lineTo(rx - 4, ry - 20);
+  ctx.stroke();
+
+  // Punta redonda metálica de la antena
+  ctx.fillStyle = "#f2f7fc";
+  ctx.fillRect(rx - 6, ry - 22, 4, 4);
+
+  // 3. Asa de transporte superior metálica
+  ctx.fillStyle = "#262d36";
+  ctx.fillRect(rx + 13, ry - 8, 4, 9);
+  ctx.fillRect(rx + rw - 17, ry - 8, 4, 9);
+  ctx.fillRect(rx + 13, ry - 9, rw - 26, 4);
+  ctx.fillStyle = "#b8c7d6";
+  ctx.fillRect(rx + 15, ry - 8, rw - 30, 2);
+
+  // 4. Botonera superior (Play / Stop / Rew / FF)
+  const btnColors = ["#b85b3a", "#9aa8b6", "#9aa8b6", "#9aa8b6", "#d8b44c"];
+  btnColors.forEach((col, i) => {
+    const bx = rx + 20 + i * 5;
+    const pressed = isPlaying && i === 4 ? 1 : 0;
+    ctx.fillStyle = "#1c222b";
+    ctx.fillRect(bx - 1, ry - 3 + pressed, 5, 4 - pressed);
+    ctx.fillStyle = col;
+    ctx.fillRect(bx, ry - 2 + pressed, 3, 2);
+  });
+
+  // 5. Carcasa principal vintage (acero oscuro + ribete plateado + base de latón envejecido)
+  ctx.fillStyle = "#171c24";
+  ctx.fillRect(rx - 1, ry - 1, rw + 2, rh + 2);
+  ctx.fillStyle = "#3a4350";
+  ctx.fillRect(rx, ry, rw, rh);
+
+  // Borde superior plateado y panel frontal cepillado
+  ctx.fillStyle = "#8a98a8";
+  ctx.fillRect(rx + 1, ry + 1, rw - 2, 4);
+  ctx.fillStyle = "#272e38";
+  ctx.fillRect(rx + 2, ry + 6, rw - 4, rh - 9);
+  ctx.fillStyle = "#5f6e80";
+  ctx.fillRect(rx + 1, ry + rh - 3, rw - 2, 2);
+
+  // Patitas de goma
+  ctx.fillStyle = "#12151a";
+  ctx.fillRect(rx + 4, ry + rh, 6, 2);
+  ctx.fillRect(rx + rw - 10, ry + rh, 6, 2);
+
+  // 6. Altavoces izquierdo y derecho con vibración rítmica si suena la música
+  const speakers = [rx + 12, rx + rw - 12];
+  const spkY = ry + 24;
+  speakers.forEach((sx) => {
+    const rad = 9 + beat * 0.7;
+    ctx.fillStyle = "#11161d";
+    ctx.beginPath();
+    ctx.arc(sx, spkY, rad + 1.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#8d9cab";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(sx, spkY, rad, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Rejilla interior pixelada
+    ctx.fillStyle = "#1e2530";
+    ctx.beginPath();
+    ctx.arc(sx, spkY, rad - 1.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#536070";
+    for (let gy = -4; gy <= 4; gy += 3) {
+      for (let gx = -4; gx <= 4; gx += 3) {
+        if (gx * gx + gy * gy <= 22) {
+          ctx.fillRect(Math.round(sx + gx), Math.round(spkY + gy), 1.5, 1.5);
+        }
+      }
+    }
+
+    // Cono central brillante
+    ctx.fillStyle = isPlaying ? "#d6e2ee" : "#7e8d9c";
+    ctx.beginPath();
+    ctx.arc(sx, spkY, 2.2 + beat * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 7. Dial de radio AM/FM superior (resplandor cálido ámbar al sonar)
+  ctx.fillStyle = "#10161e";
+  ctx.fillRect(rx + 23, ry + 8, 18, 6);
+  ctx.fillStyle = isPlaying ? "#f6c94c" : "#5a6b78";
+  ctx.fillRect(rx + 24, ry + 9, 16, 4);
+  // Aguja roja del dial
+  ctx.fillStyle = "#e03a2f";
+  ctx.fillRect(rx + 31, ry + 9, 2, 4);
+
+  // LED rojo indicador de encendido / PLAY
+  ctx.fillStyle = isPlaying
+    ? (Math.sin(tick * 0.18) > -0.2 ? "#ff463a" : "#9c1f1a")
+    : "#4d2323";
+  ctx.fillRect(rx + 42, ry + 9, 2, 2);
+
+  // 8. Pletina de cassette central con ventana y dos carretes giratorios
+  ctx.fillStyle = "#151a22";
+  ctx.fillRect(rx + 23, ry + 16, 18, 16);
+  ctx.strokeStyle = "#7b8a9b";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(rx + 23.5, ry + 16.5, 17, 15);
+
+  // Cinta marrón/crema dentro de la ventana
+  ctx.fillStyle = "#2b221e";
+  ctx.fillRect(rx + 25, ry + 19, 14, 9);
+  ctx.fillStyle = "#d9c28a";
+  ctx.fillRect(rx + 25, ry + 18, 14, 2);
+
+  // Dos carretes de cassette (giran suavemente si la música está activa)
+  const reelAngle = isPlaying ? tick * 0.14 : 0;
+  [rx + 28.5, rx + 35.5].forEach((cx) => {
+    const cy = ry + 23.5;
+    ctx.fillStyle = "#f2e8cc";
+    ctx.beginPath();
+    ctx.arc(cx, cy, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#1b1410";
+    ctx.fillRect(Math.round(cx + Math.cos(reelAngle) * 1.1) - 0.5, Math.round(cy + Math.sin(reelAngle) * 1.1) - 0.5, 1.5, 1.5);
+  });
+
+  // 9. Notas musicales doradas flotando cuando está sonando la música
+  if (isPlaying) {
+    const notes = ["♪", "♫", "♪"];
+    notes.forEach((sym, i) => {
+      const phase = ((tick * 0.018 + i * 0.34) % 1);
+      const nx = rx + 18 + i * 16 + Math.sin(phase * Math.PI * 2 + i) * 7;
+      const ny = ry - 8 - phase * 28;
+      const alpha = Math.sin(phase * Math.PI) * 0.92;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.font = "bold 13px Georgia, serif";
+      ctx.fillStyle = "#ffe574";
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.78)";
+      ctx.lineWidth = 2.5;
+      ctx.strokeText(sym, nx, ny);
+      ctx.fillText(sym, nx, ny);
+      ctx.restore();
+    });
+  }
+
+  ctx.restore();
 }
 
 export function drawPirateSprite(c) {
@@ -1631,12 +1807,13 @@ export function gameLoop(now) {
       ctx.drawImage(images.deck, 0, 0, WORLD_W, H);
     }
 
-    // Parches de objetos ya cogidos + tablón salido + barril abierto + cofre abierto + faroles
+    // Parches de objetos ya cogidos + tablón salido + barril abierto + cofre abierto + faroles + radiocassette
     drawRemovedItemsPatches();
     drawLoosePlankNearMast();
     drawOpenBarrelAndCrest();
     drawOpenChestAndCoin();
     drawLanternGlow();
+    drawDeckRadioCassette();
 
     // Destellos mar Caribe
     waterGlints.forEach((g) => {

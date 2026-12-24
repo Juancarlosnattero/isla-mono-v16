@@ -249,18 +249,19 @@
     <div id="music-jukebox" role="dialog" aria-label="Reproductor de música pirata">
       <div class="jukebox-card">
         <div class="jukebox-title">♫ Música — Isla Mono ♫</div>
+        <div id="jukebox-playlist" class="jukebox-playlist" role="listbox" aria-label="Listado de canciones"></div>
         <div class="jukebox-track">
           <div class="jukebox-track-top">
             <div>
-              <div class="jukebox-track-name">1. La isla del mono</div>
-              <div class="jukebox-track-sub">Tema principal · Canción completa</div>
+              <div id="jukebox-now-name" class="jukebox-track-name">1. La isla del mono</div>
+              <div id="jukebox-now-sub" class="jukebox-track-sub">Tema principal · Canción completa</div>
             </div>
             <button id="btn-jukebox-toggle" class="jukebox-play-btn" type="button">▶ Escuchar</button>
           </div>
           <div class="jukebox-progress-row">
             <span id="jukebox-time-cur">00:00</span>
             <input id="jukebox-seek" type="range" min="0" max="100" step="0.5" value="0" aria-label="Progreso de la canción" />
-            <span id="jukebox-time-tot">03:42</span>
+            <span id="jukebox-time-tot">00:00</span>
           </div>
         </div>
         <div class="jukebox-footer">

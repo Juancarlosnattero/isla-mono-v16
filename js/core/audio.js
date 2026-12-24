@@ -2,7 +2,7 @@
    SINTETIZADOR RETRO WEB AUDIO Y REPRODUCTOR DE MÚSICA
    ========================================================= */
 
-import { DEFAULT_MUSIC_URI } from "../config/assets.js";
+import { DEFAULT_MUSIC_URI, MUSIC_TRACKS } from "../config/assets.js";
 import { btnLoadMp3, btnMusic, customMusic, musicVol } from "./dom.js";
 import { showToast } from "./speech.js";
 
@@ -350,6 +350,40 @@ export function toggleMusic() {
   }
 }
 
+
+export let currentTrackId = MUSIC_TRACKS[0].id;
+
+export function getCurrentTrack() {
+  return MUSIC_TRACKS.find((t) => t.id === currentTrackId) || MUSIC_TRACKS[0];
+}
+
+export function selectMusicTrack(trackId, { autoplay = true, restart = false } = {}) {
+  const track = MUSIC_TRACKS.find((t) => t.id === trackId) || MUSIC_TRACKS[0];
+  const isSameTrack = customMusic.dataset.trackId === track.id && customMusicLoaded;
+
+  currentTrackId = track.id;
+  if (!isSameTrack) {
+    customMusic.src = track.src;
+    customMusic.dataset.trackId = track.id;
+    customMusic.currentTime = 0;
+    customMusicLoaded = true;
+  } else if (restart) {
+    customMusic.currentTime = 0;
+  }
+
+  if (btnMusic) {
+    btnMusic.title = `Activar o pausar «${track.title}»`;
+  }
+
+  if (autoplay) {
+    stopChiptune();
+    musicEnabled = true;
+    if (btnMusic) btnMusic.classList.add("active");
+    customMusic.volume = parseFloat(musicVol.value) || 0.5;
+    customMusic.play().catch(() => {});
+  }
+  return track;
+}
 
 export function toggleSfx() {
   sfxEnabled = !sfxEnabled;

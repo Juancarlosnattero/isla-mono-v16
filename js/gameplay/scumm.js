@@ -136,6 +136,8 @@ export function applySmartHoverVerb(hit) {
     highlightVerbButton("Abrir");
   } else if (hit && hit.id === "cofre" && !state.chestOpened && hasItem("llave")) {
     highlightVerbButton("Abrir");
+  } else if (hit && hit.id === "radiocassette") {
+    highlightVerbButton("Usar");
   } else if (hit && (hit.id === "tablon" || hit.id === "estanteria" || hit.id === "cama_capitan" || hit.id === "ojo_buey" || hit.id === "vela")) {
     highlightVerbButton("Mirar");
   } else if (hit && (hit.id === "pluma" || hit.id === "tintero" || hit.id === "vaso_gracia" || hit.id === "marioneta_chica" || hit.id === "marioneta_chico")) {
