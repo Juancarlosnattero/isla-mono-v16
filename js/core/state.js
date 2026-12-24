@@ -61,6 +61,7 @@ function createInitialState() {
     guardPuddleX: 0,
     guardPuddleY: 0,
     skullDoorOpen: false,
+    gigatronTrackUnlocked: false,
     taken: {
       catalejo: false,
       cuerda: false,
@@ -72,7 +73,8 @@ function createInitialState() {
       vaso: false,
       garfio: false,
       marioneta_chico: false,
-      marioneta_chica: false
+      marioneta_chica: false,
+      espada_madera: false
     },
     flags: {
       questionsAsked: 0,

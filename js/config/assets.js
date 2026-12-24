@@ -4,6 +4,7 @@
 
 const INTRO_VIDEO_SRC = "./assets/media/intro.mp4";
 const INTRO_FINAL_FRAME_SRC = "./assets/media/intro_last_frame.jpg";
+const SWORD_VIDEO_SRC = "./assets/media/espada_madera.mp4";
 const MUSIC_TRACKS = [
   {
     id: "isla_del_mono",
@@ -22,6 +23,13 @@ const MUSIC_TRACKS = [
     title: "Monkey Island",
     subtitle: "Clásico del Caribe · Banda sonora",
     src: "./assets/media/monkey_island.mp3",
+  },
+  {
+    id: "gigatron",
+    title: "Gigatron",
+    subtitle: "Heavy metal pirata · Cinta de Paco 🤘",
+    src: "./assets/media/gigatron.mp3",
+    unlockable: true,
   },
 ];
 const DEFAULT_MUSIC_URI = MUSIC_TRACKS[0].src;

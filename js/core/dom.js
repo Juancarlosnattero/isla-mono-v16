@@ -75,6 +75,9 @@ const namingPhoto = document.getElementById("naming-photo");
 const namingForm = document.getElementById("naming-form");
 const inputNameMale = document.getElementById("input-name-male");
 const inputNameFemale = document.getElementById("input-name-female");
-
+const cinematicOverlay = document.getElementById("cinematic-overlay");
+const cinematicVideo = document.getElementById("cinematic-video");
+const btnSkipCinematic = document.getElementById("btn-skip-cinematic");
+const btnUnmuteCinematic = document.getElementById("btn-unmute-cinematic");
 
 const btnExportMp3 = document.getElementById("btn-export-mp3");

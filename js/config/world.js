@@ -116,6 +116,7 @@ const CABIN_HOTSPOTS = [
 
 // Hotspots en la Popa (nueva sección al extremo izquierdo del barco, 0..960)
 const POPA_HOTSPOTS = [
+  { id: "espada_madera",    name: "Espada de madera",       x: 398, y: 196, w: 54,  h: 98,  walkTo: { x: 424, y: 342 } },
   { id: "escaleras_bodega", name: "Escaleras a la bodega",  x: 505, y: 262, w: 322, h: 158, walkTo: { x: 486, y: 432 } },
   { id: "volver_cubierta",  name: "Cubierta principal ▸",   x: 860, y: 195, w: 100, h: 330, walkTo: { x: 865, y: 454 } },
   { id: "farol_popa",       name: "Farol de popa",          x: 175, y: 36,  w: 58,  h: 92,  walkTo: { x: 220, y: 356 } }

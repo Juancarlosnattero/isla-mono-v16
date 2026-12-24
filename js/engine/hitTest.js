@@ -123,6 +123,7 @@ function hitTestWorld(wx, wy) {
       }
     }
     for (const hs of POPA_HOTSPOTS) {
+      if (hs.id === "espada_madera" && state.taken.espada_madera) continue;
       if (wx >= hs.x && wx <= hs.x + hs.w && wy >= hs.y && wy <= hs.y + hs.h) {
         return { ...hs, kind: "object" };
       }

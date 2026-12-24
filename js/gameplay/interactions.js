@@ -87,6 +87,10 @@ function interactWithTarget(target, wx, wy) {
       runSequence([{ who: activeId, text: "Una robusta puerta de madera en la pared de la bodega. Lleva a otra sección del barco." }]);
       return;
     }
+    if (id === "espada_madera") {
+      runSequence([{ who: activeId, text: "Una espada de madera tallada apoyada junto a la hamaca de Pirata Paco. ¡Parece lista para un buen duelo pirata!" }]);
+      return;
+    }
     if (id === "volver_bodega") {
       runSequence([{ who: activeId, text: "La puerta para volver a la bodega de los barriles de grog." }]);
       return;
@@ -287,6 +291,13 @@ function interactWithTarget(target, wx, wy) {
       runSequence([
         { who: "male", text: "No pienso darle mi pollo. Es mío" }
       ]);
+      return;
+    }
+
+    if (givenItem.id === "radiocassete" && id === "radiocassette") {
+      state.selectedItem = givenItem;
+      state.currentVerb = "Usar";
+      interactWithTarget(target, wx, wy);
       return;
     }
 
@@ -661,6 +672,31 @@ function interactWithTarget(target, wx, wy) {
         openChestWithKeyAction();
         return;
       }
+      if (usedItem.id === "radiocassete" && id === "radiocassette") {
+        commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+          getActiveChar().facing = 1;
+          const firstUnlock = !state.gigatronTrackUnlocked;
+          state.gigatronTrackUnlocked = true;
+          selectMusicTrack("gigatron", { autoplay: true, restart: true });
+          syncJukeboxUI();
+          spawnPickupSparkles(1336, 294, false);
+          showToast(firstUnlock
+            ? "🤘 ¡Canción «Gigatron» desbloqueada! Ya puedes elegirla siempre en el radiocassette ♪"
+            : "🤘 Banda sonora: «Gigatron» ♪"
+          );
+          runSequence([{
+            who: activeId,
+            text: "¡PLAY! 🤘 ¡A todo volumen suena «Gigatron» en el radiocassette! A partir de ahora podemos elegir esta canción cuando queramos.",
+            duration: 3200
+          }]);
+        }, false, true);
+        return;
+      }
+      if (usedItem.id === "radiocassete") {
+        SFX.nope();
+        runSequence([{ who: activeId, text: "Esta cinta de Gigatron seguro que suena brutal si la meto en el radiocassette antiguo que hay junto al timón." }]);
+        return;
+      }
       if (usedItem.id === "moneda" && id === "garrapata") {
         // Por comodidad, usar la moneda en Garrapata equivale a dársela
         state.selectedItem = usedItem;
@@ -682,6 +718,10 @@ function interactWithTarget(target, wx, wy) {
       return;
     }
 
+    if (id === "espada_madera" && !state.taken.espada_madera) {
+      runSequence([{ who: activeId, text: "Primero tengo que coger la espada de madera." }]);
+      return;
+    }
     if (id === "puerta_bodega") {
       commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => transitionToScene("calavera"), true, true);
       return;
@@ -965,6 +1005,20 @@ function interactWithTarget(target, wx, wy) {
   if (v === "Coger") {
     state.verbLocked = false;
     clearSelectedItem();
+    if (id === "espada_madera") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (state.taken.espada_madera) return;
+        state.taken.espada_madera = true;
+        getActiveChar().facing = 1;
+        addItem("espada_madera", "Espada de madera", [424, 246]);
+        playCinematicVideo(SWORD_VIDEO_SRC, () => {
+          runSequence([
+            { who: activeId, text: "¡Ya tengo mi espada de madera! Que tiemblen todos los espadachines del Caribe." }
+          ]);
+        });
+      }, false, true);
+      return;
+    }
     if (id === "radiocassette") {
       SFX.nope();
       runSequence([{ who: activeId, text: "Pesa como un ancla y lleva ocho pilas tamaño cañón. Mejor lo dejo junto al timón y lo uso desde aquí." }]);
@@ -1226,9 +1280,9 @@ function handleInventoryClick(item) {
     return;
   }
 
-  // 3. USAR LLAVE, LLAVE CALAVERA, PLUMA, VASO, GARFIO O GARFIO CON GROG (seleccionar para combinar con la escena)
+  // 3. USAR LLAVE, LLAVE CALAVERA, PLUMA, VASO, GARFIO, GARFIO CON GROG O CASSETTE GIGATRON (seleccionar para combinar con la escena)
   if (
-    (item.id === "llave" || item.id === "llave_calavera" || item.id === "pluma" || item.id === "vaso" || item.id === "garfio" || item.id === "garfio_grog") &&
+    (item.id === "llave" || item.id === "llave_calavera" || item.id === "pluma" || item.id === "vaso" || item.id === "garfio" || item.id === "garfio_grog" || item.id === "radiocassete") &&
     (v === "Usar" || !state.verbLocked)
   ) {
     SFX.click();
@@ -1267,9 +1321,9 @@ function handleInventoryClick(item) {
     if (item.id === "pollo") {
       SFX.chicken();
       runSequence([{ who, text: "¡PÍO! Todavía no he encontrado ninguna tirolina para usar el pollo de goma." }]);
-    } else if (item.id === "radiocassete") {
-      SFX.metalRiff();
-      runSequence([{ who, text: "¡PLAY! 🤘 ¡A todo volumen suena Gigatron en alta mar! ¡El barco entero tiembla de puro heavy metal!" }]);
+    } else if (item.id === "espada_madera") {
+      SFX.click();
+      runSequence([{ who, text: "¡En guardia! ¡Luchas como un granjero! ...Aún necesito un rival digno para estrenar mi espada de madera." }]);
     } else if (item.id === "llave_calavera") {
       runSequence([{ who, text: "Esta llave con forma de calavera tiene pinta de abrir algo muy importante en nuestra aventura..." }]);
     } else if (item.id === "atleti") {
@@ -1356,12 +1410,13 @@ function handleInventoryClick(item) {
     garfio_grog: state.hammockGivenGrog
       ? "El garfio de Pourata todavía con restos de grog apestoso. ¡Ya podemos devolvérselo hablando con Pourata!"
       : "¡El garfio de Pourata lleno hasta el borde de grog burbujeante! Perfecto para Pirata Paco.",
-    radiocassete: "¡Un radiocassete retro de «Gigatron» con cinta de heavy metal pirata incluida! 🤘 Regalo de Paco.",
+    radiocassete: "¡Un cassette retro de «Gigatron» con puro heavy metal pirata! 🤘 Regalo de Paco. Seguro que suena genial en el radiocassette antiguo junto al timón.",
     llave_calavera: "Una misteriosa llave con forma de calavera que nos ha dado Pirata Paco. ¡Qué pinta tan pirata!",
     marioneta_chico: "Marioneta de bardo barbudo con boina verde con pluma, capa roja y laúd. ¡Lleva un enlace pegado!",
     marioneta_chica: "Marioneta de tavernera pelirroja con vestido verde, delantal y jarra de cerveza. ¡Lleva un enlace pegado!",
     doblon: "Un flamante doblón oxidado. ¡Riqueza pura!",
-    panuelo: "Pesa dos kilos de pura lágrima salada."
+    panuelo: "Pesa dos kilos de pura lágrima salada.",
+    espada_madera: "Una auténtica espada de madera de entrenamiento pirata. ¡Ideal para duelos de insultos!"
   };
   state.verbLocked = false;
   clearSelectedItem();

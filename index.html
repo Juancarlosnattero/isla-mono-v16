@@ -296,6 +296,17 @@
   </div>
 </div>
 
+<!-- OVERLAY DE CINEMÁTICAS IN-GAME (SALTABLE CON ESC O BOTÓN) -->
+<div id="cinematic-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Cinemática del juego">
+  <div id="cinematic-stage">
+    <video id="cinematic-video" playsinline webkit-playsinline preload="metadata"></video>
+    <div id="cinematic-hud">
+      <button id="btn-unmute-cinematic" class="intro-hud-btn" type="button" style="display:none;">🔊 Activar sonido</button>
+      <span style="flex:1;"></span>
+      <button id="btn-skip-cinematic" class="intro-hud-btn" type="button" title="Saltar cinemática (tecla ESC)">⏭ Saltar (ESC)</button>
+    </div>
+  </div>
+</div>
 
 <!-- Módulos del juego (ordenados con defer para funcionar directamente con doble clic en index.html y en GitHub Pages) -->
 <script defer src="./js/config/assets.js"></script>

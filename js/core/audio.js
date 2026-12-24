@@ -349,6 +349,10 @@ function toggleMusic() {
 
 let currentTrackId = MUSIC_TRACKS[0].id;
 
+function getAvailableMusicTracks() {
+  return MUSIC_TRACKS.filter((t) => !t.unlockable || (typeof state !== "undefined" && state.gigatronTrackUnlocked));
+}
+
 function getCurrentTrack() {
   return MUSIC_TRACKS.find((t) => t.id === currentTrackId) || MUSIC_TRACKS[0];
 }

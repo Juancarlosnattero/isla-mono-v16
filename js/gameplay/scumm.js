@@ -116,7 +116,7 @@ function applySmartHoverVerb(hit) {
     highlightVerbButton("Usar");
   } else if (hit && (hit.id === "tablon" || hit.id === "estanteria" || hit.id === "cama_capitan" || hit.id === "ojo_buey" || hit.id === "vela")) {
     highlightVerbButton("Mirar");
-  } else if (hit && (hit.id === "pluma" || hit.id === "tintero" || hit.id === "vaso_gracia" || hit.id === "marioneta_chica" || hit.id === "marioneta_chico")) {
+  } else if (hit && (hit.id === "pluma" || hit.id === "tintero" || hit.id === "vaso_gracia" || hit.id === "marioneta_chica" || hit.id === "marioneta_chico" || hit.id === "espada_madera")) {
     highlightVerbButton("Coger");
   } else {
     highlightVerbButton("Moverse");

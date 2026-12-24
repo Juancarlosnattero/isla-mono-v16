@@ -206,11 +206,13 @@ function initInputEvents() {
 
   btnReset.addEventListener("click", () => {
     SFX.click();
+    closeCinematicVideo(true);
     cancelSequence();
     closeSpyglassOverlay();
     closeDialogue();
     sceneFade.classList.remove("active");
     resetGameState();
+    syncJukeboxUI();
     tears.length = 0;
     splashes.length = 0;
     puddles.length = 0;
@@ -286,6 +288,14 @@ function initInputEvents() {
       return;
     }
 
+    if (cinematicActive) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeCinematicVideo();
+      }
+      return;
+    }
+
     if (e.key === "Tab") {
       e.preventDefault();
       state.showHints = true;
@@ -303,7 +313,7 @@ function initInputEvents() {
         return;
       }
     }
-    if (state.dialogueOpen && ["1", "2", "3", "4", "5"].includes(e.key)) {
+    if (state.dialogueOpen && ["1", "2", "3", "4", "5", "6"].includes(e.key)) {
       const target = dialogueMenu.querySelector(`.dlg-option[data-num="${e.key}"]`);
       if (target) target.click();
       return;

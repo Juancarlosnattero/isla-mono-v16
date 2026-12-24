@@ -15,12 +15,13 @@ function fmtTimeSec(sec) {
 
 function renderJukeboxPlaylist() {
   if (!jukeboxPlaylist) return;
+  const tracks = getAvailableMusicTracks();
   const activeTrack = getCurrentTrack();
   const playing = customMusicLoaded && !customMusic.paused && !customMusic.ended;
 
-  if (jukeboxPlaylist.children.length !== MUSIC_TRACKS.length) {
+  if (jukeboxPlaylist.children.length !== tracks.length) {
     jukeboxPlaylist.innerHTML = "";
-    MUSIC_TRACKS.forEach((track, idx) => {
+    tracks.forEach((track, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "jukebox-track-item";
@@ -67,8 +68,9 @@ function renderJukeboxPlaylist() {
 }
 
 function syncJukeboxUI() {
+  const tracks = getAvailableMusicTracks();
   const activeTrack = getCurrentTrack();
-  const activeIdx = Math.max(0, MUSIC_TRACKS.findIndex((t) => t.id === activeTrack.id));
+  const activeIdx = Math.max(0, tracks.findIndex((t) => t.id === activeTrack.id));
   const playing = customMusicLoaded && !customMusic.paused && !customMusic.ended;
 
   if (jukeboxNowName) {
@@ -349,6 +351,7 @@ function initIntroEvents() {
     btnHomeMenu.addEventListener("click", (e) => {
       e.stopPropagation();
       SFX.click();
+      closeCinematicVideo(true);
       cancelSequence();
       closeSpyglassOverlay();
       closeDialogue();
@@ -356,4 +359,106 @@ function initIntroEvents() {
     });
   }
 
+  if (cinematicVideo) {
+    cinematicVideo.addEventListener("ended", () => {
+      if (cinematicActive) closeCinematicVideo();
+    });
+    cinematicVideo.addEventListener("error", () => {
+      if (cinematicActive) closeCinematicVideo();
+    });
+  }
+
+  if (btnSkipCinematic) {
+    btnSkipCinematic.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.click();
+      closeCinematicVideo();
+    });
+  }
+
+  if (btnUnmuteCinematic) {
+    btnUnmuteCinematic.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!cinematicVideo) return;
+      cinematicVideo.muted = false;
+      btnUnmuteCinematic.style.display = "none";
+      cinematicVideo.play().catch(() => {});
+    });
+  }
+}
+
+let cinematicActive = false;
+let cinematicOnComplete = null;
+let cinematicResumeMusic = false;
+
+function playCinematicVideo(videoSrc, onComplete = null) {
+  if (!cinematicOverlay || !cinematicVideo || !videoSrc) {
+    if (typeof onComplete === "function") onComplete();
+    return;
+  }
+
+  cancelSequence();
+  closeDialogue();
+  closeSpyglassOverlay();
+
+  // Pausar temporalmente la música de fondo para escuchar la cinemática limpia
+  cinematicResumeMusic = customMusicLoaded && !customMusic.paused && !customMusic.ended;
+  if (cinematicResumeMusic) {
+    customMusic.pause();
+  }
+
+  cinematicActive = true;
+  cinematicOnComplete = onComplete;
+  state.isBusy = true;
+
+  if (btnUnmuteCinematic) btnUnmuteCinematic.style.display = "none";
+  cinematicOverlay.classList.remove("hidden");
+
+  if (cinematicVideo.getAttribute("src") !== videoSrc) {
+    cinematicVideo.src = videoSrc;
+  }
+  try { cinematicVideo.currentTime = 0; } catch (_) {}
+  cinematicVideo.muted = false;
+
+  const p = cinematicVideo.play();
+  if (p && typeof p.catch === "function") {
+    p.catch(() => {
+      // Fallback silenciado con botón de activar sonido si el navegador bloquea autoplay con audio
+      cinematicVideo.muted = true;
+      if (btnUnmuteCinematic) btnUnmuteCinematic.style.display = "inline-block";
+      cinematicVideo.play().catch(() => {
+        closeCinematicVideo();
+      });
+    });
+  }
+}
+
+function closeCinematicVideo(silent = false) {
+  if (!cinematicActive) return;
+  cinematicActive = false;
+
+  try {
+    cinematicVideo.pause();
+    cinematicVideo.currentTime = 0;
+  } catch (_) {}
+
+  if (cinematicOverlay) cinematicOverlay.classList.add("hidden");
+  if (btnUnmuteCinematic) btnUnmuteCinematic.style.display = "none";
+  state.isBusy = false;
+
+  const shouldResume = cinematicResumeMusic && !silent;
+  cinematicResumeMusic = false;
+  if (shouldResume && customMusicLoaded) {
+    setMusicEnabled(true);
+    if (btnMusic) btnMusic.classList.add("active");
+    customMusic.volume = parseFloat(musicVol.value) || 0.5;
+    customMusic.play().catch(() => {});
+    syncJukeboxUI();
+  }
+
+  const cb = cinematicOnComplete;
+  cinematicOnComplete = null;
+  if (!silent && typeof cb === "function") {
+    cb();
+  }
 }

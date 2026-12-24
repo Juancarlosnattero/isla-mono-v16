@@ -206,26 +206,26 @@ const CLOSEUP_PROFILES = {
   garrapataStanding: {
     imageKey: "garrapataStandingCloseup",
     nameplate: "☠ Pirata Garrapata",
-    alignY: 0.16,
-    mouthX: 0.5150,
-    mouthY: 0.3778,
-    mouthClipTop: 0.368,
-    mouthRx: 0.029,
-    jawCenterY: 0.412,
+    alignY: 0.20,
+    mouthX: 0.500,
+    mouthY: 0.415,
+    mouthClipTop: 0.402,
+    mouthRx: 0.028,
+    jawCenterY: 0.450,
     jawRx: 0.048,
-    jawRy: 0.042,
-    jawPatchX: 0.467,
-    jawPatchY: 0.377,
+    jawRy: 0.044,
+    jawPatchX: 0.452,
+    jawPatchY: 0.413,
     jawPatchW: 0.096,
     jawPatchH: 0.086,
     eyes: [
-      { x: 0.4888, y: 0.2556, rx: 0.018, ry: 0.013 },
-      { x: 0.5550, y: 0.2689, rx: 0.018, ry: 0.013 }
+      { x: 0.466, y: 0.295, rx: 0.017, ry: 0.012 },
+      { x: 0.534, y: 0.295, rx: 0.017, ry: 0.012 }
     ],
     lidColor: "rgba(182, 126, 98, 0.92)",
     lanterns: [
-      { x: 0.225, y: 0.4756, p: 0.5 },
-      { x: 0.775, y: 0.4756, p: 2.2 }
+      { x: 0.361, y: 0.326, p: 0.5 },
+      { x: 0.729, y: 0.336, p: 2.2 }
     ]
   },
   female: {
@@ -1359,13 +1359,15 @@ function openRadioCassetteMenu(verbLabel = "Usar") {
     : `📻 Radiocassette antiguo — En pausa (cinta cargada: «${activeTrack.title}») · Elige canción:`;
   dialogueMenu.appendChild(promptHdr);
 
+  const tracks = getAvailableMusicTracks();
   const trackLines = {
     isla_del_mono: "¡Nada como «La isla del mono» a todo volumen para surcar el Caribe!",
     pepino_de_mar: "¡Cinta metida! ¡Que suene «El Pepino de Mar» por toda la cubierta!",
     monkey_island: "¡Un clásico inmortal! ¡Que suene «Monkey Island» mientras buscamos tesoros!",
+    gigatron: "¡PLAY! 🤘 ¡A todo volumen suena «Gigatron» en alta mar! ¡El barco entero tiembla de puro heavy metal!",
   };
 
-  MUSIC_TRACKS.forEach((track, idx) => {
+  tracks.forEach((track, idx) => {
     const isCurrentPlaying = isPlaying && activeTrack.id === track.id;
     const isSelected = activeTrack.id === track.id;
     const btn = document.createElement("button");
@@ -1394,10 +1396,10 @@ function openRadioCassetteMenu(verbLabel = "Usar") {
   const toggleBtn = document.createElement("button");
   toggleBtn.type = "button";
   toggleBtn.className = "dlg-option";
-  toggleBtn.dataset.num = String(MUSIC_TRACKS.length + 1);
+  toggleBtn.dataset.num = String(tracks.length + 1);
   toggleBtn.innerHTML = isPlaying
-    ? `<span class="dlg-num">${MUSIC_TRACKS.length + 1}.</span>⏹ Pausar el radiocassette`
-    : `<span class="dlg-num">${MUSIC_TRACKS.length + 1}.</span>▶ Reanudar «${activeTrack.title}»`;
+    ? `<span class="dlg-num">${tracks.length + 1}.</span>⏹ Pausar el radiocassette`
+    : `<span class="dlg-num">${tracks.length + 1}.</span>▶ Reanudar «${activeTrack.title}»`;
   toggleBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     SFX.click();
@@ -1420,8 +1422,8 @@ function openRadioCassetteMenu(verbLabel = "Usar") {
   const leaveBtn = document.createElement("button");
   leaveBtn.type = "button";
   leaveBtn.className = "dlg-option";
-  leaveBtn.dataset.num = String(MUSIC_TRACKS.length + 2);
-  leaveBtn.innerHTML = `<span class="dlg-num">${MUSIC_TRACKS.length + 2}.</span>Dejar el radiocassette como está`;
+  leaveBtn.dataset.num = String(tracks.length + 2);
+  leaveBtn.innerHTML = `<span class="dlg-num">${tracks.length + 2}.</span>Dejar el radiocassette como está`;
   leaveBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     SFX.click();

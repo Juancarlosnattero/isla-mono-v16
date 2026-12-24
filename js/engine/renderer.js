@@ -1159,6 +1159,92 @@ function drawPopaProps() {
       ctx.fillRect(545 + (i * 58) % 360, 150 + (i % 4) * 26, 10, 3);
     }
   }
+
+  // Espada de madera apoyada junto al poste derecho de la hamaca de Pirata Paco
+  if (!state.taken.espada_madera) {
+    // Sombra de contacto en las tablas de popa
+    ctx.fillStyle = "rgba(18, 9, 4, 0.48)";
+    ctx.beginPath();
+    ctx.ellipse(418, 285, 16, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(425, 245);
+    ctx.rotate(0.24);
+
+    // Contorno oscuro pixel-art de la espada de madera
+    ctx.fillStyle = "#2b1608";
+    ctx.fillRect(-5, -16, 10, 56);
+    ctx.beginPath();
+    ctx.moveTo(-5, 40);
+    ctx.lineTo(0, 48);
+    ctx.lineTo(5, 40);
+    ctx.closePath();
+    ctx.fill();
+
+    // Hoja de madera tallada (roble claro con bisel y vetas)
+    ctx.fillStyle = "#c98e4b";
+    ctx.fillRect(-3.5, -14, 7, 53);
+    ctx.beginPath();
+    ctx.moveTo(-3.5, 39);
+    ctx.lineTo(0, 45);
+    ctx.lineTo(3.5, 39);
+    ctx.closePath();
+    ctx.fill();
+
+    // Bisel iluminado izquierdo de la hoja
+    ctx.fillStyle = "#ebc07e";
+    ctx.fillRect(-3, -13, 3, 51);
+    // Vetas y muescas de entrenamiento en la madera
+    ctx.fillStyle = "#8a5624";
+    ctx.fillRect(-1, -4, 1.5, 12);
+    ctx.fillRect(1, 14, 1.5, 15);
+    ctx.fillRect(1.5, 5, 2, 2);
+    ctx.fillRect(-3.5, 24, 2, 2);
+
+    // Guarda cruzada (madera de nogal oscura + clavo de latón)
+    ctx.fillStyle = "#261206";
+    ctx.fillRect(-15, -21, 30, 8);
+    ctx.fillStyle = "#7a441e";
+    ctx.fillRect(-13.5, -19.5, 27, 5);
+    ctx.fillStyle = "#a86634";
+    ctx.fillRect(-13, -19, 26, 2);
+    ctx.fillStyle = "#f2c85b";
+    ctx.fillRect(-1.5, -18, 3, 2.5);
+
+    // Empuñadura envuelta en cuero oscuro
+    ctx.fillStyle = "#241106";
+    ctx.fillRect(-4.5, -36, 9, 16);
+    ctx.fillStyle = "#5c3318";
+    ctx.fillRect(-3, -35, 6, 14);
+    ctx.fillStyle = "#8c5328";
+    for (let gy = -34; gy <= -23; gy += 3.5) {
+      ctx.fillRect(-3, gy, 6, 1.5);
+    }
+
+    // Pomo superior redondeado
+    ctx.fillStyle = "#261206";
+    ctx.beginPath();
+    ctx.arc(0, -39, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#b87a38";
+    ctx.beginPath();
+    ctx.arc(0, -39, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f5d08a";
+    ctx.fillRect(-2, -41, 2, 2);
+
+    ctx.restore();
+
+    // Destello sutil para hacerla fácilmente reconocible junto a la hamaca
+    const glint = 0.25 + 0.45 * Math.max(0, Math.sin(tick * 0.08));
+    if (glint > 0.42) {
+      ctx.fillStyle = `rgba(255, 244, 196, ${glint.toFixed(2)})`;
+      ctx.fillRect(421, 232, 3, 3);
+      ctx.fillRect(422, 229, 1, 9);
+      ctx.fillRect(418, 233, 9, 1);
+    }
+  }
   ctx.restore();
 }
 
@@ -1668,7 +1754,10 @@ function drawHintsOverlay() {
   } else if (state.scene === "popa") {
     const hRect = getHammockRect();
     boxes.push({ name: HAMMOCK_NPC.name, x: hRect.x, y: hRect.y, w: hRect.w, h: hRect.h });
-    POPA_HOTSPOTS.forEach((hs) => boxes.push(hs));
+    POPA_HOTSPOTS.forEach((hs) => {
+      if (hs.id === "espada_madera" && state.taken.espada_madera) return;
+      boxes.push(hs);
+    });
   } else if (state.scene === "bodega") {
     [BODEGA_NPCS.cerveza, BODEGA_NPCS.lechuga].forEach((n) => {
       boxes.push({ name: n.name, x: n.x, y: n.y, w: n.w, h: n.h });
