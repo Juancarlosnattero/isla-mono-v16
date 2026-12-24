@@ -2,9 +2,9 @@
    RECURSOS MULTIMEDIA, RUTAS DE IMÁGENES Y METADATOS DE SPRITES
    ========================================================= */
 
-export const INTRO_VIDEO_SRC = "./assets/media/intro.mp4";
-export const INTRO_FINAL_FRAME_SRC = "./assets/media/intro_last_frame.jpg";
-export const MUSIC_TRACKS = [
+const INTRO_VIDEO_SRC = "./assets/media/intro.mp4";
+const INTRO_FINAL_FRAME_SRC = "./assets/media/intro_last_frame.jpg";
+const MUSIC_TRACKS = [
   {
     id: "isla_del_mono",
     title: "La isla del mono",
@@ -24,9 +24,9 @@ export const MUSIC_TRACKS = [
     src: "./assets/media/monkey_island.mp3",
   },
 ];
-export const DEFAULT_MUSIC_URI = MUSIC_TRACKS[0].src;
+const DEFAULT_MUSIC_URI = MUSIC_TRACKS[0].src;
 
-export const ASSETS = {
+const ASSETS = {
   deck: "./assets/images/scenes/deck.jpg",
   maleIdle: "./assets/images/sprites/male_idle.png",
   maleWalk: "./assets/images/sprites/male_walk.png",
@@ -36,7 +36,7 @@ export const ASSETS = {
   femaleKick: "./assets/images/sprites/female_kick.png",
 };
 
-export const EXTRA_ASSETS = {
+const EXTRA_ASSETS = {
   pourata: "./assets/images/sprites/pourata.png",
   pourataCloseup: "./assets/images/closeups/pourata_closeup.jpg",
   garrapataScrub: "./assets/images/sprites/garrapata_scrub.png",
@@ -68,7 +68,7 @@ export const EXTRA_ASSETS = {
   namingPhoto: "./assets/images/ui/naming_photo.jpg",
 };
 
-export const images = {};
+const images = {};
 Object.keys(ASSETS).forEach((k) => {
   const im = new Image();
   im.src = ASSETS[k];
@@ -80,7 +80,7 @@ Object.keys(EXTRA_ASSETS).forEach((k) => {
   images[k] = im;
 });
 
-export const SPRITE_META = {
+const SPRITE_META = {
   male: {
     idleW: 108, idleH: 230, idleAnchorX: 0.38,
     walkCellW: 117, walkCellH: 234, walkAnchorX: 0.453,
@@ -95,7 +95,7 @@ export const SPRITE_META = {
   }
 };
 
-export const SPECIAL_ICONS = {
+const SPECIAL_ICONS = {
   Llorar: `<svg class="verb-icon" viewBox="0 0 16 16" fill="none"><rect x="7" y="2" width="2" height="2" fill="#7de2ff"/><rect x="6" y="4" width="4" height="3" fill="#4cc8ff"/><rect x="5" y="7" width="6" height="4" fill="#26a9f5"/><rect x="6" y="11" width="4" height="2" fill="#26a9f5"/><rect x="7" y="13" width="2" height="1" fill="#177dc4"/><rect x="7" y="6" width="1" height="3" fill="#d4f6ff"/></svg>`,
   Patear: `<svg class="verb-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="6" width="5" height="3" fill="#444"/><rect x="6" y="5" width="5" height="4" fill="#222"/><rect x="9" y="3" width="3" height="6" fill="#181818"/><rect x="12" y="4" width="2" height="2" fill="#ff9f43"/><rect x="13" y="7" width="2" height="2" fill="#ffe066"/><rect x="11" y="10" width="2" height="2" fill="#ff6b6b"/></svg>`,
   Hablar: `<svg class="verb-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="9" fill="#ffe066"/><rect x="3" y="3" width="10" height="7" fill="#10253b"/><rect x="4" y="11" width="3" height="2" fill="#ffe066"/><rect x="3" y="13" width="2" height="1" fill="#ffe066"/><rect x="5" y="5" width="6" height="1" fill="#7de2ff"/><rect x="5" y="7" width="4" height="1" fill="#7de2ff"/></svg>`,

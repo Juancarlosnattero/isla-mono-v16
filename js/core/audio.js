@@ -2,17 +2,13 @@
    SINTETIZADOR RETRO WEB AUDIO Y REPRODUCTOR DE MÚSICA
    ========================================================= */
 
-import { DEFAULT_MUSIC_URI, MUSIC_TRACKS } from "../config/assets.js";
-import { btnLoadMp3, btnMusic, customMusic, musicVol } from "./dom.js";
-import { showToast } from "./speech.js";
+let audioCtx = null;
+let sfxEnabled = true;
+let musicEnabled = false;
+let musicInterval = null;
+let musicStep = 0;
 
-export let audioCtx = null;
-export let sfxEnabled = true;
-export let musicEnabled = false;
-export let musicInterval = null;
-export let musicStep = 0;
-
-export function ensureAudio() {
+function ensureAudio() {
   if (!audioCtx) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (Ctx) audioCtx = new Ctx();
@@ -23,7 +19,7 @@ export function ensureAudio() {
   return audioCtx;
 }
 
-export function playTone(freq, duration, type = "square", volume = 0.055, slideTo = null) {
+function playTone(freq, duration, type = "square", volume = 0.055, slideTo = null) {
   if (!sfxEnabled) return;
   const ctx = ensureAudio();
   if (!ctx) return;
@@ -43,7 +39,7 @@ export function playTone(freq, duration, type = "square", volume = 0.055, slideT
   osc.stop(now + duration + 0.01);
 }
 
-export const SFX = {
+const SFX = {
   click() { playTone(540, 0.045, "square", 0.04, 760); },
   switchChar(toFemale) {
     const base = toFemale ? 440 : 330;
@@ -208,29 +204,29 @@ export const SFX = {
   nope() { playTone(190, 0.11, "square", 0.038, 130); }
 };
 
-export const MELODY = [
+const MELODY = [
   523.25, 0, 659.25, 783.99, 659.25, 0, 587.33, 523.25,
   440.00, 0, 523.25, 659.25, 587.33, 0, 392.00, 0,
   523.25, 0, 659.25, 783.99, 880.00, 0, 783.99, 659.25,
   587.33, 659.25, 523.25, 440.00, 392.00, 0, 523.25, 0
 ];
-export const BASS = [
+const BASS = [
   130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
   110.00, 0, 164.81, 0, 146.83, 0, 196.00, 0,
   130.81, 0, 196.00, 0, 174.61, 0, 130.81, 0,
   146.83, 0, 196.00, 0, 130.81, 0, 130.81, 0
 ];
 
-export let customMusicUrl = null;
-export let customMusicLoaded = false;
-export let loadedAudioFile = null;
+let customMusicUrl = null;
+let customMusicLoaded = false;
+let loadedAudioFile = null;
 
-export function stopChiptune() {
+function stopChiptune() {
   clearInterval(musicInterval);
   musicInterval = null;
 }
 
-export function loadCustomAudioFile(file) {
+function loadCustomAudioFile(file) {
   if (!file) return;
   loadedAudioFile = file;
   if (customMusicUrl) URL.revokeObjectURL(customMusicUrl);
@@ -250,7 +246,7 @@ export function loadCustomAudioFile(file) {
   showToast(`🎵 Sonando: ${shortName} (pulsa 💾 para guardarlo por defecto)`);
 }
 
-export function exportHtmlWithEmbeddedMp3() {
+function exportHtmlWithEmbeddedMp3() {
   if (!loadedAudioFile) return;
   showToast("⏳ Incrustando MP3 en el HTML definitivo...");
   const reader = new FileReader();
@@ -293,7 +289,7 @@ export function exportHtmlWithEmbeddedMp3() {
   reader.readAsDataURL(loadedAudioFile);
 }
 
-export function toggleMusic() {
+function toggleMusic() {
   musicEnabled = !musicEnabled;
   btnMusic.classList.toggle("active", musicEnabled);
 
@@ -351,13 +347,13 @@ export function toggleMusic() {
 }
 
 
-export let currentTrackId = MUSIC_TRACKS[0].id;
+let currentTrackId = MUSIC_TRACKS[0].id;
 
-export function getCurrentTrack() {
+function getCurrentTrack() {
   return MUSIC_TRACKS.find((t) => t.id === currentTrackId) || MUSIC_TRACKS[0];
 }
 
-export function selectMusicTrack(trackId, { autoplay = true, restart = false } = {}) {
+function selectMusicTrack(trackId, { autoplay = true, restart = false } = {}) {
   const track = MUSIC_TRACKS.find((t) => t.id === trackId) || MUSIC_TRACKS[0];
   const isSameTrack = customMusic.dataset.trackId === track.id && customMusicLoaded;
 
@@ -385,15 +381,15 @@ export function selectMusicTrack(trackId, { autoplay = true, restart = false } =
   return track;
 }
 
-export function toggleSfx() {
+function toggleSfx() {
   sfxEnabled = !sfxEnabled;
   return sfxEnabled;
 }
 
-export function setMusicEnabled(val) {
+function setMusicEnabled(val) {
   musicEnabled = Boolean(val);
 }
 
-export function setCustomMusicLoaded(val) {
+function setCustomMusicLoaded(val) {
   customMusicLoaded = Boolean(val);
 }

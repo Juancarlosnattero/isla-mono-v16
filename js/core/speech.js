@@ -2,13 +2,7 @@
    GLOBOS DE DIÁLOGO DINÁMICOS, SECUENCIAS Y TOASTS
    ========================================================= */
 
-import { SPRITE_META } from "../config/assets.js";
-import { BODEGA_NPCS, GARRAPATA_NPC, H, HAMMOCK_NPC, POURATA_NPC, VIEW_W, scaleForY } from "../config/world.js";
-import { SFX } from "./audio.js";
-import { skipHint, speechFemale, speechMale, toastBanner } from "./dom.js";
-import { state } from "./state.js";
-
-export function positionSpeechOver(el, charObj) {
+function positionSpeechOver(el, charObj) {
   const meta = SPRITE_META[charObj.id];
   const sc = scaleForY(charObj.y);
   const charHeight = (charObj.id === "male" && charObj.fallenTimer > 0) ? 165 : meta.headH;
@@ -20,17 +14,17 @@ export function positionSpeechOver(el, charObj) {
   el.style.top = pctY.toFixed(2) + "%";
 }
 
-export let sequenceTimer = null;
-export let toastTimer = null;
-export let activeSkipResolve = null;
+let sequenceTimer = null;
+let toastTimer = null;
+let activeSkipResolve = null;
 
-export function hideSpeeches() {
+function hideSpeeches() {
   speechMale.style.display = "none";
   speechFemale.style.display = "none";
   skipHint.style.display = "none";
 }
 
-export function cancelSequence() {
+function cancelSequence() {
   clearTimeout(sequenceTimer);
   sequenceTimer = null;
   activeSkipResolve = null;
@@ -38,7 +32,7 @@ export function cancelSequence() {
   state.isBusy = false;
 }
 
-export function advanceSpeechNow() {
+function advanceSpeechNow() {
   if (activeSkipResolve) {
     clearTimeout(sequenceTimer);
     sequenceTimer = null;
@@ -48,7 +42,7 @@ export function advanceSpeechNow() {
   }
 }
 
-export function showToast(text) {
+function showToast(text) {
   toastBanner.textContent = text;
   toastBanner.classList.add("visible");
   clearTimeout(toastTimer);
@@ -57,16 +51,16 @@ export function showToast(text) {
   }, 2800);
 }
 
-export let activeSpeechNpc = false;
+let activeSpeechNpc = false;
 
 // Duración de lectura cómoda: las frases largas avanzan más despacio para leerlas bien (siempre saltables con clic)
-export function calcSpeechDuration(text, minMs = 1550) {
+function calcSpeechDuration(text, minMs = 1550) {
   const len = (text || "").length;
   const base = 1250 + len * 64 + Math.max(0, len - 55) * 34;
   return Math.max(minMs, Math.min(9200, Math.round(base)));
 }
 
-export async function runSequence(steps, onComplete = null) {
+async function runSequence(steps, onComplete = null) {
   cancelSequence();
   state.isBusy = true;
 

@@ -2,48 +2,10 @@
    INTRO DE VÍDEO, MENÚ PRINCIPAL, JUKEBOX Y PANTALLA DE NOMBRES
    ========================================================= */
 
-import { INTRO_VIDEO_SRC, MUSIC_TRACKS } from "../config/assets.js";
-import { SFX, customMusicLoaded, getCurrentTrack, selectMusicTrack, setMusicEnabled } from "../core/audio.js";
-import {
-  btnHomeMenu,
-  btnJukeboxBack,
-  btnJukeboxToggle,
-  btnMenuMusic,
-  btnMenuPlay,
-  btnMenuVideoclip,
-  btnMusic,
-  btnReplayIntro,
-  btnSkipIntro,
-  btnUnmuteIntro,
-  customMusic,
-  inputNameFemale,
-  inputNameMale,
-  introOverlay,
-  introVideo,
-  introVideoHud,
-  jukeboxNowName,
-  jukeboxNowSub,
-  jukeboxPlaylist,
-  jukeboxSeek,
-  jukeboxTimeCur,
-  jukeboxTimeTot,
-  jukeboxVol,
-  musicJukebox,
-  musicVol,
-  namingForm,
-  namingScreen,
-  titleMenuWrap,
-} from "../core/dom.js";
-import { cancelSequence, runSequence } from "../core/speech.js";
-import { savedPlayerNames, state } from "../core/state.js";
-import { closeDialogue } from "../gameplay/dialogues.js";
-import { syncCharacterUI } from "../gameplay/scumm.js";
-import { closeSpyglassOverlay } from "../gameplay/spyglass.js";
+let introPhase = "video"; // "video" | "menu" | "music" | "naming" | "game"
+let hasStartedGameOnce = false;
 
-export let introPhase = "video"; // "video" | "menu" | "music" | "naming" | "game"
-export let hasStartedGameOnce = false;
-
-export function fmtTimeSec(sec) {
+function fmtTimeSec(sec) {
   if (!Number.isFinite(sec) || sec < 0) return "00:00";
   const s = Math.floor(sec);
   const m = Math.floor(s / 60);
@@ -51,7 +13,7 @@ export function fmtTimeSec(sec) {
   return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
 }
 
-export function renderJukeboxPlaylist() {
+function renderJukeboxPlaylist() {
   if (!jukeboxPlaylist) return;
   const activeTrack = getCurrentTrack();
   const playing = customMusicLoaded && !customMusic.paused && !customMusic.ended;
@@ -104,7 +66,7 @@ export function renderJukeboxPlaylist() {
   });
 }
 
-export function syncJukeboxUI() {
+function syncJukeboxUI() {
   const activeTrack = getCurrentTrack();
   const activeIdx = Math.max(0, MUSIC_TRACKS.findIndex((t) => t.id === activeTrack.id));
   const playing = customMusicLoaded && !customMusic.paused && !customMusic.ended;
@@ -129,7 +91,7 @@ export function syncJukeboxUI() {
   renderJukeboxPlaylist();
 }
 
-export function showTitleMenuOverFinalFrame() {
+function showTitleMenuOverFinalFrame() {
   try {
     introVideo.pause();
   } catch (_) {}
@@ -143,7 +105,7 @@ export function showTitleMenuOverFinalFrame() {
   introOverlay.classList.remove("hidden");
 }
 
-export function playIntroVideo(forceUnmuted = false) {
+function playIntroVideo(forceUnmuted = false) {
   // Pausar la música de fondo durante el vídeo de introducción para que no se solapen
   if (customMusicLoaded && !customMusic.paused) {
     customMusic.pause();
@@ -188,7 +150,7 @@ export function playIntroVideo(forceUnmuted = false) {
   }
 }
 
-export function openNamingScreen() {
+function openNamingScreen() {
   introPhase = "naming";
   try { introVideo.pause(); } catch (_) {}
   titleMenuWrap.classList.remove("visible");
@@ -205,7 +167,7 @@ export function openNamingScreen() {
   }, 60);
 }
 
-export function confirmNamesAndStart() {
+function confirmNamesAndStart() {
   SFX.click();
   const rawMale = inputNameMale ? inputNameMale.value.trim().slice(0, 20) : "";
   const rawFemale = inputNameFemale ? inputNameFemale.value.trim().slice(0, 20) : "";
@@ -254,7 +216,7 @@ export function confirmNamesAndStart() {
   }, 360);
 }
 
-export function enterGameFromMenu() {
+function enterGameFromMenu() {
   SFX.click();
   if (!hasStartedGameOnce && namingScreen) {
     openNamingScreen();
@@ -278,11 +240,11 @@ export function enterGameFromMenu() {
 }
 
 
-export function setIntroPhase(phase) {
+function setIntroPhase(phase) {
   introPhase = phase;
 }
 
-export function initIntroEvents() {
+function initIntroEvents() {
   if (namingForm) {
     namingForm.addEventListener("submit", (e) => {
       e.preventDefault();

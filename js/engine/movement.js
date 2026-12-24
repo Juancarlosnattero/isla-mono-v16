@@ -2,18 +2,10 @@
    CAMINATA NATURAL, SEGUIMIENTO, IDLE Y CÁMARA SUAVE
    ========================================================= */
 
-import { MAX_CAM_X, VIEW_W, WORLD_W, scaleForY } from "../config/world.js";
-import { SFX } from "../core/audio.js";
-import { panLeftBtn, panRightBtn, pourataOverlay, speechFemale, speechMale } from "../core/dom.js";
-import { activeSpeechNpc, positionSpeechOver } from "../core/speech.js";
-import { getActiveChar, getFollowerChar, state } from "../core/state.js";
-import { spyglassActive } from "../gameplay/spyglass.js";
-import { introPhase } from "../ui/intro.js";
-
-export const clickRipples = [];
+const clickRipples = [];
 
 // Mantiene a los piratas sobre la cubierta transitable evitando el hueco de las escaleras, barril, cofre y caja derecha
-export function clampToDeck(x, y) {
+function clampToDeck(x, y) {
   if (state.scene === "cabin") {
     let cx = Math.max(135, Math.min(1400, x));
     let minY = 384;
@@ -90,7 +82,7 @@ export function clampToDeck(x, y) {
   return { x: cx, y: Math.max(minY, Math.min(maxY, y)) };
 }
 
-export function commandLeaderWalk(rawWorldX, rawWorldY, onArrive = null, showRipple = true, followBehind = true) {
+function commandLeaderWalk(rawWorldX, rawWorldY, onArrive = null, showRipple = true, followBehind = true) {
   const leader = getActiveChar();
   const follower = getFollowerChar();
   const dest = clampToDeck(rawWorldX, rawWorldY);
@@ -133,7 +125,7 @@ export function commandLeaderWalk(rawWorldX, rawWorldY, onArrive = null, showRip
   }
 }
 
-export function stepCharacterKinematics(c, targetX, targetY, maxSpeed, dt, playFootsteps) {
+function stepCharacterKinematics(c, targetX, targetY, maxSpeed, dt, playFootsteps) {
   const dx = targetX - c.x;
   const dy = targetY - c.y;
   const dist = Math.hypot(dx, dy);
@@ -173,19 +165,19 @@ export function stepCharacterKinematics(c, targetX, targetY, maxSpeed, dt, playF
 // Animaciones de inactividad (cuando no se mueve el ratón):
 // - Pirata: saca un espejo del bolsillo y se peina, o saca una lima de uñas y se lima las uñas (alternativamente)
 // - Capitán: usa el pollo de goma como si fuese una guitarra
-export const idleNotes = [];
-export const burnSparks = [];
-export let idleInactivitySec = 0;
-export let femaleIdleMode = "none";       // "none" | "mirror" | "nails"
-export let femaleIdleNext = "mirror";     // alterna: "mirror" <-> "nails"
-export let femaleIdleTimer = 0;
-export let femaleIdleElapsed = 0;
-export const FEMALE_IDLE_DUR = 6.2;
-export let maleIdleMode = "none";         // "none" | "guitar"
-export let maleIdleTimer = 0;
-export let idleNoteSpawnAcc = 0;
+const idleNotes = [];
+const burnSparks = [];
+let idleInactivitySec = 0;
+let femaleIdleMode = "none";       // "none" | "mirror" | "nails"
+let femaleIdleNext = "mirror";     // alterna: "mirror" <-> "nails"
+let femaleIdleTimer = 0;
+let femaleIdleElapsed = 0;
+const FEMALE_IDLE_DUR = 6.2;
+let maleIdleMode = "none";         // "none" | "guitar"
+let maleIdleTimer = 0;
+let idleNoteSpawnAcc = 0;
 
-export function resetIdleAnims() {
+function resetIdleAnims() {
   idleInactivitySec = 0;
   femaleIdleMode = "none";
   femaleIdleTimer = 0;
@@ -194,7 +186,7 @@ export function resetIdleAnims() {
   maleIdleTimer = 0;
 }
 
-export function updateCharactersAndCamera(dt) {
+function updateCharactersAndCamera(dt) {
   const leader = getActiveChar();
   const follower = getFollowerChar();
 

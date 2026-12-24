@@ -2,9 +2,7 @@
    ESTADO CENTRAL DEL JUEGO Y PROTAGONISTAS
    ========================================================= */
 
-import { GUARD_NPC, MAX_CAM_X } from "../config/world.js";
-
-export function createChar(id, name, x, y, facing) {
+function createChar(id, name, x, y, facing) {
   return {
     id, name,
     x, y,
@@ -25,12 +23,12 @@ export function createChar(id, name, x, y, facing) {
   };
 }
 
-export const savedPlayerNames = {
+const savedPlayerNames = {
   male: "Juancalimocho",
   female: "Cris"
 };
 
-export function createInitialState() {
+function createInitialState() {
   return {
     scene: "deck", // "deck" | "cabin" | "popa" | "bodega" | "calavera"
     activeId: "male",
@@ -96,13 +94,13 @@ export function createInitialState() {
   };
 }
 
-export let state = createInitialState();
+let state = createInitialState();
 
-export function getActiveChar() { return state.chars[state.activeId]; }
-export function getFollowerChar() { return state.chars[state.activeId === "male" ? "female" : "male"]; }
+function getActiveChar() { return state.chars[state.activeId]; }
+function getFollowerChar() { return state.chars[state.activeId === "male" ? "female" : "male"]; }
 
 
-export function resetGameState() {
+function resetGameState() {
   state = createInitialState();
   return state;
 }

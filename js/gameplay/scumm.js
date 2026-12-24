@@ -2,33 +2,9 @@
    INTERFAZ SCUMM, CAMBIO DE PERSONAJE E INVENTARIO
    ========================================================= */
 
-import { SPECIAL_ICONS } from "../config/assets.js";
-import { ITEM_ICONS } from "../config/items.js";
-import { SFX } from "../core/audio.js";
-import {
-  btnCharFemale,
-  btnCharMale,
-  btnSpecialVerb,
-  btnTalkVerb,
-  invCounterEl,
-  inventoryEl,
-  specialVerbIcon,
-  specialVerbLabel,
-  statusLine,
-  talkVerbIcon,
-  talkVerbLabel,
-  verbBtns,
-  verbsOwnerEl,
-} from "../core/dom.js";
-import { cancelSequence, showToast } from "../core/speech.js";
-import { getActiveChar, state } from "../core/state.js";
-import { spawnPickupSparkles } from "../engine/particles.js";
-import { closeDialogue } from "./dialogues.js";
-import { handleInventoryClick } from "./interactions.js";
+const selectRings = [];
 
-export const selectRings = [];
-
-export function syncCharacterUI() {
+function syncCharacterUI() {
   const isFemale = state.activeId === "female";
   btnCharMale.classList.toggle("active", !isFemale);
   btnCharFemale.classList.toggle("active", isFemale);
@@ -45,7 +21,7 @@ export function syncCharacterUI() {
   specialVerbIcon.innerHTML = SPECIAL_ICONS[specialVerb];
 }
 
-export function switchActiveCharacter(newId) {
+function switchActiveCharacter(newId) {
   if (state.activeId === newId) return;
   // Si el chico está caído llorando en el suelo, deja terminar la escena o levántalo limpio
   if (state.chars.male.fallenTimer > 0) {
@@ -77,7 +53,7 @@ export function switchActiveCharacter(newId) {
 }
 
 
-export function formatActionSentence(verb, targetName = "") {
+function formatActionSentence(verb, targetName = "") {
   if (verb === "Dar" && state.selectedItem) {
     if (!targetName) return `<span class="verb-word">Dar</span> ${state.selectedItem.name} a...`;
     return `<span class="verb-word">Dar</span> ${state.selectedItem.name} a ${targetName}`;
@@ -99,26 +75,26 @@ export function formatActionSentence(verb, targetName = "") {
   return `<span class="verb-word">${verb}</span> ${targetName}`;
 }
 
-export function updateStatus(targetName = "") {
+function updateStatus(targetName = "") {
   if (state.dialogueOpen) {
     return;
   }
   statusLine.innerHTML = formatActionSentence(state.currentVerb, targetName);
 }
 
-export function highlightVerbButton(verb) {
+function highlightVerbButton(verb) {
   state.currentVerb = verb;
   verbBtns.forEach((b) => b.classList.toggle("active", b.dataset.verb === verb));
 }
 
-export function clearSelectedItem() {
+function clearSelectedItem() {
   if (state.selectedItem) {
     state.selectedItem = null;
     renderInventory();
   }
 }
 
-export function setVerb(verb, locked = true) {
+function setVerb(verb, locked = true) {
   state.verbLocked = locked;
   state.selectedItem = null;
   highlightVerbButton(verb);
@@ -128,7 +104,7 @@ export function setVerb(verb, locked = true) {
 }
 
 // Modo contextual automático cuando el usuario no ha bloqueado otro verbo manual
-export function applySmartHoverVerb(hit) {
+function applySmartHoverVerb(hit) {
   if (state.verbLocked) return;
   if (hit && (hit.kind === "person" || hit.id === "loro")) {
     highlightVerbButton(state.activeId === "female" ? "Insultar" : "Hablar");
@@ -147,9 +123,9 @@ export function applySmartHoverVerb(hit) {
   }
 }
 
-export function hasItem(id) { return state.inventory.some((item) => item.id === id); }
+function hasItem(id) { return state.inventory.some((item) => item.id === id); }
 
-export function addItem(id, name, sparkleXY = null, isAtleti = false) {
+function addItem(id, name, sparkleXY = null, isAtleti = false) {
   if (hasItem(id)) return false;
   state.inventory.push({ id, name });
   renderInventory(id);
@@ -160,7 +136,7 @@ export function addItem(id, name, sparkleXY = null, isAtleti = false) {
   return true;
 }
 
-export function removeItem(id) {
+function removeItem(id) {
   const idx = state.inventory.findIndex((item) => item.id === id);
   if (idx !== -1) {
     state.inventory.splice(idx, 1);
@@ -173,7 +149,7 @@ export function removeItem(id) {
   return false;
 }
 
-export function renderInventory(justAddedId = null) {
+function renderInventory(justAddedId = null) {
   inventoryEl.innerHTML = "";
   const totalSlots = 16;
   for (let i = 0; i < totalSlots; i++) {
@@ -218,7 +194,7 @@ export function renderInventory(justAddedId = null) {
   invCounterEl.textContent = `${state.inventory.length} / ${totalSlots} objetos`;
 }
 
-export function checkWetHandkerchiefUnlock() {
+function checkWetHandkerchiefUnlock() {
   if (!state.flags.gotPanuelo && state.flags.cryCountTotal >= 4) {
     state.flags.gotPanuelo = true;
     setTimeout(() => {

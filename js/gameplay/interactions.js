@@ -2,59 +2,7 @@
    INTERACCIONES DE ESCENA (8 VERBOS SCUMM) E INVENTARIO
    ========================================================= */
 
-import { nextFemaleInsult } from "../config/items.js";
-import { BODEGA_NPCS, GARRAPATA_NPC, GUARD_NPC, HAMMOCK_NPC, POURATA_NPC } from "../config/world.js";
-import { SFX } from "../core/audio.js";
-import { advanceSpeechNow, runSequence, showToast } from "../core/speech.js";
-import { getActiveChar, state } from "../core/state.js";
-import { commandLeaderWalk } from "../engine/movement.js";
-import { spawnCryBurst, spawnPickupSparkles } from "../engine/particles.js";
-import { setHammockExtraSwing } from "../engine/renderer.js";
-import {
-  candleBurnSequence,
-  fillHookWithGrogSequence,
-  giveHookGrogToHammockSequence,
-  inspectLoosePlankAction,
-  openBarrelAction,
-  openChestWithKeyAction,
-  openGrogTapAction,
-  performCry,
-  performKick,
-  transitionToScene,
-  triggerFemaleKickAnimation,
-  tryEnterCabinStairs,
-  tryInteractSkullDoor,
-  useCupOnGrogTapSequence,
-  wakeHammockWithFeatherSequence,
-  walkToTalkToCompanion,
-} from "./actions.js";
-import {
-  advanceOverlayStepNow,
-  openBatmalBookMenu,
-  openBodegaSailorDialogue,
-  openBookshelfMenu,
-  openGarrapataDialogue,
-  openMarionetaLinkMenu,
-  openRadioCassetteMenu,
-  openWithOptionalInsult,
-  pourataTalking,
-  startPacoConversation,
-  startPourataConversation,
-} from "./dialogues.js";
-import {
-  addItem,
-  checkWetHandkerchiefUnlock,
-  clearSelectedItem,
-  hasItem,
-  highlightVerbButton,
-  removeItem,
-  renderInventory,
-  selectRings,
-  updateStatus,
-} from "./scumm.js";
-import { lookThroughPortholeSequence, spyglassActive, useSpyglassSequence } from "./spyglass.js";
-
-export function interactWithTarget(target, wx, wy) {
+function interactWithTarget(target, wx, wy) {
   const v = state.currentVerb;
   const activeId = state.activeId;
   const otherId = activeId === "male" ? "female" : "male";
@@ -1248,7 +1196,7 @@ export function interactWithTarget(target, wx, wy) {
 /* =========================================================
    16. INTERACCIONES CON EL INVENTARIO
    ========================================================= */
-export function handleInventoryClick(item) {
+function handleInventoryClick(item) {
   if (spyglassActive || pourataTalking) {
     advanceOverlayStepNow();
     return;

@@ -2,65 +2,7 @@
    EVENTOS DE RATÓN, TÁCTIL, RETRATOS, BOTONES Y TECLADO
    ========================================================= */
 
-import { MAX_CAM_X, VIEW_W } from "../config/world.js";
-import {
-  SFX,
-  exportHtmlWithEmbeddedMp3,
-  loadCustomAudioFile,
-  sfxEnabled,
-  toggleMusic,
-  toggleSfx,
-} from "../core/audio.js";
-import {
-  btnCharFemale,
-  btnCharMale,
-  btnExportMp3,
-  btnHints,
-  btnLoadMp3,
-  btnMenuMusic,
-  btnMenuVideoclip,
-  btnMusic,
-  btnReset,
-  btnSfx,
-  cabinetEl,
-  canvas,
-  chapterTagEl,
-  customMusic,
-  dialogueMenu,
-  mp3Input,
-  musicJukebox,
-  musicVol,
-  panLeftBtn,
-  panRightBtn,
-  pourataOverlay,
-  sceneFade,
-  spyglassOverlay,
-  verbBtns,
-} from "../core/dom.js";
-import { advanceSpeechNow, cancelSequence, runSequence } from "../core/speech.js";
-import { getActiveChar, resetGameState, state } from "../core/state.js";
-import { eventToWorldCoords, hitTestWorld } from "../engine/hitTest.js";
-import { burnSparks, clickRipples, commandLeaderWalk, idleNotes, resetIdleAnims } from "../engine/movement.js";
-import { kickBursts, puddles, splashes, tears } from "../engine/particles.js";
-import { grogSteam, setCupMeltAnimTimer, setHammockTickleTimer, sneezePuffs } from "../engine/renderer.js";
-import { executeGroinKickSequence, performCry, performKick, transitionToScene } from "../gameplay/actions.js";
-import { advanceOverlayStepNow, closeDialogue, pourataTalking } from "../gameplay/dialogues.js";
-import { interactWithTarget } from "../gameplay/interactions.js";
-import {
-  applySmartHoverVerb,
-  clearSelectedItem,
-  highlightVerbButton,
-  renderInventory,
-  selectRings,
-  setVerb,
-  switchActiveCharacter,
-  syncCharacterUI,
-  updateStatus,
-} from "../gameplay/scumm.js";
-import { closeSpyglassOverlay, spyglassActive } from "../gameplay/spyglass.js";
-import { enterGameFromMenu, introPhase, setIntroPhase, showTitleMenuOverFinalFrame } from "./intro.js";
-
-export function initInputEvents() {
+function initInputEvents() {
   btnCharMale.addEventListener("click", (e) => {
     e.stopPropagation();
     switchActiveCharacter("male");

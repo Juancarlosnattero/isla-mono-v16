@@ -2,34 +2,13 @@
    DIÁLOGOS DE PROTAGONISTAS, PRIMEROS PLANOS HD Y MENÚS
    ========================================================= */
 
-import { MUSIC_TRACKS, images } from "../config/assets.js";
-import { BATMAL_LINK_URL, DEAF_REPLIES, MARIONETA_LINK_URL, nextFemaleInsult } from "../config/items.js";
-import { BODEGA_NPCS, GARRAPATA_NPC, POURATA_NPC } from "../config/world.js";
-import { SFX, customMusicLoaded, getCurrentTrack, selectMusicTrack, setMusicEnabled } from "../core/audio.js";
-import {
-  btnMusic,
-  customMusic,
-  dialogueMenu,
-  pourataCanvas,
-  pourataCtx,
-  pourataNameplate,
-  pourataOverlay,
-  pourataPlayerSpeech,
-  pourataSpeech,
-  skipHint,
-  statusLine,
-} from "../core/dom.js";
-import { calcSpeechDuration, cancelSequence, runSequence, showToast } from "../core/speech.js";
-import { getActiveChar, getFollowerChar, state } from "../core/state.js";
-import { addItem, hasItem, removeItem, selectRings, updateStatus } from "./scumm.js";
-
-export function nextDeafReply() {
+function nextDeafReply() {
   const idx = state.flags.questionsAsked % DEAF_REPLIES.length;
   state.flags.questionsAsked++;
   return DEAF_REPLIES[idx];
 }
 
-export function buildDialogueOptions() {
+function buildDialogueOptions() {
   if (state.activeId === "male") {
     return [
       {
@@ -117,7 +96,7 @@ export function buildDialogueOptions() {
   ];
 }
 
-export function openDialogue() {
+function openDialogue() {
   if (state.isBusy) return;
   cancelSequence();
   const active = getActiveChar();
@@ -156,7 +135,7 @@ export function openDialogue() {
   statusLine.innerHTML = `${talkHdr} ${other.name}`;
 }
 
-export function closeDialogue(keepPourataOverlay = false) {
+function closeDialogue(keepPourataOverlay = false) {
   state.dialogueOpen = false;
   dialogueMenu.style.display = "none";
   if (!keepPourataOverlay) {
@@ -168,12 +147,12 @@ export function closeDialogue(keepPourataOverlay = false) {
 /* =========================================================
    14b. DIÁLOGOS EN PRIMER PLANO HD ANIMADO (POURATA Y PIRATA GARRAPATA)
    ========================================================= */
-export let pourataTalking = false;
-export let pourataSkipResolve = null;
-export let pourataTimer = null;
-export let activeCloseupNpc = "pourata"; // "pourata" | "garrapata"
+let pourataTalking = false;
+let pourataSkipResolve = null;
+let pourataTimer = null;
+let activeCloseupNpc = "pourata"; // "pourata" | "garrapata"
 
-export const CLOSEUP_PROFILES = {
+const CLOSEUP_PROFILES = {
   pourata: {
     imageKey: "pourataCloseup",
     nameplate: "☠ Pourata",
@@ -366,22 +345,22 @@ export const CLOSEUP_PROFILES = {
   }
 };
 
-export let pourataSpeaking = false;
-export let pourataSpeechText = "";
-export let pourataSpeakStart = 0;
-export let pourataMouthOpen = 0;
-export let pourataMouthVel = 0;
-export let pourataMouthWide = 0;
-export let pourataMouthRound = 0;
-export let pourataBrowLift = 0;
-export let pourataNodSmooth = 0;
-export let pourataBlinkTimer = 2.1;
-export let pourataBlinkPhase = -1; // -1 = ojos abiertos; 0..1 = curva asimétrica humana de parpadeo
-export let pourataBlinkDur = 0.175;
-export let pourataDoubleBlinkQueued = false;
+let pourataSpeaking = false;
+let pourataSpeechText = "";
+let pourataSpeakStart = 0;
+let pourataMouthOpen = 0;
+let pourataMouthVel = 0;
+let pourataMouthWide = 0;
+let pourataMouthRound = 0;
+let pourataBrowLift = 0;
+let pourataNodSmooth = 0;
+let pourataBlinkTimer = 2.1;
+let pourataBlinkPhase = -1; // -1 = ojos abiertos; 0..1 = curva asimétrica humana de parpadeo
+let pourataBlinkDur = 0.175;
+let pourataDoubleBlinkQueued = false;
 
 // Curva prosódica realista por visemas españoles (apertura + anchura/sonrisa + redondeo + pausa respiratoria)
-export function computeVisemeFromText(text, elapsedSec) {
+function computeVisemeFromText(text, elapsedSec) {
   if (!text) return { open: 0, wide: 0, round: 0, brow: 0 };
   const rate = 9.4; // sílabas/letras por segundo conversacionales
   const pos = elapsedSec * rate;
@@ -419,7 +398,7 @@ export function computeVisemeFromText(text, elapsedSec) {
   };
 }
 
-export function renderPourataCloseup(dt, now) {
+function renderPourataCloseup(dt, now) {
   const prof = CLOSEUP_PROFILES[activeCloseupNpc] || CLOSEUP_PROFILES.pourata;
   const img = images[prof.imageKey];
   if (!img || !img.complete || img.naturalWidth === 0) return;
@@ -794,7 +773,7 @@ export function renderPourataCloseup(dt, now) {
   pourataCtx.restore();
 }
 
-export function closePourataOverlay() {
+function closePourataOverlay() {
   clearTimeout(pourataTimer);
   pourataTimer = null;
   pourataSkipResolve = null;
@@ -815,7 +794,7 @@ export function closePourataOverlay() {
   state.isBusy = false;
 }
 
-export function advanceOverlayStepNow() {
+function advanceOverlayStepNow() {
   if (pourataSkipResolve) {
     clearTimeout(pourataTimer);
     pourataTimer = null;
@@ -825,7 +804,7 @@ export function advanceOverlayStepNow() {
   }
 }
 
-export function waitOverlayMs(ms) {
+function waitOverlayMs(ms) {
   return new Promise((resolve) => {
     pourataSkipResolve = resolve;
     pourataTimer = setTimeout(() => {
@@ -835,7 +814,7 @@ export function waitOverlayMs(ms) {
   });
 }
 
-export async function runPourataExchange(playerText, npcReply, exitAfter = false, onExitComplete = null, onReplyStart = null) {
+async function runPourataExchange(playerText, npcReply, exitAfter = false, onExitComplete = null, onReplyStart = null) {
   dialogueMenu.style.display = "none";
   state.dialogueOpen = false;
   state.isBusy = true;
@@ -896,7 +875,7 @@ export async function runPourataExchange(playerText, npcReply, exitAfter = false
   }
 }
 
-export function startPourataConversation() {
+function startPourataConversation() {
   if (state.isBusy) return;
   const activeId = state.activeId;
   const active = getActiveChar();
@@ -939,7 +918,7 @@ export function startPourataConversation() {
   openWithOptionalInsult(() => openPourataDialogue());
 }
 
-export function openPourataDialogue() {
+function openPourataDialogue() {
   if (state.isBusy) return;
   cancelSequence();
   activeCloseupNpc = "pourata";
@@ -997,7 +976,7 @@ export function openPourataDialogue() {
 }
 
 // Diálogo en primer plano HD con Pirata Paco (una vez despierto en la hamaca)
-export function openPacoDialogue() {
+function openPacoDialogue() {
   if (state.isBusy) return;
   cancelSequence();
   activeCloseupNpc = "paco";
@@ -1054,7 +1033,7 @@ export function openPacoDialogue() {
     : `<span class="verb-word">Hablar</span> con Pirata Paco`;
 }
 
-export function startPacoConversation() {
+function startPacoConversation() {
   if (state.isBusy) return;
   const activeId = state.activeId;
   getActiveChar().facing = -1;
@@ -1068,7 +1047,7 @@ export function startPacoConversation() {
   });
 }
 
-export function openGarrapataDialogue() {
+function openGarrapataDialogue() {
   if (state.isBusy) return;
   cancelSequence();
   const isStanding = state.garrapataBribed;
@@ -1134,7 +1113,7 @@ export function openGarrapataDialogue() {
 }
 
 // Diálogo en primer plano HD con los dos grumetillos de la Bodega (cerveza y lechuga)
-export function openBodegaSailorDialogue(which) {
+function openBodegaSailorDialogue(which) {
   if (state.isBusy) return;
   cancelSequence();
   const isBeer = which === "cerveza";
@@ -1217,7 +1196,7 @@ export function openBodegaSailorDialogue(which) {
 }
 
 // Menú al observar la estantería de la Habitación del Capitán (permite coger el libro)
-export function openBookshelfMenu() {
+function openBookshelfMenu() {
   if (state.isBusy) return;
   const activeId = state.activeId;
   if (state.taken.libro) {
@@ -1268,7 +1247,7 @@ export function openBookshelfMenu() {
 
 // Menú al mirar el libro "Las aventuras de Batmal y Bobin" con enlace a YouTube
 
-export function openBatmalBookMenu() {
+function openBatmalBookMenu() {
   if (state.isBusy) return;
   const activeId = state.activeId;
   state.dialogueOpen = true;
@@ -1316,7 +1295,7 @@ export function openBatmalBookMenu() {
 
 // Menú al mirar cualquiera de las dos marionetas en el inventario (enlace a YouTube)
 
-export function openMarionetaLinkMenu(item) {
+function openMarionetaLinkMenu(item) {
   if (state.isBusy) return;
   const activeId = state.activeId;
   state.dialogueOpen = true;
@@ -1363,7 +1342,7 @@ export function openMarionetaLinkMenu(item) {
 }
 
 // Menú interactivo del radiocassette antiguo junto al timón (permite cambiar la banda sonora en cualquier momento)
-export function openRadioCassetteMenu(verbLabel = "Usar") {
+function openRadioCassetteMenu(verbLabel = "Usar") {
   if (state.isBusy) return;
   cancelSequence();
   const activeId = state.activeId;
@@ -1455,7 +1434,7 @@ export function openRadioCassetteMenu(verbLabel = "Usar") {
 }
 
 // Cuando la Pirata inicia conversación con "Insultar", suelta primero un insulto pirata antes del diálogo normal
-export function openWithOptionalInsult(openFn) {
+function openWithOptionalInsult(openFn) {
   if (state.activeId === "female") {
     const insult = nextFemaleInsult();
     runSequence([
@@ -1470,7 +1449,7 @@ export function openWithOptionalInsult(openFn) {
 
 // Transición con fundido suave entre Cubierta, Habitación del Capitán, Popa y Bodega
 
-export function clearOverlayTimers() {
+function clearOverlayTimers() {
   if (pourataTimer) clearTimeout(pourataTimer);
   pourataTimer = null;
   pourataSkipResolve = null;

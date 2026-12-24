@@ -2,7 +2,7 @@
    ICONOS DE INVENTARIO, FRASES Y ENLACES EXTERNOS
    ========================================================= */
 
-export const ITEM_ICONS = {
+const ITEM_ICONS = {
   pollo: `<svg viewBox="0 0 16 16" fill="none"><rect x="7" y="1" width="2" height="2" fill="#e53935"/><rect x="6" y="3" width="4" height="3" fill="#ffca28"/><rect x="8" y="4" width="1" height="1" fill="#111"/><rect x="10" y="4" width="2" height="1" fill="#ff7043"/><rect x="7" y="6" width="2" height="2" fill="#ffca28"/><rect x="6" y="7" width="4" height="1" fill="#d84315"/><rect x="5" y="8" width="6" height="5" fill="#ffb300"/><rect x="6" y="13" width="1" height="2" fill="#d84315"/><rect x="9" y="13" width="1" height="2" fill="#d84315"/></svg>`,
   mapa: `<svg viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" fill="#e6cfa3"/><rect x="3" y="4" width="10" height="8" fill="#f5e3be"/><rect x="5" y="4" width="1" height="8" fill="#caa973"/><rect x="10" y="4" width="1" height="8" fill="#caa973"/><rect x="10" y="6" width="1" height="1" fill="#c62828"/><rect x="12" y="6" width="1" height="1" fill="#c62828"/><rect x="11" y="7" width="1" height="1" fill="#c62828"/><rect x="10" y="8" width="1" height="1" fill="#c62828"/><rect x="12" y="8" width="1" height="1" fill="#c62828"/><rect x="4" y="9" width="2" height="1" fill="#6d4c41"/><rect x="7" y="8" width="2" height="1" fill="#6d4c41"/></svg>`,
   atleti: `<svg viewBox="0 0 16 16" fill="none">
@@ -43,7 +43,7 @@ export const ITEM_ICONS = {
   panuelo: `<svg viewBox="0 0 16 16" fill="none"><rect x="3" y="4" width="10" height="8" fill="#d8f0ff"/><rect x="4" y="5" width="8" height="6" fill="#ffffff"/><rect x="5" y="7" width="3" height="3" fill="#63d1ff"/><rect x="9" y="6" width="2" height="3" fill="#4cc2f7"/><rect x="7" y="12" width="2" height="2" fill="#4cc2f7"/></svg>`
 };
 
-export const DEAF_REPLIES = [
+const DEAF_REPLIES = [
   "¿Qué?",
   "¡¿Qué?!",
   "¿Eh?... ¿Qué?",
@@ -51,19 +51,19 @@ export const DEAF_REPLIES = [
   "¿Qué? ¡Habla más alto, que el mar hace ruido!"
 ];
 
-export const FEMALE_INSULTS = [
+const FEMALE_INSULTS = [
   "¡Eh, tú, mierdaseca!",
   "¡Oye, cara de bacalao podrido!",
   "¡Escúchame, gusano de sentina!",
   "¡Eh, tú, percebe con patas!",
   "¡Atiende, saco de pulgas marinas!"
 ];
-export let femaleInsultIdx = 0;
-export function nextFemaleInsult() {
+let femaleInsultIdx = 0;
+function nextFemaleInsult() {
   const line = FEMALE_INSULTS[femaleInsultIdx % FEMALE_INSULTS.length];
   femaleInsultIdx++;
   return line;
 }
 
-export const BATMAL_LINK_URL = "https://www.youtube.com/watch?v=BGMDrLdTBnU";
-export const MARIONETA_LINK_URL = "https://youtu.be/4nnXZStUoew?si=REiFfpEkMvG1rtqo";
+const BATMAL_LINK_URL = "https://www.youtube.com/watch?v=BGMDrLdTBnU";
+const MARIONETA_LINK_URL = "https://youtu.be/4nnXZStUoew?si=REiFfpEkMvG1rtqo";

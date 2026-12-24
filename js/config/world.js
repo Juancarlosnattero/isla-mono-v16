@@ -2,7 +2,7 @@
    MUNDO PANORÁMICO 1520x540, NPCs, CÁMARA Y HOTSPOTS
    ========================================================= */
 
-export const POURATA_NPC = {
+const POURATA_NPC = {
   id: "pourata",
   name: "Pourata",
   x: 825,
@@ -13,7 +13,7 @@ export const POURATA_NPC = {
   walkTo: { x: 862, y: 428 }
 };
 
-export const GARRAPATA_NPC = {
+const GARRAPATA_NPC = {
   id: "garrapata",
   name: "Pirata Garrapata",
   scrubX: 425,
@@ -28,7 +28,7 @@ export const GARRAPATA_NPC = {
   idleWalkTo: { x: 545, y: 422 }
 };
 
-export const HAMMOCK_NPC = {
+const HAMMOCK_NPC = {
   id: "hamaca",
   name: "Pirata Paco",
   x: 274,
@@ -38,7 +38,7 @@ export const HAMMOCK_NPC = {
   walkTo: { x: 274, y: 360 }
 };
 
-export const BODEGA_NPCS = {
+const BODEGA_NPCS = {
   cerveza: {
     id: "grumetillo_cerveza",
     name: "Grumetillo cervecero",
@@ -59,7 +59,7 @@ export const BODEGA_NPCS = {
   }
 };
 
-export const GUARD_NPC = {
+const GUARD_NPC = {
   id: "guardia_fregona",
   name: "Pirata de la fregona",
   guardX: 746,
@@ -72,18 +72,18 @@ export const GUARD_NPC = {
 };
 
 
-export const VIEW_W = 960;
-export const H = 540;
-export const WORLD_W = 1520;
-export const MAX_CAM_X = WORLD_W - VIEW_W; // 560
+const VIEW_W = 960;
+const H = 540;
+const WORLD_W = 1520;
+const MAX_CAM_X = WORLD_W - VIEW_W; // 560
 
-export function scaleForY(y) {
+function scaleForY(y) {
   const t = Math.max(0, Math.min(1, (y - 340) / (520 - 340)));
   return 0.78 + t * 0.28;
 }
 
 // Hotspots en cubierta (coordenadas DEL MUNDO 0..1520)
-export const STATIC_HOTSPOTS = [
+const STATIC_HOTSPOTS = [
   { id: "ir_popa",   name: "Popa (ir a la izquierda)", x: 0,    y: 230, w: 96,  h: 295, walkTo: { x: 132, y: 512 } },
   { id: "escaleras", name: "Escaleras al camarote",    x: 96,   y: 300, w: 352, h: 196, walkTo: { x: 472, y: 452 } },
   { id: "farol",     name: "Farol del barco",          x: 52,   y: 164, w: 66,  h: 70,  walkTo: { x: 472, y: 452 } },
@@ -99,7 +99,7 @@ export const STATIC_HOTSPOTS = [
 ];
 
 // Hotspots en la Habitación del Capitán panorámica (0..1520: escritorio/loro/vela a la izq., ojo de buey y cama con peluches/marionetas a la der.)
-export const CABIN_HOTSPOTS = [
+const CABIN_HOTSPOTS = [
   { id: "vaso_gracia",     name: "Vaso Fiestas de Gràcia",  x: 744,  y: 214, w: 48,  h: 60,  walkTo: { x: 734,  y: 424 } },
   { id: "pluma",           name: "Pluma",                   x: 814,  y: 210, w: 50,  h: 64,  walkTo: { x: 760,  y: 424 } },
   { id: "tintero",         name: "Tintero",                 x: 862,  y: 234, w: 46,  h: 50,  walkTo: { x: 775,  y: 424 } },
@@ -115,14 +115,14 @@ export const CABIN_HOTSPOTS = [
 ];
 
 // Hotspots en la Popa (nueva sección al extremo izquierdo del barco, 0..960)
-export const POPA_HOTSPOTS = [
+const POPA_HOTSPOTS = [
   { id: "escaleras_bodega", name: "Escaleras a la bodega",  x: 505, y: 262, w: 322, h: 158, walkTo: { x: 486, y: 432 } },
   { id: "volver_cubierta",  name: "Cubierta principal ▸",   x: 860, y: 195, w: 100, h: 330, walkTo: { x: 865, y: 454 } },
   { id: "farol_popa",       name: "Farol de popa",          x: 175, y: 36,  w: 58,  h: 92,  walkTo: { x: 220, y: 356 } }
 ];
 
 // Hotspots en la Bodega (llena de barriles de grog + puerta al pasillo de la calavera, 0..960)
-export const BODEGA_HOTSPOTS = [
+const BODEGA_HOTSPOTS = [
   { id: "escaleras_popa",   name: "Escaleras a Popa",       x: 52,  y: 96,  w: 256, h: 330, walkTo: { x: 235, y: 438 } },
   { id: "grifo_grog",       name: "Barril de grog con grifo", x: 304, y: 268, w: 112, h: 118, walkTo: { x: 358, y: 430 } },
   { id: "barriles_grog",    name: "Barriles de grog",       x: 282, y: 215, w: 210, h: 168, walkTo: { x: 375, y: 432 } },
@@ -130,7 +130,7 @@ export const BODEGA_HOTSPOTS = [
 ];
 
 // Hotspots en la nueva cámara custodiada: Pasillo de la Puerta de la Calavera (0..960)
-export const CALAVERA_HOTSPOTS = [
+const CALAVERA_HOTSPOTS = [
   { id: "volver_bodega",    name: "Volver a la Bodega",     x: 82,  y: 142, w: 138, h: 268, walkTo: { x: 184, y: 432 } },
   { id: "puerta_calavera",  name: "Puerta de la Calavera",  x: 730, y: 172, w: 146, h: 196, walkTo: { x: 742, y: 424 } }
 ];

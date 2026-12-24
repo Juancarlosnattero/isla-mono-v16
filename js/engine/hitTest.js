@@ -2,26 +2,7 @@
    HIT-TESTING EN COORDENADAS DEL MUNDO
    ========================================================= */
 
-import { SPRITE_META } from "../config/assets.js";
-import {
-  BODEGA_HOTSPOTS,
-  BODEGA_NPCS,
-  CABIN_HOTSPOTS,
-  CALAVERA_HOTSPOTS,
-  GARRAPATA_NPC,
-  GUARD_NPC,
-  H,
-  HAMMOCK_NPC,
-  POPA_HOTSPOTS,
-  POURATA_NPC,
-  STATIC_HOTSPOTS,
-  VIEW_W,
-  scaleForY,
-} from "../config/world.js";
-import { canvas } from "../core/dom.js";
-import { getActiveChar, getFollowerChar, state } from "../core/state.js";
-
-export function getCharRect(c) {
+function getCharRect(c) {
   const meta = SPRITE_META[c.id];
   const sc = scaleForY(c.y);
   if (c.id === "male" && c.fallenTimer > 0) {
@@ -37,7 +18,7 @@ export function getCharRect(c) {
   return { x: left, y: c.y - drawH, w: drawW, h: drawH };
 }
 
-export function getPourataRect() {
+function getPourataRect() {
   const sc = scaleForY(POURATA_NPC.y);
   const drawW = POURATA_NPC.w * sc;
   const drawH = POURATA_NPC.h * sc;
@@ -49,7 +30,7 @@ export function getPourataRect() {
   };
 }
 
-export function getGarrapataRect() {
+function getGarrapataRect() {
   if (!state.garrapataBribed) {
     const sc = scaleForY(GARRAPATA_NPC.scrubY) * 0.96;
     const drawW = GARRAPATA_NPC.scrubW * sc;
@@ -72,7 +53,7 @@ export function getGarrapataRect() {
   };
 }
 
-export function getHammockRect() {
+function getHammockRect() {
   return {
     x: HAMMOCK_NPC.x - HAMMOCK_NPC.w * 0.5,
     y: HAMMOCK_NPC.y - HAMMOCK_NPC.h * 0.5,
@@ -81,7 +62,7 @@ export function getHammockRect() {
   };
 }
 
-export function getGuardRect() {
+function getGuardRect() {
   const w = state.guardMopping ? GUARD_NPC.cleanW : GUARD_NPC.w;
   const h = state.guardMopping ? GUARD_NPC.cleanH : GUARD_NPC.h;
   return {
@@ -92,7 +73,7 @@ export function getGuardRect() {
   };
 }
 
-export function hitTestWorld(wx, wy) {
+function hitTestWorld(wx, wy) {
   const active = getActiveChar();
   const other = getFollowerChar();
 
@@ -248,7 +229,7 @@ export function hitTestWorld(wx, wy) {
 }
 
 
-export function eventToWorldCoords(e) {
+function eventToWorldCoords(e) {
   const rect = canvas.getBoundingClientRect();
   const sx = ((e.clientX - rect.left) / rect.width) * VIEW_W;
   const sy = ((e.clientY - rect.top) / rect.height) * H;

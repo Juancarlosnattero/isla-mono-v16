@@ -1,6 +1,6 @@
 # ☠ Isla Mono v16 — Una Aventura de Piratas
 
-Nueva base de proyecto modular en **HTML, CSS y JavaScript puro (ES Modules)** generada a partir de **Isla Mono v15.0**.
+Nueva base de proyecto modular en **HTML, CSS y JavaScript puro** generada a partir de **Isla Mono v15.0**, ejecutable directamente con doble clic en `index.html` o en GitHub Pages.
 
 Aventura gráfica pirata estilo *Monkey Island* (interfaz SCUMM) jugable en ordenador y móvil, sin dependencias ni paso de compilación (*build*).
 
@@ -49,12 +49,7 @@ isla-mono-v16/
     └── main.js                 # Punto de entrada y arranque del juego
 ```
 
-## Cómo ejecutar en local
+## Cómo ejecutar
 
-Al utilizar módulos nativos de JavaScript (`<script type="module">`), sirve el directorio con cualquier servidor estático local:
-
-```bash
-python3 -m http.server 8080
-```
-
-Después abre `http://localhost:8080` en el navegador. También funciona directamente en **GitHub Pages** desde la rama `main`.
+- **En local (doble clic):** abre directamente `index.html` en tu navegador (Chrome, Edge, Firefox o Safari), igual que en la v15, sin necesidad de servidor ni compilación.
+- **En público (GitHub Pages):** activa GitHub Pages en **Settings → Pages → rama `main` / carpeta `/ (root)`** y quedará jugable desde ordenador y móvil.

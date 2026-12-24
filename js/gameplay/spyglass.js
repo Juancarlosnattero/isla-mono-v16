@@ -2,32 +2,15 @@
    CATALEJO Y OJO DE BUEY ANIMADOS A 60 FPS
    ========================================================= */
 
-import { images } from "../config/assets.js";
-import { CABIN_HOTSPOTS } from "../config/world.js";
-import { SFX } from "../core/audio.js";
-import {
-  skipHint,
-  spyglassBadge,
-  spyglassCanvas,
-  spyglassCaption,
-  spyglassCtx,
-  spyglassOverlay,
-} from "../core/dom.js";
-import { cancelSequence, runSequence } from "../core/speech.js";
-import { getActiveChar, getFollowerChar, state } from "../core/state.js";
-import { commandLeaderWalk } from "../engine/movement.js";
-import { clearOverlayTimers, closeDialogue, waitOverlayMs } from "./dialogues.js";
-import { clearSelectedItem, highlightVerbButton, updateStatus } from "./scumm.js";
+let spyglassActive = false;
+let spyglassMode = "wave"; // "wave" | "distracted" | "porthole"
+let spyglassStartTime = 0;
+let spyBlinkTimer = 1.8;
+let spyBlinkProgress = 0;
+let spyNotes = [];
+let spyNoteSpawnTimer = 0;
 
-export let spyglassActive = false;
-export let spyglassMode = "wave"; // "wave" | "distracted" | "porthole"
-export let spyglassStartTime = 0;
-export let spyBlinkTimer = 1.8;
-export let spyBlinkProgress = 0;
-export let spyNotes = [];
-export let spyNoteSpawnTimer = 0;
-
-export function renderSpyglassView(dt, now) {
+function renderSpyglassView(dt, now) {
   const S = spyglassCanvas.width;
   const elapsed = Math.max(0, (now - spyglassStartTime) / 1000);
 
@@ -246,7 +229,7 @@ export function renderSpyglassView(dt, now) {
   spyglassCtx.restore();
 }
 
-export function closeSpyglassOverlay() {
+function closeSpyglassOverlay() {
   clearOverlayTimers();
   spyglassActive = false;
   spyNotes = [];
@@ -256,7 +239,7 @@ export function closeSpyglassOverlay() {
   state.isBusy = false;
 }
 
-export async function useSpyglassSequence() {
+async function useSpyglassSequence() {
   if (state.isBusy || spyglassActive) return;
   cancelSequence();
   closeDialogue();
@@ -329,7 +312,7 @@ export async function useSpyglassSequence() {
 }
 
 // Mirar por el ojo de buey del camarote: se ve la isla del vídeo de la introducción
-export function lookThroughPortholeSequence() {
+function lookThroughPortholeSequence() {
   if (state.isBusy || spyglassActive) return;
   const portholeHs = CABIN_HOTSPOTS.find((h) => h.id === "ojo_buey");
   const viewerId = state.activeId;

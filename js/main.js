@@ -2,14 +2,6 @@
    PUNTO DE ENTRADA — ARRANQUE DE ISLA MONO v16
    ========================================================= */
 
-import { EXTRA_ASSETS, INTRO_FINAL_FRAME_SRC, MUSIC_TRACKS } from "./config/assets.js";
-import { selectMusicTrack } from "./core/audio.js";
-import { customMusic, introFinalImg, jukeboxVol, musicVol, namingPhoto } from "./core/dom.js";
-import { gameLoop } from "./engine/renderer.js";
-import { renderInventory, syncCharacterUI, updateStatus } from "./gameplay/scumm.js";
-import { initInputEvents } from "./ui/input.js";
-import { initIntroEvents, playIntroVideo, syncJukeboxUI } from "./ui/intro.js";
-
 initInputEvents();
 initIntroEvents();
 

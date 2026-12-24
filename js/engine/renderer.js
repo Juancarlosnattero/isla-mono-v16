@@ -2,43 +2,7 @@
    MOTOR DE RENDERIZADO CANVAS 2D Y GAME LOOP
    ========================================================= */
 
-import { SPRITE_META, images } from "../config/assets.js";
-import {
-  BODEGA_HOTSPOTS,
-  BODEGA_NPCS,
-  CABIN_HOTSPOTS,
-  CALAVERA_HOTSPOTS,
-  GARRAPATA_NPC,
-  GUARD_NPC,
-  H,
-  HAMMOCK_NPC,
-  POPA_HOTSPOTS,
-  POURATA_NPC,
-  STATIC_HOTSPOTS,
-  VIEW_W,
-  WORLD_W,
-  scaleForY,
-} from "../config/world.js";
-import { customMusicLoaded, musicEnabled } from "../core/audio.js";
-import { ctx, customMusic, pourataOverlay } from "../core/dom.js";
-import { getFollowerChar, state } from "../core/state.js";
-import { getCharRect, getGarrapataRect, getGuardRect, getHammockRect, getPourataRect } from "./hitTest.js";
-import {
-  FEMALE_IDLE_DUR,
-  burnSparks,
-  clickRipples,
-  femaleIdleElapsed,
-  femaleIdleMode,
-  idleNotes,
-  maleIdleMode,
-  updateCharactersAndCamera,
-} from "./movement.js";
-import { kickBursts, puddles, seagulls, sparkles, splashes, tears, waterGlints } from "./particles.js";
-import { renderPourataCloseup } from "../gameplay/dialogues.js";
-import { hasItem, selectRings } from "../gameplay/scumm.js";
-import { renderSpyglassView, spyglassActive } from "../gameplay/spyglass.js";
-
-export function drawOpenBarrelAndCrest() {
+function drawOpenBarrelAndCrest() {
   if (!state.barrelOpen) return;
 
   // Boca oscura del barril abierto (x=613, y=279 en mundo 1520x540)
@@ -127,7 +91,7 @@ export function drawOpenBarrelAndCrest() {
   ctx.restore();
 }
 
-export function drawRemovedItemsPatches() {
+function drawRemovedItemsPatches() {
   if (state.taken.cuerda) {
     ctx.save();
     ctx.beginPath();
@@ -168,7 +132,7 @@ export function drawRemovedItemsPatches() {
   }
 }
 
-export function drawLanternGlow() {
+function drawLanternGlow() {
   // Resplandor cálido parpadeante en los dos faroles de la izquierda (cubierta + escaleras al camarote)
   const pulse = 0.22 + 0.08 * Math.sin(tick * 0.09);
   const g1 = ctx.createRadialGradient(85, 214, 6, 85, 214, 68);
@@ -184,7 +148,7 @@ export function drawLanternGlow() {
   ctx.fillRect(114, 392, 110, 105);
 }
 
-export function drawDeckRadioCassette() {
+function drawDeckRadioCassette() {
   // Radiocassette retro ochentero apoyado sobre la tarima junto al timón (x=1304..1368, y=274..316)
   const rx = 1304;
   const ry = 274;
@@ -359,7 +323,7 @@ export function drawDeckRadioCassette() {
   ctx.restore();
 }
 
-export function drawPirateSprite(c) {
+function drawPirateSprite(c) {
   const meta = SPRITE_META[c.id];
   const sc = scaleForY(c.y);
   const isFallen = c.id === "male" && c.fallenTimer > 0;
@@ -885,7 +849,7 @@ export function drawPirateSprite(c) {
   ctx.restore();
 }
 
-export function drawPourataSprite() {
+function drawPourataSprite() {
   const img = images.pourata;
   if (!img || !img.complete || img.naturalWidth === 0) return;
   const sc = scaleForY(POURATA_NPC.y);
@@ -916,7 +880,7 @@ export function drawPourataSprite() {
   ctx.restore();
 }
 
-export function drawLoosePlankNearMast() {
+function drawLoosePlankNearMast() {
   // Tablón de madera ligeramente levantado/salido cerca del mástil (x=1022..1122, y=392..414)
   ctx.save();
   // Sombra oscura debajo del hueco del tablón salido
@@ -977,7 +941,7 @@ export function drawLoosePlankNearMast() {
   ctx.restore();
 }
 
-export function drawOpenChestAndCoin() {
+function drawOpenChestAndCoin() {
   if (!state.chestOpened) return;
   // Cofre en (x=660..772, y=304..388): dibujamos la tapa levantada + interior oscuro abierto
   ctx.save();
@@ -1035,7 +999,7 @@ export function drawOpenChestAndCoin() {
   ctx.restore();
 }
 
-export function drawGarrapataSprite() {
+function drawGarrapataSprite() {
   if (!state.garrapataBribed) {
     const img = images.garrapataScrub;
     if (!img || !img.complete || img.naturalWidth === 0) return;
@@ -1094,11 +1058,11 @@ export function drawGarrapataSprite() {
   }
 }
 
-export let hammockExtraSwing = 0;
-export let hammockTickleTimer = 0;
-export const sneezePuffs = [];
+let hammockExtraSwing = 0;
+let hammockTickleTimer = 0;
+const sneezePuffs = [];
 
-export function drawHammockPirate() {
+function drawHammockPirate() {
   const img = state.hammockAwake ? (images.hammockAwake || images.hammockPirate) : images.hammockPirate;
   if (!img || !img.complete || img.naturalWidth === 0) return;
 
@@ -1175,7 +1139,7 @@ export function drawHammockPirate() {
   }
 }
 
-export function drawPopaProps() {
+function drawPopaProps() {
   // Halo cálido en el farol de Popa
   ctx.save();
   const glow = 0.24 + 0.08 * Math.sin(tick * 0.1);
@@ -1198,10 +1162,10 @@ export function drawPopaProps() {
   ctx.restore();
 }
 
-export const grogSteam = [];
-export let cupMeltAnimTimer = 0;
+const grogSteam = [];
+let cupMeltAnimTimer = 0;
 
-export function drawBodegaProps() {
+function drawBodegaProps() {
   // Halo cálido de los 3 faroles colgantes de la Bodega
   ctx.save();
   const lanterns = [
@@ -1359,7 +1323,7 @@ export function drawBodegaProps() {
   }
 }
 
-export function drawCalaveraProps() {
+function drawCalaveraProps() {
   ctx.save();
   // 1. Halo cálido de los faroles colgantes del pasillo de la Puerta de la Calavera
   const lanterns = [
@@ -1431,7 +1395,7 @@ export function drawCalaveraProps() {
   ctx.restore();
 }
 
-export function drawGuardSprite() {
+function drawGuardSprite() {
   const isMopping = state.guardMopping;
   const atPuddle = isMopping && Math.hypot(state.guardTargetX - state.guardX, state.guardTargetY - state.guardY) < 6;
   const img = atPuddle ? images.guardMopClean : images.guardMopIdle;
@@ -1467,7 +1431,7 @@ export function drawGuardSprite() {
   ctx.restore();
 }
 
-export function drawCabinProps() {
+function drawCabinProps() {
   // 1. Hueco oscuro en la estantería si ya cogimos el libro "Las aventuras de Batmal y Bobin"
   if (state.taken.libro) {
     ctx.save();
@@ -1684,7 +1648,7 @@ export function drawCabinProps() {
   ctx.restore();
 }
 
-export function drawHintsOverlay() {
+function drawHintsOverlay() {
   if (!state.showHints) return;
   const other = getFollowerChar();
   const otherRect = getCharRect(other);
@@ -1755,10 +1719,10 @@ export function drawHintsOverlay() {
   ctx.restore();
 }
 
-export let tick = 0;
-export let lastTime = performance.now();
+let tick = 0;
+let lastTime = performance.now();
 
-export function gameLoop(now) {
+function gameLoop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
   tick++;
@@ -2034,14 +1998,14 @@ export function gameLoop(now) {
 }
 
 
-export function setHammockExtraSwing(val) {
+function setHammockExtraSwing(val) {
   hammockExtraSwing = val;
 }
 
-export function setHammockTickleTimer(val) {
+function setHammockTickleTimer(val) {
   hammockTickleTimer = val;
 }
 
-export function setCupMeltAnimTimer(val) {
+function setCupMeltAnimTimer(val) {
   cupMeltAnimTimer = val;
 }

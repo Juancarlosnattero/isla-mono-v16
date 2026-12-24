@@ -2,48 +2,7 @@
    SECUENCIAS DE ACCIÓN, TRANSICIONES Y PUZLES PRINCIPALES
    ========================================================= */
 
-import {
-  BODEGA_HOTSPOTS,
-  CABIN_HOTSPOTS,
-  GARRAPATA_NPC,
-  GUARD_NPC,
-  HAMMOCK_NPC,
-  STATIC_HOTSPOTS,
-  scaleForY,
-} from "../config/world.js";
-import { SFX } from "../core/audio.js";
-import { chapterTagEl, sceneFade } from "../core/dom.js";
-import { cancelSequence, runSequence, showToast } from "../core/speech.js";
-import { getActiveChar, getFollowerChar, state } from "../core/state.js";
-import { burnSparks, clampToDeck, clickRipples, commandLeaderWalk, idleNotes, resetIdleAnims } from "../engine/movement.js";
-import {
-  checkCalaveraGuardMopTrigger,
-  puddles,
-  spawnCryBurst,
-  spawnKickFX,
-  spawnPickupSparkles,
-  splashes,
-  tears,
-} from "../engine/particles.js";
-import {
-  grogSteam,
-  setCupMeltAnimTimer,
-  setHammockExtraSwing,
-  setHammockTickleTimer,
-  sneezePuffs,
-} from "../engine/renderer.js";
-import { closeDialogue, openDialogue, openWithOptionalInsult } from "./dialogues.js";
-import {
-  addItem,
-  checkWetHandkerchiefUnlock,
-  clearSelectedItem,
-  hasItem,
-  highlightVerbButton,
-  removeItem,
-  updateStatus,
-} from "./scumm.js";
-
-export function openBarrelAction() {
+function openBarrelAction() {
   const activeId = state.activeId;
   const otherId = activeId === "male" ? "female" : "male";
   const barrelHs = STATIC_HOTSPOTS.find((h) => h.id === "barril");
@@ -79,12 +38,12 @@ export function openBarrelAction() {
 /* =========================================================
    13. ACCIONES ESPECIALES: LLORAR (CHICO) Y PATADA EN LA ENTREPIERNA (CHICA)
    ========================================================= */
-export function afterCryChecks() {
+function afterCryChecks() {
   checkWetHandkerchiefUnlock();
   checkCalaveraGuardMopTrigger();
 }
 
-export function performCry(context = "general") {
+function performCry(context = "general") {
   state.flags.cryCountTotal++;
   const m = state.chars.male;
   const f = state.chars.female;
@@ -148,7 +107,7 @@ export function performCry(context = "general") {
   ], afterCryChecks);
 }
 
-export function triggerFemaleKickAnimation(hitWord = "¡ZAS!", strong = true) {
+function triggerFemaleKickAnimation(hitWord = "¡ZAS!", strong = true) {
   const f = state.chars.female;
   f.kickTimer = 0.48;
   SFX.kick(strong);
@@ -159,7 +118,7 @@ export function triggerFemaleKickAnimation(hitWord = "¡ZAS!", strong = true) {
 }
 
 // Secuencia cómica completa: patada en la entrepierna -> cae al suelo llorando -> se reincorpora
-export function executeGroinKickSequence() {
+function executeGroinKickSequence() {
   const f = state.chars.female;
   const m = state.chars.male;
 
@@ -216,7 +175,7 @@ export function executeGroinKickSequence() {
   }, false, false);
 }
 
-export function performKick(target = null) {
+function performKick(target = null) {
   const f = state.chars.female;
   const m = state.chars.male;
 
@@ -309,7 +268,7 @@ export function performKick(target = null) {
 }
 
 
-export function transitionToScene(targetScene, fromHint = null) {
+function transitionToScene(targetScene, fromHint = null) {
   if (state.isBusy) return;
   cancelSequence();
   closeDialogue();
@@ -434,7 +393,7 @@ export function transitionToScene(targetScene, fromHint = null) {
 }
 
 // Secuencia: usar la Pluma del camarote para hacer cosquillas y despertar al pirata de la hamaca con un estornudo
-export function wakeHammockWithFeatherSequence() {
+function wakeHammockWithFeatherSequence() {
   const activeId = state.activeId;
   commandLeaderWalk(HAMMOCK_NPC.walkTo.x, HAMMOCK_NPC.walkTo.y, () => {
     state.verbLocked = false;
@@ -498,7 +457,7 @@ export function wakeHammockWithFeatherSequence() {
 }
 
 // Secuencia 1 (Bodega): abrir el barril de grog con grifo -> sale grog corrosivo que funde todo donde cae
-export function openGrogTapAction() {
+function openGrogTapAction() {
   const activeId = state.activeId;
   const tapHs = BODEGA_HOTSPOTS.find((h) => h.id === "grifo_grog");
   commandLeaderWalk(tapHs.walkTo.x, tapHs.walkTo.y, () => {
@@ -548,7 +507,7 @@ export function openGrogTapAction() {
 }
 
 // Secuencia 2 (Bodega): usar el vaso de plástico de las Fiestas de Gràcia en el grifo -> se desintegra
-export function useCupOnGrogTapSequence() {
+function useCupOnGrogTapSequence() {
   const activeId = state.activeId;
   const tapHs = BODEGA_HOTSPOTS.find((h) => h.id === "grifo_grog");
   commandLeaderWalk(tapHs.walkTo.x, tapHs.walkTo.y, () => {
@@ -596,7 +555,7 @@ export function useCupOnGrogTapSequence() {
 }
 
 // Secuencia 3 (Bodega): usar el Garfio metálico de Pourata en el grifo -> Garfio con grog
-export function fillHookWithGrogSequence() {
+function fillHookWithGrogSequence() {
   const activeId = state.activeId;
   const tapHs = BODEGA_HOTSPOTS.find((h) => h.id === "grifo_grog");
   commandLeaderWalk(tapHs.walkTo.x, tapHs.walkTo.y, () => {
@@ -632,7 +591,7 @@ export function fillHookWithGrogSequence() {
 
 // Secuencia 4 (Popa): dar el Garfio con grog al Pirata Paco despierto
 // Paco nos da el Radiocassete de Gigatron + la Llave con forma de calavera y nos devuelve el garfio con grog
-export function giveHookGrogToHammockSequence() {
+function giveHookGrogToHammockSequence() {
   const activeId = state.activeId;
   commandLeaderWalk(HAMMOCK_NPC.walkTo.x, HAMMOCK_NPC.walkTo.y, () => {
     state.verbLocked = false;
@@ -692,7 +651,7 @@ export function giveHookGrogToHammockSequence() {
 
 
 // En el camarote del capitán, al mirar o intentar coger la vela, el pirata hombre SIEMPRE se quema y la dejan donde está
-export function candleBurnSequence() {
+function candleBurnSequence() {
   const activeId = state.activeId;
   const velaHs = CABIN_HOTSPOTS.find((h) => h.id === "vela");
   commandLeaderWalk(velaHs.walkTo.x, velaHs.walkTo.y, () => {
@@ -738,7 +697,7 @@ export function candleBurnSequence() {
 }
 
 
-export function walkToTalkToCompanion() {
+function walkToTalkToCompanion() {
   const active = getActiveChar();
   const other = getFollowerChar();
   const dist = Math.hypot(active.x - other.x, active.y - other.y);
@@ -764,7 +723,7 @@ export function walkToTalkToCompanion() {
   }, false, false);
 }
 
-export function openChestWithKeyAction() {
+function openChestWithKeyAction() {
   const activeId = state.activeId;
   const chestHs = STATIC_HOTSPOTS.find((h) => h.id === "cofre");
   commandLeaderWalk(chestHs.walkTo.x, chestHs.walkTo.y, () => {
@@ -799,7 +758,7 @@ export function openChestWithKeyAction() {
   }, false, true);
 }
 
-export function inspectLoosePlankAction() {
+function inspectLoosePlankAction() {
   const activeId = state.activeId;
   const tablonHs = STATIC_HOTSPOTS.find((h) => h.id === "tablon");
   commandLeaderWalk(tablonHs.walkTo.x, tablonHs.walkTo.y, () => {
@@ -820,7 +779,7 @@ export function inspectLoosePlankAction() {
   }, false, true);
 }
 
-export function tryEnterCabinStairs() {
+function tryEnterCabinStairs() {
   const activeId = state.activeId;
   if (!state.garrapataBribed) {
     commandLeaderWalk(GARRAPATA_NPC.scrubWalkTo.x, GARRAPATA_NPC.scrubWalkTo.y, () => {
@@ -841,7 +800,7 @@ export function tryEnterCabinStairs() {
   }, true, true);
 }
 
-export function tryInteractSkullDoor(withKey = false) {
+function tryInteractSkullDoor(withKey = false) {
   const activeId = state.activeId;
   if (!state.guardMopping) {
     commandLeaderWalk(GUARD_NPC.walkTo.x, GUARD_NPC.walkTo.y, () => {
