@@ -373,6 +373,16 @@ function interactWithTarget(target, wx, wy) {
             { who: activeId, text: "Toma tu garfio, Pourata..." },
             { who: "pourata", text: "Quédatelo un poco más, escoria. ¡Yo tengo prisa cero!" }
           ]);
+        } else if (givenItem.id === "abrelatas_garfios") {
+          removeItem("abrelatas_garfios");
+          state.pourataJoined = true;
+          SFX.treasureFanfare();
+          spawnPickupSparkles(POURATA_NPC.x, POURATA_NPC.y - 60, false);
+          syncCharacterUI();
+          showToast("El pirata Pourata se une a tu tripulación");
+          runSequence([
+            { who: "pourata", text: "¡Un abrelatas para garfios! ¡Al fin podré abrir las latas de grog en conserva! El pirata Pourata se une a tu tripulación.", duration: 3600 }
+          ]);
         } else {
           runSequence([
             { who: activeId, text: `¿Te interesa ${givenItem.name.toLowerCase()}, Pourata?` },
@@ -390,6 +400,29 @@ function interactWithTarget(target, wx, wy) {
       }
       if (givenItem.id === "pluma") {
         wakeHammockWithFeatherSequence();
+        return;
+      }
+      if (givenItem.id === "cinta_temazos" || givenItem.id === "radiocassete") {
+        commandLeaderWalk(HAMMOCK_NPC.walkTo.x, HAMMOCK_NPC.walkTo.y, () => {
+          getActiveChar().facing = -1;
+          state.hammockAwake = true;
+          state.pacoJoined = true;
+          state.temazosUnlocked = true;
+          if (givenItem.id === "cinta_temazos") removeItem("cinta_temazos");
+          SFX.treasureFanfare();
+          const finishJoin = () => {
+            syncCharacterUI();
+            showToast("El pirata Paco se une a tu tripulación");
+            runSequence([
+              { who: "hamaca", text: "¡VAYA TEMAZOS! ¡Con esta música me apunto al motín! El pirata Paco se une a tu tripulación.", duration: 3600 }
+            ]);
+          };
+          if (typeof playCinematicVideo === "function") {
+            playCinematicVideo(HAMMOCK_NPC.joinVideoSrc, finishJoin);
+          } else {
+            finishJoin();
+          }
+        }, false, true);
         return;
       }
       commandLeaderWalk(HAMMOCK_NPC.walkTo.x, HAMMOCK_NPC.walkTo.y, () => {
@@ -423,6 +456,16 @@ function interactWithTarget(target, wx, wy) {
             { who: activeId, text: "¿Te apetece un trago de grog de este garfio?" },
             { who: "cerveza", text: "Yo no bebo ese veneno", duration: 2200 }
           ]);
+        } else if (givenItem.id === "birrete_estudiante") {
+          removeItem("birrete_estudiante");
+          state.cesarJoined = true;
+          SFX.treasureFanfare();
+          spawnPickupSparkles(BODEGA_NPCS.cerveza.x + 86, BODEGA_NPCS.cerveza.y + 80, false);
+          syncCharacterUI();
+          showToast("El grumete Cesar se une a tu tripulación");
+          runSequence([
+            { who: "cerveza", text: "¡Un birrete de estudiante! ¡Ahora sí puedo dar cátedra de geopolítica birra en mano! El grumete Cesar se une a tu tripulación.", duration: 3800 }
+          ]);
         } else {
           runSequence([
             { who: activeId, text: `¿Te interesa ${givenItem.name.toLowerCase()}?` },
@@ -439,8 +482,18 @@ function interactWithTarget(target, wx, wy) {
         if (givenItem.id === "garfio_grog") {
           SFX.nope();
           runSequence([
-            { who: activeId, text: "¿Quieres probar un trago de grog?" },
+            { who: activeId, text: "¿Quieres un trago de grog?" },
             { who: "lechuga", text: "Yo no bebo ese veneno", duration: 2200 }
+          ]);
+        } else if (givenItem.id === "sazonador_lechugas") {
+          removeItem("sazonador_lechugas");
+          state.pirartiJoined = true;
+          SFX.treasureFanfare();
+          spawnPickupSparkles(BODEGA_NPCS.lechuga.x + 86, BODEGA_NPCS.lechuga.y + 80, false);
+          syncCharacterUI();
+          showToast("El pirata PirArti se une a tu tripulación");
+          runSequence([
+            { who: "lechuga", text: "¡Un sazonador para lechugas! ¡Por fin un capitán con buen gusto! El pirata PirArti se une a tu tripulación.", duration: 3600 }
           ]);
         } else {
           runSequence([
@@ -685,6 +738,30 @@ function interactWithTarget(target, wx, wy) {
         wakeHammockWithFeatherSequence();
         return;
       }
+      if ((usedItem.id === "cinta_temazos" || usedItem.id === "radiocassete") && id === "hamaca") {
+        state.selectedItem = usedItem;
+        state.currentVerb = "Dar";
+        interactWithTarget(target, wx, wy);
+        return;
+      }
+      if (usedItem.id === "abrelatas_garfios" && id === "pourata") {
+        state.selectedItem = usedItem;
+        state.currentVerb = "Dar";
+        interactWithTarget(target, wx, wy);
+        return;
+      }
+      if (usedItem.id === "sazonador_lechugas" && id === "grumetillo_lechuga") {
+        state.selectedItem = usedItem;
+        state.currentVerb = "Dar";
+        interactWithTarget(target, wx, wy);
+        return;
+      }
+      if (usedItem.id === "birrete_estudiante" && id === "grumetillo_cerveza") {
+        state.selectedItem = usedItem;
+        state.currentVerb = "Dar";
+        interactWithTarget(target, wx, wy);
+        return;
+      }
       if (usedItem.id === "llave" && id === "cofre") {
         openChestWithKeyAction();
         return;
@@ -823,6 +900,46 @@ function interactWithTarget(target, wx, wy) {
   // ===== VERBO: QUEJARSE (Pirata Garrapata) =====
   if (v === "Quejarse" && typeof isGarrapataActive === "function" && isGarrapataActive()) {
     performGarrapataComplain();
+    return;
+  }
+
+  // ===== VERBOS: BAILAR / ASUSTARSE (Pirata Paco) =====
+  if (v === "Bailar" && typeof isPacoActive === "function" && isPacoActive()) {
+    performPacoDance();
+    return;
+  }
+  if (v === "Asustarse" && typeof isPacoActive === "function" && isPacoActive()) {
+    performPacoScare(target ? { name } : null);
+    return;
+  }
+
+  // ===== VERBOS: PIRATEAR / FRIKEAR (Pourata) =====
+  if (v === "Piratear" && typeof isPourataActive === "function" && isPourataActive()) {
+    performPourataPirate();
+    return;
+  }
+  if (v === "Frikear" && typeof isPourataActive === "function" && isPourataActive()) {
+    performPourataGeek();
+    return;
+  }
+
+  // ===== VERBOS: COMER / RECORDAR (PirArti) =====
+  if (v === "Comer" && typeof isPirartiActive === "function" && isPirartiActive()) {
+    performPirartiEat();
+    return;
+  }
+  if (v === "Recordar" && typeof isPirartiActive === "function" && isPirartiActive()) {
+    performPirartiRemember();
+    return;
+  }
+
+  // ===== VERBOS: BEBER / DAR LA BRASA (Grumete Cesar) =====
+  if (v === "Beber" && typeof isCesarActive === "function" && isCesarActive()) {
+    performCesarDrink();
+    return;
+  }
+  if (v === "Dar la brasa" && typeof isCesarActive === "function" && isCesarActive()) {
+    performCesarGeopolitics();
     return;
   }
 
@@ -1458,7 +1575,9 @@ function handleInventoryClick(item) {
     espada_madera: "Una auténtica espada de madera de entrenamiento pirata. ¡Ideal para duelos de insultos!",
     boina: "Una elegante boina de paño negro. ¡Tiene pinta de quedarle de lujo a Pirata Garrapata!",
     cinta_temazos: "Una cinta de radiocassette con la etiqueta «Temazos piratas» escrita a rotulador. ¡Hora de subir el volumen!",
-    abrelatas_garfios: "Un abrelatas especial diseñado para garfios oxidados. Muy útil para cualquier pirata manco."
+    abrelatas_garfios: "Un abrelatas especial diseñado para garfios oxidados. Muy útil para cualquier pirata manco.",
+    sazonador_lechugas: "Un frasco de sazonador especial para lechugas. ¡Ideal para conquistar el estómago de PirArti!",
+    birrete_estudiante: "Un birrete de estudiante con borla dorada. ¡Seguro que al Grumete Cesar le viene de perlas para sus charlas!"
   };
   state.verbLocked = false;
   clearSelectedItem();
@@ -1481,7 +1600,7 @@ if (typeof handleLechuckRoomClick === "function") {
       }
       if (state.lechuckWardrobeOpen) {
         SFX.click();
-        showLechuckRoomSpeech("El armario ya está vacío. ¡Ya nos llevamos la boina, la cinta «Temazos piratas» y el abrelatas para garfios!");
+        showLechuckRoomSpeech("El armario ya está vacío. ¡Ya nos llevamos la boina, la cinta «Temazos piratas», el abrelatas para garfios, el sazonador para lechugas y el birrete de estudiante!");
         return;
       }
       state.lechuckWardrobeOpen = true;
@@ -1490,8 +1609,10 @@ if (typeof handleLechuckRoomClick === "function") {
       addItem("boina", "Boina");
       addItem("cinta_temazos", "Cinta Temazos piratas");
       addItem("abrelatas_garfios", "Abrelatas para garfios");
-      showToast("★ ¡Encontraste: Boina, Cinta Temazos piratas y Abrelatas para garfios! ★");
-      showLechuckRoomSpeech("¡Menudo botín! Dentro había una boina, la cinta «Temazos piratas» y un abrelatas para garfios.", 5200);
+      addItem("sazonador_lechugas", "Sazonador para lechugas");
+      addItem("birrete_estudiante", "Birrete de estudiante");
+      showToast("★ ¡Encontraste: Boina, Cinta Temazos piratas, Abrelatas para garfios, Sazonador para lechugas y Birrete de estudiante! ★");
+      showLechuckRoomSpeech("¡Menudo botín! Dentro había una boina, la cinta «Temazos piratas», un abrelatas para garfios, un sazonador para lechugas y un birrete de estudiante.", 5600);
       return;
     }
     return _origHandleLechuckRoomClick(hs);

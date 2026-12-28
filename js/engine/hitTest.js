@@ -9,6 +9,30 @@ function getCharRect(c) {
     const drawH = GARRAPATA_NPC.idleH * sc;
     return { x: c.x - drawW * 0.5, y: c.y - drawH, w: drawW, h: drawH };
   }
+  if (c.id === "paco") {
+    const sc = scaleForY(c.y);
+    const drawW = HAMMOCK_NPC.idleW * sc;
+    const drawH = HAMMOCK_NPC.idleH * sc;
+    return { x: c.x - drawW * 0.5, y: c.y - drawH, w: drawW, h: drawH };
+  }
+  if (c.id === "pourata") {
+    const sc = scaleForY(c.y);
+    const drawW = POURATA_NPC.w * sc;
+    const drawH = POURATA_NPC.h * sc;
+    return { x: c.x - drawW * POURATA_NPC.anchorX, y: c.y - drawH, w: drawW, h: drawH };
+  }
+  if (c.id === "pirarti") {
+    const sc = scaleForY(c.y);
+    const drawW = BODEGA_NPCS.lechuga.idleW * sc;
+    const drawH = BODEGA_NPCS.lechuga.idleH * sc;
+    return { x: c.x - drawW * 0.5, y: c.y - drawH, w: drawW, h: drawH };
+  }
+  if (c.id === "cesar") {
+    const sc = scaleForY(c.y);
+    const drawW = BODEGA_NPCS.cerveza.idleW * sc;
+    const drawH = BODEGA_NPCS.cerveza.idleH * sc;
+    return { x: c.x - drawW * 0.5, y: c.y - drawH, w: drawW, h: drawH };
+  }
   const meta = SPRITE_META[c.id];
   const sc = scaleForY(c.y);
   if (c.id === "male" && c.fallenTimer > 0) {
@@ -84,7 +108,8 @@ function hitTestWorld(wx, wy) {
   const other = getFollowerChar();
 
   // 1. Otro pirata (persona) -> prioridad máxima
-  if (state.activeCrewId === "garrapata" && state.garrapataJoined) {
+  const isCrewLeader = (state.activeCrewId === "garrapata" && state.garrapataJoined) || (state.activeCrewId === "paco" && state.pacoJoined) || (state.activeCrewId === "pourata" && state.pourataJoined) || (state.activeCrewId === "pirarti" && state.pirartiJoined) || (state.activeCrewId === "cesar" && state.cesarJoined);
+  if (isCrewLeader) {
     for (const ch of [state.chars.female, state.chars.male]) {
       const r = getCharRect(ch);
       if (wx >= r.x && wx <= r.x + r.w && wy >= r.y && wy <= r.y + r.h) {
@@ -149,6 +174,8 @@ function hitTestWorld(wx, wy) {
   // 2c. ESCENA BODEGA (barriles de grog + grumetillo cervecero + grumetillo de la lechuga)
   if (state.scene === "bodega") {
     for (const npc of [BODEGA_NPCS.cerveza, BODEGA_NPCS.lechuga]) {
+      if (npc.id === "grumetillo_cerveza" && state.activeCrewId === "cesar" && state.cesarJoined) continue;
+      if (npc.id === "grumetillo_lechuga" && state.activeCrewId === "pirarti" && state.pirartiJoined) continue;
       if (wx >= npc.x && wx <= npc.x + npc.w && wy >= npc.y && wy <= npc.y + npc.h) {
         return {
           id: npc.id,
@@ -215,9 +242,11 @@ function hitTestWorld(wx, wy) {
     }
   }
 
-  const pRect = getPourataRect();
-  if (wx >= pRect.x && wx <= pRect.x + pRect.w && wy >= pRect.y && wy <= pRect.y + pRect.h) {
-    return { id: "pourata", name: "Pourata", kind: "person", walkTo: POURATA_NPC.walkTo, rect: pRect };
+  if (!(state.activeCrewId === "pourata" && state.pourataJoined)) {
+    const pRect = getPourataRect();
+    if (wx >= pRect.x && wx <= pRect.x + pRect.w && wy >= pRect.y && wy <= pRect.y + pRect.h) {
+      return { id: "pourata", name: "Pourata", kind: "person", walkTo: POURATA_NPC.walkTo, rect: pRect };
+    }
   }
 
   // 4. Personaje activo (si se bloqueó un verbo manual como Coger/Llorar/Hablar)

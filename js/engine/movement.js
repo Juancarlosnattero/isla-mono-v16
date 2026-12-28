@@ -108,8 +108,9 @@ function commandLeaderWalk(rawWorldX, rawWorldY, onArrive = null, showRipple = t
   leader.onArrive = onArrive;
   if (Math.abs(dx) > 2) leader.facing = dx >= 0 ? 1 : -1;
 
-  // El acompañante (o ambos protagonistas cuando Garrapata lidera) sigue detrás
-  if (state.activeCrewId === "garrapata" && state.garrapataJoined) {
+  // El acompañante (o ambos protagonistas cuando Garrapata, Paco, Pourata, PirArti o Cesar lideran) sigue detrás
+  const isCrewLeader = (state.activeCrewId === "garrapata" && state.garrapataJoined) || (state.activeCrewId === "paco" && state.pacoJoined) || (state.activeCrewId === "pourata" && state.pourataJoined) || (state.activeCrewId === "pirarti" && state.pirartiJoined) || (state.activeCrewId === "cesar" && state.cesarJoined);
+  if (isCrewLeader) {
     if (followBehind) {
       state.leaderTrail = [{ x: leader.x, y: leader.y }];
       const len = dist || 1;
@@ -318,8 +319,21 @@ function updateCharactersAndCamera(dt) {
     }
   }
 
+  // Temporizadores de baile y susto de Pirata Paco
+  if (state.pacoChar) {
+    if (state.pacoChar.danceTimer > 0) state.pacoChar.danceTimer = Math.max(0, state.pacoChar.danceTimer - dt);
+    if (state.pacoChar.scareTimer > 0) state.pacoChar.scareTimer = Math.max(0, state.pacoChar.scareTimer - dt);
+  }
+  if (state.pirartiChar && state.pirartiChar.eatTimer > 0) {
+    state.pirartiChar.eatTimer = Math.max(0, state.pirartiChar.eatTimer - dt);
+  }
+  if (state.cesarChar && state.cesarChar.drinkTimer > 0) {
+    state.cesarChar.drinkTimer = Math.max(0, state.cesarChar.drinkTimer - dt);
+  }
+
   // 2. Movimiento natural de los acompañantes detrás del líder
-  const followersToStep = (state.activeCrewId === "garrapata" && state.garrapataJoined)
+  const isCrewLeaderActive = (state.activeCrewId === "garrapata" && state.garrapataJoined) || (state.activeCrewId === "paco" && state.pacoJoined) || (state.activeCrewId === "pourata" && state.pourataJoined) || (state.activeCrewId === "pirarti" && state.pirartiJoined) || (state.activeCrewId === "cesar" && state.cesarJoined);
+  const followersToStep = isCrewLeaderActive
     ? [state.chars.male, state.chars.female]
     : [follower];
 
@@ -332,7 +346,7 @@ function updateCharactersAndCamera(dt) {
         let goalY = fl.ty;
         const distToLeader = Math.hypot(leader.x - fl.x, leader.y - fl.y);
 
-        if (state.activeCrewId !== "garrapata" && leader.moving && state.leaderTrail.length > 0 && distToLeader > 92) {
+        if (!isCrewLeaderActive && leader.moving && state.leaderTrail.length > 0 && distToLeader > 92) {
           while (
             state.leaderTrail.length > 1 &&
             Math.hypot(state.leaderTrail[0].x - fl.x, state.leaderTrail[0].y - fl.y) < 26

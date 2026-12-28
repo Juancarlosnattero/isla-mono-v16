@@ -862,7 +862,127 @@ function drawPirateSprite(c) {
   ctx.restore();
 }
 
+function drawActivePourataCrewSprite(c) {
+  const img = images.pourata;
+  if (!img || !img.complete || img.naturalWidth === 0) return;
+  const sc = scaleForY(c.y);
+  const w = POURATA_NPC.w * sc;
+  const h = POURATA_NPC.h * sc;
+  const isWalking = c.moving && c.speedCur > 14;
+  const bob = isWalking ? -Math.abs(Math.sin(c.strideDist * 0.14)) * 5.5 * sc : Math.sin(tick * 0.05 + 0.8) * 0.9;
+  const tilt = isWalking ? Math.sin(c.strideDist * 0.14) * 0.05 : 0;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(25, 12, 5, 0.42)";
+  ctx.beginPath();
+  ctx.ellipse(c.x, c.y - 2, 26 * sc, 8 * sc, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.translate(Math.round(c.x), Math.round(c.y + bob));
+  if (tilt) ctx.rotate(tilt);
+  if (c.facing === -1) ctx.scale(-1, 1);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, -w * POURATA_NPC.anchorX, -h, w, h);
+  ctx.restore();
+}
+
+function drawActivePirartiCrewSprite(c) {
+  const img = images.bodegaLechuga;
+  if (!img || !img.complete || img.naturalWidth === 0) return;
+  const sc = scaleForY(c.y);
+  const w = BODEGA_NPCS.lechuga.idleW * sc;
+  const h = BODEGA_NPCS.lechuga.idleH * sc;
+  const isWalking = c.moving && c.speedCur > 14;
+  const isEating = (c.eatTimer || 0) > 0;
+  const bob = isEating
+    ? Math.sin(tick * 0.42) * 3.2 * sc
+    : isWalking
+      ? -Math.abs(Math.sin(c.strideDist * 0.14)) * 5.2 * sc
+      : Math.sin(tick * 0.06 + 1.1) * 1.1;
+  const tilt = isEating
+    ? Math.sin(tick * 0.28) * 0.06
+    : isWalking
+      ? Math.sin(c.strideDist * 0.14) * 0.05
+      : 0;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(25, 12, 5, 0.42)";
+  ctx.beginPath();
+  ctx.ellipse(c.x, c.y - 2, 26 * sc, 8 * sc, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.translate(Math.round(c.x), Math.round(c.y + bob));
+  if (tilt) ctx.rotate(tilt);
+  if (c.facing === -1) ctx.scale(-1, 1);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, -w * 0.5, -h, w, h);
+
+  // Efecto visual de hojas de lechuga saltando al comer
+  if (isEating) {
+    for (let i = 0; i < 4; i++) {
+      const a = tick * 0.22 + i * 1.57;
+      const lx = Math.cos(a) * (18 + (i % 2) * 8) * sc;
+      const ly = -h * 0.68 - Math.abs(Math.sin(a * 1.3)) * 18 * sc;
+      ctx.fillStyle = i % 2 === 0 ? "#6de64c" : "#a8ff7a";
+      ctx.beginPath();
+      ctx.ellipse(lx, ly, 4.5 * sc, 2.8 * sc, a, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function drawActiveCesarCrewSprite(c) {
+  const img = images.bodegaCerveza;
+  if (!img || !img.complete || img.naturalWidth === 0) return;
+  const sc = scaleForY(c.y);
+  const w = BODEGA_NPCS.cerveza.idleW * sc;
+  const h = BODEGA_NPCS.cerveza.idleH * sc;
+  const isWalking = c.moving && c.speedCur > 14;
+  const isDrinking = (c.drinkTimer || 0) > 0;
+  const bob = isDrinking
+    ? -Math.abs(Math.sin(tick * 0.24)) * 3.8 * sc
+    : isWalking
+      ? -Math.abs(Math.sin(c.strideDist * 0.14)) * 5.2 * sc
+      : Math.sin(tick * 0.055 + 0.5) * 1.1;
+  const tilt = isDrinking
+    ? -0.09 + Math.sin(tick * 0.24) * 0.04
+    : isWalking
+      ? Math.sin(c.strideDist * 0.14) * 0.05
+      : 0;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(25, 12, 5, 0.42)";
+  ctx.beginPath();
+  ctx.ellipse(c.x, c.y - 2, 26 * sc, 8 * sc, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.translate(Math.round(c.x), Math.round(c.y + bob));
+  if (tilt) ctx.rotate(tilt);
+  if (c.facing === -1) ctx.scale(-1, 1);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, -w * 0.5, -h, w, h);
+
+  // Efecto de burbujas/espuma de cerveza al beber
+  if (isDrinking) {
+    for (let i = 0; i < 4; i++) {
+      const p = (tick * 0.09 + i * 0.25) % 1;
+      const bx = (22 + Math.sin(tick * 0.2 + i) * 7) * sc;
+      const by = (-h * 0.62 - p * 26) * sc;
+      ctx.fillStyle = `rgba(255, 248, 210, ${(1 - p).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(bx, by, (2.6 + (1 - p) * 2) * sc, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 function drawPourataSprite() {
+  if (state.activeCrewId === "pourata" && state.pourataJoined) return;
   const img = images.pourata;
   if (!img || !img.complete || img.naturalWidth === 0) return;
   const sc = scaleForY(POURATA_NPC.y);
@@ -1103,11 +1223,116 @@ function drawGarrapataSprite() {
   }
 }
 
+function drawActivePacoCrewSprite(c) {
+  const img = images.pacoIdle || images.hammockAwake;
+  if (!img || !img.complete || img.naturalWidth === 0) return;
+  const sc = scaleForY(c.y);
+  const w = HAMMOCK_NPC.idleW * sc;
+  const h = HAMMOCK_NPC.idleH * sc;
+  const isWalking = c.moving && c.speedCur > 14;
+  const t = tick * 0.08;
+
+  let dx = 0, dy = 0, rot = 0, sx = 1, sy = 1;
+  if (c.scareTimer > 0) {
+    // Susto cómico: temblor frenético y salto hacia arriba
+    dx = Math.sin(tick * 2.1) * 5.5 * sc;
+    dy = -Math.abs(Math.sin(c.scareTimer * 10)) * 22 * sc;
+    rot = Math.sin(tick * 1.9) * 0.09;
+    sx = 0.94;
+    sy = 1.07;
+  } else if (c.danceTimer > 0) {
+    // 5 bailes cómicos distintos según danceStyle
+    if (c.danceStyle === "moonwalk") {
+      dx = Math.sin(t * 2.1) * 18 * sc;
+      dy = -Math.abs(Math.sin(t * 4.2)) * 5 * sc;
+      rot = -0.14;
+    } else if (c.danceStyle === "salsa") {
+      dx = Math.sin(t * 3.4) * 10 * sc;
+      dy = -Math.abs(Math.sin(t * 6.8)) * 9 * sc;
+      rot = Math.sin(t * 3.4) * 0.16;
+      sx = 1 + Math.sin(t * 6.8) * 0.06;
+    } else if (c.danceStyle === "robot") {
+      const step = Math.floor(tick / 7) % 4;
+      dx = step % 2 === 0 ? -5 * sc : 5 * sc;
+      rot = [-0.14, 0, 0.14, 0][step];
+      sy = step % 2 === 0 ? 0.94 : 1.05;
+    } else if (c.danceStyle === "disco") {
+      dx = Math.sin(t * 2.8) * 8 * sc;
+      dy = -Math.abs(Math.cos(t * 5.6)) * 11 * sc;
+      rot = Math.cos(t * 2.8) * 0.18;
+      sx = Math.cos(t * 1.4) >= 0 ? 1 : -1;
+    } else {
+      // pirata_salto
+      dy = -Math.abs(Math.sin(t * 4.8)) * 28 * sc;
+      rot = Math.sin(t * 4.8) * 0.24;
+      sx = 1 + Math.sin(t * 9.6) * 0.08;
+      sy = 1 - Math.sin(t * 9.6) * 0.08;
+    }
+  } else if (isWalking) {
+    dy = -Math.abs(Math.sin(c.strideDist * 0.14)) * 5.5 * sc;
+    rot = Math.sin(c.strideDist * 0.14) * 0.055;
+  } else {
+    dy = Math.sin(tick * 0.06 + 0.5) * 0.9;
+  }
+
+  ctx.save();
+  // Foco disco / destello de baile
+  if (c.danceTimer > 0) {
+    const spot = ctx.createRadialGradient(c.x, c.y - 4, 6, c.x, c.y - 4, 52 * sc);
+    const col = c.danceStyle === "disco" ? "rgba(255,105,220,0.42)" : c.danceStyle === "robot" ? "rgba(95,235,255,0.38)" : "rgba(255,226,95,0.40)";
+    spot.addColorStop(0, col);
+    spot.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = spot;
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y - 4, 52 * sc, 16 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Sombra
+  ctx.fillStyle = "rgba(25, 12, 5, 0.42)";
+  ctx.beginPath();
+  ctx.ellipse(c.x + dx * 0.3, c.y - 2, 26 * sc, 8 * sc, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.translate(Math.round(c.x + dx), Math.round(c.y + dy));
+  if (rot) ctx.rotate(rot);
+  ctx.scale((c.facing === -1 ? -1 : 1) * sx, sy);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, -w * 0.5, -h, w, h);
+  ctx.restore();
+
+  // Icono cómico flotante encima de Paco al bailar o asustarse
+  if (c.scareTimer > 0) {
+    ctx.save();
+    ctx.font = `bold ${Math.round(26 * sc)}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ff4d4d";
+    ctx.strokeStyle = "#000";
+    ctx.lineWidth = 4;
+    ctx.strokeText("😱 ¡!", c.x, c.y - h - 18 * sc + Math.sin(tick * 1.4) * 4);
+    ctx.fillText("😱 ¡!", c.x, c.y - h - 18 * sc + Math.sin(tick * 1.4) * 4);
+    ctx.restore();
+  } else if (c.danceTimer > 0) {
+    ctx.save();
+    ctx.font = `bold ${Math.round(22 * sc)}px sans-serif`;
+    ctx.textAlign = "center";
+    const noteY = c.y - h - 16 * sc - Math.abs(Math.sin(t * 3.5)) * 14 * sc;
+    ctx.fillStyle = "#ffe26a";
+    ctx.strokeStyle = "#000";
+    ctx.lineWidth = 3;
+    ctx.strokeText("♪ ♫", c.x + Math.sin(t * 2.5) * 14 * sc, noteY);
+    ctx.fillText("♪ ♫", c.x + Math.sin(t * 2.5) * 14 * sc, noteY);
+    ctx.restore();
+  }
+}
+
 let hammockExtraSwing = 0;
 let hammockTickleTimer = 0;
 const sneezePuffs = [];
 
 function drawHammockPirate() {
+  if (state.activeCrewId === "paco" && state.pacoJoined) return;
   const img = state.hammockAwake ? (images.hammockAwake || images.hammockPirate) : images.hammockPirate;
   if (!img || !img.complete || img.naturalWidth === 0) return;
 
@@ -1454,18 +1679,22 @@ function drawBodegaProps() {
   }
   ctx.restore();
 
-  // Grumetillo 1 (cervecero) sentado a la izquierda de la mesa
-  const imgC = images.bodegaCerveza;
-  if (imgC && imgC.complete && imgC.naturalWidth > 0) {
-    const sipBob = Math.sin(tick * 0.055) > 0.72 ? -2 : 0;
-    ctx.drawImage(imgC, BODEGA_NPCS.cerveza.x, BODEGA_NPCS.cerveza.y + sipBob, BODEGA_NPCS.cerveza.w, BODEGA_NPCS.cerveza.h);
+  // Grumetillo 1 (Grumete Cesar, cervecero) sentado a la izquierda de la mesa
+  if (!(state.activeCrewId === "cesar" && state.cesarJoined)) {
+    const imgC = images.bodegaCerveza;
+    if (imgC && imgC.complete && imgC.naturalWidth > 0) {
+      const sipBob = Math.sin(tick * 0.055) > 0.72 ? -2 : 0;
+      ctx.drawImage(imgC, BODEGA_NPCS.cerveza.x, BODEGA_NPCS.cerveza.y + sipBob, BODEGA_NPCS.cerveza.w, BODEGA_NPCS.cerveza.h);
+    }
   }
 
-  // Grumetillo 2 (comiendo lechuga) sentado a la derecha de la mesa
-  const imgL = images.bodegaLechuga;
-  if (imgL && imgL.complete && imgL.naturalWidth > 0) {
-    const chewBob = Math.sin(tick * 0.09 + 1.1) > 0.68 ? -1.5 : 0;
-    ctx.drawImage(imgL, BODEGA_NPCS.lechuga.x, BODEGA_NPCS.lechuga.y + chewBob, BODEGA_NPCS.lechuga.w, BODEGA_NPCS.lechuga.h);
+  // Grumetillo 2 (PirArti, comiendo lechuga) sentado a la derecha de la mesa
+  if (!(state.activeCrewId === "pirarti" && state.pirartiJoined)) {
+    const imgL = images.bodegaLechuga;
+    if (imgL && imgL.complete && imgL.naturalWidth > 0) {
+      const chewBob = Math.sin(tick * 0.09 + 1.1) > 0.68 ? -1.5 : 0;
+      ctx.drawImage(imgL, BODEGA_NPCS.lechuga.x, BODEGA_NPCS.lechuga.y + chewBob, BODEGA_NPCS.lechuga.w, BODEGA_NPCS.lechuga.h);
+    }
   }
 }
 
@@ -2016,6 +2245,26 @@ function gameLoop(now) {
     drawEntities.push({
       y: state.garrapataChar.y,
       draw: () => drawActiveGarrapataCrewSprite(state.garrapataChar)
+    });
+  } else if (state.activeCrewId === "paco" && state.pacoJoined && state.pacoChar) {
+    drawEntities.push({
+      y: state.pacoChar.y,
+      draw: () => drawActivePacoCrewSprite(state.pacoChar)
+    });
+  } else if (state.activeCrewId === "pourata" && state.pourataJoined && state.pourataChar) {
+    drawEntities.push({
+      y: state.pourataChar.y,
+      draw: () => drawActivePourataCrewSprite(state.pourataChar)
+    });
+  } else if (state.activeCrewId === "pirarti" && state.pirartiJoined && state.pirartiChar) {
+    drawEntities.push({
+      y: state.pirartiChar.y,
+      draw: () => drawActivePirartiCrewSprite(state.pirartiChar)
+    });
+  } else if (state.activeCrewId === "cesar" && state.cesarJoined && state.cesarChar) {
+    drawEntities.push({
+      y: state.cesarChar.y,
+      draw: () => drawActiveCesarCrewSprite(state.cesarChar)
     });
   }
   if (state.scene === "popa") {

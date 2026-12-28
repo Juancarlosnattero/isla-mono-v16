@@ -199,6 +199,21 @@ const ITEM_ICONS = {
     <path d="M5 26l4-4" stroke="#d43528" stroke-width="5.2" stroke-linecap="round"/>
     <path d="M5 26l4-4" stroke="#ff7a66" stroke-width="1.6" stroke-linecap="round"/>
     <circle cx="4.8" cy="26.2" r="1.2" fill="#590c0c"/>
+  </svg>`,
+  sazonador_lechugas: `<svg viewBox="0 0 32 32" fill="none">
+    <rect x="11" y="4" width="10" height="4.5" rx="1.5" fill="#d9a536" stroke="#4f3308" stroke-width="1.4"/>
+    <path d="M12.5 5.6h7" stroke="#fff0a6" stroke-width="1.2" stroke-linecap="round"/>
+    <rect x="8.5" y="8.5" width="15" height="19.5" rx="3.2" fill="#46a846" stroke="#184718" stroke-width="1.6"/>
+    <rect x="10.2" y="13.5" width="11.6" height="9.2" rx="1.2" fill="#f7f2dc" stroke="#366626" stroke-width="1.1"/>
+    <circle cx="16" cy="18.1" r="2.7" fill="#6cd44a" stroke="#245c17" stroke-width="1"/>
+    <path d="M13 10.5v1.5M16 10.5v1.5M19 10.5v1.5" stroke="#c8ff9e" stroke-width="1.4" stroke-linecap="round"/>
+  </svg>`,
+  birrete_estudiante: `<svg viewBox="0 0 32 32" fill="none">
+    <path d="M16 6L3 13l13 7 13-7L16 6z" fill="#1e2433" stroke="#0a0d14" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M8.5 16v5.5c0 2.5 3.4 4.5 7.5 4.5s7.5-2 7.5-4.5V16l-7.5 4-7.5-4z" fill="#2c354c" stroke="#0a0d14" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M24 15.2V23" stroke="#ffd84a" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="24" cy="24" r="1.9" fill="#ffd84a" stroke="#6b4b08" stroke-width="1"/>
+    <path d="M10.5 12.2l5.5-3" stroke="#4a5878" stroke-width="1.4" stroke-linecap="round"/>
   </svg>`
 };
 

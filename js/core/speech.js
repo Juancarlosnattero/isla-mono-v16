@@ -68,7 +68,7 @@ async function runSequence(steps, onComplete = null) {
     if (step.onStart) step.onStart();
     hideSpeeches();
 
-    if (step.who === "garrapata" || step.who === "pourata" || step.who === "loro" || step.who === "hamaca" || step.who === "cerveza" || step.who === "lechuga" || step.who === "guardia") {
+    if (step.who === "garrapata" || step.who === "paco" || step.who === "pourata" || step.who === "pirarti" || step.who === "cesar" || step.who === "loro" || step.who === "hamaca" || step.who === "cerveza" || step.who === "lechuga" || step.who === "guardia") {
       activeSpeechNpc = true;
       const el = speechFemale;
       let wx = 405, wy = 320;
@@ -81,10 +81,37 @@ async function runSequence(steps, onComplete = null) {
           wy = state.garrapataBribed ? GARRAPATA_NPC.idleY - 175 : GARRAPATA_NPC.scrubY - 138;
         }
         SFX.speakGarrapata();
+      } else if (step.who === "paco") {
+        wx = state.pacoChar ? state.pacoChar.x : HAMMOCK_NPC.x;
+        wy = (state.pacoChar ? state.pacoChar.y : HAMMOCK_NPC.walkTo.y) - 194;
+        SFX.speakPaco();
       } else if (step.who === "pourata") {
-        wx = POURATA_NPC.x;
-        wy = POURATA_NPC.y - 190;
+        if (state.activeCrewId === "pourata" && state.pourataChar) {
+          wx = state.pourataChar.x;
+          wy = state.pourataChar.y - 194;
+        } else {
+          wx = POURATA_NPC.x;
+          wy = POURATA_NPC.y - 190;
+        }
         SFX.speakPourata();
+      } else if (step.who === "pirarti") {
+        if (state.activeCrewId === "pirarti" && state.pirartiChar) {
+          wx = state.pirartiChar.x;
+          wy = state.pirartiChar.y - 160;
+        } else {
+          wx = BODEGA_NPCS.lechuga.x + 88;
+          wy = BODEGA_NPCS.lechuga.y - 4;
+        }
+        SFX.speakLechuga();
+      } else if (step.who === "cesar") {
+        if (state.activeCrewId === "cesar" && state.cesarChar) {
+          wx = state.cesarChar.x;
+          wy = state.cesarChar.y - 160;
+        } else {
+          wx = BODEGA_NPCS.cerveza.x + 64;
+          wy = BODEGA_NPCS.cerveza.y - 4;
+        }
+        SFX.speakCerveza();
       } else if (step.who === "hamaca") {
         wx = HAMMOCK_NPC.x - 10;
         wy = HAMMOCK_NPC.y - 72;

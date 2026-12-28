@@ -10,8 +10,26 @@ const POURATA_NPC = {
   w: 94,
   h: 206,
   anchorX: 0.50,
-  walkTo: { x: 862, y: 428 }
+  walkTo: { x: 862, y: 428 },
+  portraitSrc: "./assets/images/ui/portrait_pourata.jpg"
 };
+
+const POURATA_PIRATE_LINES = [
+  "¡Arrr! ¡Al abordaje y que tiemble el horizonte!",
+  "¡Un buen garfio bien afilado abre más puertas que una llave de oro!",
+  "¡Por las barbas de Barbanegra, hoy nos llevamos el botín entero!",
+  "¡Izad la vela negra y servid otra ronda de grog!",
+  "¡Los tiburones me piden autógrafos cuando paso con este garfio!",
+  "¡Quien no arriesga no encuentra el tesoro de Isla Mono!"
+];
+
+const POURATA_GEEK_LINES = [
+  "¡Me voy a jugar al Blood Bowl!",
+  "¡Me voy a ver Cinemassacre!",
+  "¡Luego sigo con el motín, ahora toca pintar miniaturas!",
+  "¡Me piro a hacer un maratón retro de la NES!",
+  "¡Os dejo solos un rato, tengo partida de rol pendiente!"
+];
 
 const GARRAPATA_NPC = {
   id: "garrapata",
@@ -55,29 +73,81 @@ const HAMMOCK_NPC = {
   y: 222,
   w: 256,
   h: 144,
-  walkTo: { x: 274, y: 360 }
+  idleW: 88,
+  idleH: 196,
+  walkTo: { x: 274, y: 360 },
+  joinVideoSrc: "./assets/media/paco_join.mp4",
+  portraitSrc: "./assets/images/ui/portrait_paco.jpg"
 };
+
+const PACO_DANCE_MOVES = [
+  { id: "moonwalk",     label: "¡Moonwalk caribeño! 🕺" },
+  { id: "salsa",        label: "¡Salsa pirata con camisa hawaiana! 💃" },
+  { id: "robot",        label: "¡El baile del robot oxidado! 🤖" },
+  { id: "disco",        label: "¡Fiebre de cubierta disco! ✨" },
+  { id: "pirata_salto", label: "¡Zapateado saltarín de popa! 🎶" }
+];
 
 const BODEGA_NPCS = {
   cerveza: {
     id: "grumetillo_cerveza",
-    name: "Grumetillo cervecero",
+    name: "Grumete Cesar",
     x: 446,
     y: 222,
     w: 172,
     h: 224,
-    walkTo: { x: 422, y: 454 }
+    idleW: 112,
+    idleH: 152,
+    walkTo: { x: 422, y: 454 },
+    portraitSrc: "./assets/images/ui/portrait_cesar.jpg"
   },
   lechuga: {
     id: "grumetillo_lechuga",
-    name: "Grumetillo de la lechuga",
+    name: "PirArti",
     x: 674,
     y: 232,
     w: 172,
     h: 224,
-    walkTo: { x: 642, y: 468 }
+    idleW: 112,
+    idleH: 152,
+    walkTo: { x: 642, y: 468 },
+    portraitSrc: "./assets/images/ui/portrait_pirarti.jpg"
   }
 };
+
+const PIRARTI_EAT_LINES = [
+  "¡Ñam, ñam! ¡Qué crujiente está esta lechuga recién sazonada!",
+  "¡Mmm! Un toque de sazonador y esta lechuga sabe a gloria pirata.",
+  "¡Crunch, crunch! Fibra de la buena para aguantar el motín.",
+  "¡No hay botín mejor que un buen plato de lechuga fresca!"
+];
+
+const PIRARTI_REMEMBER_LINES = [
+  "¡Me he dejado las lentejas en el fuego!",
+  "¡Me he olvidado a los niños!"
+];
+
+const CESAR_DRINK_LINES = [
+  "¡Glug, glug, glug! ¡A la salud de la tripulación y de la buena malta!",
+  "¡Mmm! Esta jarra espumosa entra mejor que el grog de la bodega.",
+  "¡Chas! Una birra bien fría para seguir con el motín.",
+  "¡Quien inventó la cerveza merece un mapa del tesoro propio!"
+];
+
+const CESAR_GEOPOLITICS_LINES = [
+  [
+    "¿Sabíais que el control del estrecho de Malaca redefine el equilibrio comercial del Indo-Pacífico?",
+    "Y si además analizamos los aranceles sobre las especias del Caribe y la ruta de la seda..."
+  ],
+  [
+    "A ver, para entender la crisis del grog hay que remontarse al Tratado de Tordesillas y los acuerdos multilaterales...",
+    "La hegemonía marítima depende claramente de la transición logística y las reservas de ron..."
+  ],
+  [
+    "Según la última cumbre de almirantes, la bipolaridad naval genera tensiones en las cadenas de suministro...",
+    "Si miramos el índice de fletes bálticos en comparación con el tipo de cambio del doblón..."
+  ]
+];
 
 const GUARD_NPC = {
   id: "guardia_fregona",

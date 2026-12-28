@@ -113,9 +113,54 @@ function ensureGarrapataChar() {
   return state.garrapataChar;
 }
 
+function ensurePacoChar() {
+  if (!state.pacoChar) {
+    state.pacoChar = createChar("paco", "Pirata Paco", HAMMOCK_NPC.x, HAMMOCK_NPC.walkTo.y, 1);
+    state.pacoChar.danceTimer = 0;
+    state.pacoChar.danceStyle = "moonwalk";
+    state.pacoChar.scareTimer = 0;
+  }
+  return state.pacoChar;
+}
+
+function ensurePourataChar() {
+  if (!state.pourataChar) {
+    state.pourataChar = createChar("pourata", "Pourata", POURATA_NPC.x, POURATA_NPC.y, 1);
+  }
+  return state.pourataChar;
+}
+
+function ensurePirartiChar() {
+  if (!state.pirartiChar) {
+    state.pirartiChar = createChar("pirarti", "PirArti", BODEGA_NPCS.lechuga.walkTo.x, BODEGA_NPCS.lechuga.walkTo.y, 1);
+    state.pirartiChar.eatTimer = 0;
+  }
+  return state.pirartiChar;
+}
+
+function ensureCesarChar() {
+  if (!state.cesarChar) {
+    state.cesarChar = createChar("cesar", "Grumete Cesar", BODEGA_NPCS.cerveza.walkTo.x, BODEGA_NPCS.cerveza.walkTo.y, 1);
+    state.cesarChar.drinkTimer = 0;
+  }
+  return state.cesarChar;
+}
+
 function getActiveChar() {
   if (state.activeCrewId === "garrapata" && state.garrapataJoined) {
     return ensureGarrapataChar();
+  }
+  if (state.activeCrewId === "paco" && state.pacoJoined) {
+    return ensurePacoChar();
+  }
+  if (state.activeCrewId === "pourata" && state.pourataJoined) {
+    return ensurePourataChar();
+  }
+  if (state.activeCrewId === "pirarti" && state.pirartiJoined) {
+    return ensurePirartiChar();
+  }
+  if (state.activeCrewId === "cesar" && state.cesarJoined) {
+    return ensureCesarChar();
   }
   return state.chars[state.activeId];
 }
