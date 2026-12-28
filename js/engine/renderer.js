@@ -888,20 +888,23 @@ function drawActivePourataCrewSprite(c) {
 }
 
 function drawActivePirartiCrewSprite(c) {
-  const img = images.bodegaLechuga;
+  const img = (images.pirartiIdle && images.pirartiIdle.complete && images.pirartiIdle.naturalWidth > 0)
+    ? images.pirartiIdle
+    : images.bodegaLechuga;
   if (!img || !img.complete || img.naturalWidth === 0) return;
   const sc = scaleForY(c.y);
   const w = BODEGA_NPCS.lechuga.idleW * sc;
   const h = BODEGA_NPCS.lechuga.idleH * sc;
   const isWalking = c.moving && c.speedCur > 14;
   const isEating = (c.eatTimer || 0) > 0;
+  const chompPhase = isEating ? Math.sin(tick * 0.36) : 0;
   const bob = isEating
-    ? Math.sin(tick * 0.42) * 3.2 * sc
+    ? Math.abs(chompPhase) * 3.4 * sc
     : isWalking
       ? -Math.abs(Math.sin(c.strideDist * 0.14)) * 5.2 * sc
       : Math.sin(tick * 0.06 + 1.1) * 1.1;
   const tilt = isEating
-    ? Math.sin(tick * 0.28) * 0.06
+    ? 0.09 + chompPhase * 0.05
     : isWalking
       ? Math.sin(c.strideDist * 0.14) * 0.05
       : 0;
@@ -909,7 +912,7 @@ function drawActivePirartiCrewSprite(c) {
   ctx.save();
   ctx.fillStyle = "rgba(25, 12, 5, 0.42)";
   ctx.beginPath();
-  ctx.ellipse(c.x, c.y - 2, 26 * sc, 8 * sc, 0, 0, Math.PI * 2);
+  ctx.ellipse(c.x, c.y - 2, 24 * sc, 7.5 * sc, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.translate(Math.round(c.x), Math.round(c.y + bob));
@@ -919,15 +922,40 @@ function drawActivePirartiCrewSprite(c) {
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, -w * 0.5, -h, w, h);
 
-  // Efecto visual de hojas de lechuga saltando al comer
+  // Cuando usa "Comer", acerca la lechuga a la boca, pega un bocado y saltan hojas crujientes
   if (isEating) {
-    for (let i = 0; i < 4; i++) {
-      const a = tick * 0.22 + i * 1.57;
-      const lx = Math.cos(a) * (18 + (i % 2) * 8) * sc;
-      const ly = -h * 0.68 - Math.abs(Math.sin(a * 1.3)) * 18 * sc;
+    ctx.save();
+    const liftY = -h * 0.72 - Math.max(0, chompPhase) * 6 * sc;
+    ctx.translate(4 * sc, liftY);
+    ctx.rotate(Math.sin(tick * 0.36) * 0.18);
+    // Lechuga en la mano alzada
+    ctx.fillStyle = "#4fa83c";
+    ctx.strokeStyle = "#1c4a12";
+    ctx.lineWidth = Math.max(1.1, 1.5 * sc);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 12 * sc, 10 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#8ce85f";
+    ctx.beginPath();
+    ctx.ellipse(-2 * sc, -2 * sc, 8 * sc, 6.5 * sc, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+    // Marca de mordisco blanca/crema en la parte superior
+    if (chompPhase > 0) {
+      ctx.fillStyle = "#eaffcc";
+      ctx.beginPath();
+      ctx.arc(0, -8 * sc, 4.5 * sc, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    for (let i = 0; i < 5; i++) {
+      const a = tick * 0.24 + i * 1.25;
+      const lx = Math.cos(a) * (14 + (i % 2) * 8) * sc;
+      const ly = -h * 0.75 - Math.abs(Math.sin(a * 1.4)) * 18 * sc;
       ctx.fillStyle = i % 2 === 0 ? "#6de64c" : "#a8ff7a";
       ctx.beginPath();
-      ctx.ellipse(lx, ly, 4.5 * sc, 2.8 * sc, a, 0, Math.PI * 2);
+      ctx.ellipse(lx, ly, 4.2 * sc, 2.5 * sc, a, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -935,20 +963,23 @@ function drawActivePirartiCrewSprite(c) {
 }
 
 function drawActiveCesarCrewSprite(c) {
-  const img = images.bodegaCerveza;
+  const img = (images.cesarIdle && images.cesarIdle.complete && images.cesarIdle.naturalWidth > 0)
+    ? images.cesarIdle
+    : images.bodegaCerveza;
   if (!img || !img.complete || img.naturalWidth === 0) return;
   const sc = scaleForY(c.y);
   const w = BODEGA_NPCS.cerveza.idleW * sc;
   const h = BODEGA_NPCS.cerveza.idleH * sc;
   const isWalking = c.moving && c.speedCur > 14;
   const isDrinking = (c.drinkTimer || 0) > 0;
+  const gulpPhase = isDrinking ? Math.sin(tick * 0.28) : 0;
   const bob = isDrinking
-    ? -Math.abs(Math.sin(tick * 0.24)) * 3.8 * sc
+    ? -Math.abs(gulpPhase) * 3.5 * sc
     : isWalking
       ? -Math.abs(Math.sin(c.strideDist * 0.14)) * 5.2 * sc
       : Math.sin(tick * 0.055 + 0.5) * 1.1;
   const tilt = isDrinking
-    ? -0.09 + Math.sin(tick * 0.24) * 0.04
+    ? -0.11 + gulpPhase * 0.05
     : isWalking
       ? Math.sin(c.strideDist * 0.14) * 0.05
       : 0;
@@ -956,7 +987,7 @@ function drawActiveCesarCrewSprite(c) {
   ctx.save();
   ctx.fillStyle = "rgba(25, 12, 5, 0.42)";
   ctx.beginPath();
-  ctx.ellipse(c.x, c.y - 2, 26 * sc, 8 * sc, 0, 0, Math.PI * 2);
+  ctx.ellipse(c.x, c.y - 2, 24 * sc, 7.5 * sc, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.translate(Math.round(c.x), Math.round(c.y + bob));
@@ -966,12 +997,41 @@ function drawActiveCesarCrewSprite(c) {
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, -w * 0.5, -h, w, h);
 
-  // Efecto de burbujas/espuma de cerveza al beber
+  // Cuando usa "Beber", alza una jarra inclinada hacia la boca con espuma y burbujas
   if (isDrinking) {
+    ctx.save();
+    const liftY = -h * 0.72 - Math.abs(gulpPhase) * 5 * sc;
+    ctx.translate(6 * sc, liftY);
+    ctx.rotate(-0.62 - Math.max(0, gulpPhase) * 0.22);
+    // Jarra de madera
+    ctx.fillStyle = "#b56e2c";
+    ctx.strokeStyle = "#3b1f09";
+    ctx.lineWidth = Math.max(1.2, 1.8 * sc);
+    ctx.beginPath();
+    ctx.roundRect(-8 * sc, -11 * sc, 16 * sc, 21 * sc, 3 * sc);
+    ctx.fill();
+    ctx.stroke();
+    // Aros metálicos
+    ctx.fillStyle = "#8a94a3";
+    ctx.fillRect(-8 * sc, -7 * sc, 16 * sc, 2.8 * sc);
+    ctx.fillRect(-8 * sc, 5 * sc, 16 * sc, 2.8 * sc);
+    // Asa
+    ctx.strokeStyle = "#5c3416";
+    ctx.lineWidth = Math.max(1.6, 2.6 * sc);
+    ctx.beginPath();
+    ctx.arc(9 * sc, -1 * sc, 5 * sc, -Math.PI * 0.45, Math.PI * 0.45);
+    ctx.stroke();
+    // Espuma desbordando
+    ctx.fillStyle = "#fff8dc";
+    ctx.beginPath();
+    ctx.ellipse(0, -11 * sc, 9 * sc, 4.5 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
     for (let i = 0; i < 4; i++) {
       const p = (tick * 0.09 + i * 0.25) % 1;
-      const bx = (22 + Math.sin(tick * 0.2 + i) * 7) * sc;
-      const by = (-h * 0.62 - p * 26) * sc;
+      const bx = (8 + Math.sin(tick * 0.2 + i) * 9) * sc;
+      const by = (-h * 0.76 - p * 26) * sc;
       ctx.fillStyle = `rgba(255, 248, 210, ${(1 - p).toFixed(2)})`;
       ctx.beginPath();
       ctx.arc(bx, by, (2.6 + (1 - p) * 2) * sc, 0, Math.PI * 2);
@@ -1078,33 +1138,161 @@ function drawLoosePlankNearMast() {
 
 function drawOpenChestAndCoin() {
   if (!state.chestOpened) return;
-  // Cofre en (x=660..772, y=304..388): dibujamos la tapa levantada + interior oscuro abierto
+  // Cofre en (x=660..772, y=304..388): cofre pirata abierto con tapa abombada, interior forrado, herrajes y cerradura de latón
   ctx.save();
-  // Interior oscuro del cofre abierto
-  ctx.fillStyle = "#190c06";
-  ctx.fillRect(676, 326, 80, 22);
-  ctx.strokeStyle = "#5c3418";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(676, 326, 80, 22);
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
 
-  // Tapa abierta inclinada hacia atrás
-  ctx.fillStyle = "#8a5229";
+  // 1. Sombra de la tapa abierta proyectada detrás del cofre
+  ctx.fillStyle = "rgba(18, 9, 4, 0.36)";
   ctx.beginPath();
-  ctx.moveTo(672, 326);
-  ctx.lineTo(682, 290);
-  ctx.lineTo(754, 290);
-  ctx.lineTo(760, 326);
+  ctx.ellipse(716, 336, 56, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2. Tapa abombada levantada hacia atrás (con grosor y tablones)
+  const lidGrad = ctx.createLinearGradient(716, 272, 716, 330);
+  lidGrad.addColorStop(0, "#4f2c14");
+  lidGrad.addColorStop(0.28, "#7b4822");
+  lidGrad.addColorStop(0.75, "#5c3317");
+  lidGrad.addColorStop(1, "#351b0b");
+  ctx.fillStyle = lidGrad;
+  ctx.beginPath();
+  ctx.moveTo(664, 330);
+  ctx.lineTo(676, 286);
+  ctx.quadraticCurveTo(716, 268, 756, 286);
+  ctx.lineTo(768, 330);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = "#291409";
+  ctx.strokeStyle = "#1f0f06";
   ctx.lineWidth = 3;
   ctx.stroke();
-  // Herrajes metálicos en la tapa abierta
-  ctx.fillStyle = "#8d96a3";
-  ctx.fillRect(692, 292, 8, 34);
-  ctx.fillRect(732, 292, 8, 34);
-  ctx.fillStyle = "#ffd95c";
-  ctx.fillRect(712, 318, 10, 8);
+
+  // Revestimiento interior oscuro de la tapa (efecto profundidad)
+  const innerLidGrad = ctx.createLinearGradient(716, 284, 716, 326);
+  innerLidGrad.addColorStop(0, "#241108");
+  innerLidGrad.addColorStop(1, "#3f1e0e");
+  ctx.fillStyle = innerLidGrad;
+  ctx.beginPath();
+  ctx.moveTo(674, 326);
+  ctx.lineTo(683, 294);
+  ctx.quadraticCurveTo(716, 280, 749, 294);
+  ctx.lineTo(758, 326);
+  ctx.closePath();
+  ctx.fill();
+
+  // Listones de madera en el interior de la tapa
+  ctx.strokeStyle = "rgba(18, 8, 3, 0.55)";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(680, 304); ctx.lineTo(752, 304);
+  ctx.moveTo(677, 315); ctx.lineTo(755, 315);
+  ctx.stroke();
+
+  // Bandas metálicas remachadas en los extremos y centro de la tapa
+  const bandXs = [678, 748];
+  bandXs.forEach((bx) => {
+    const bGrad = ctx.createLinearGradient(bx, 286, bx + 9, 286);
+    bGrad.addColorStop(0, "#4a515c");
+    bGrad.addColorStop(0.45, "#a3adb9");
+    bGrad.addColorStop(1, "#393e47");
+    ctx.fillStyle = bGrad;
+    ctx.fillRect(bx, 286, 8, 42);
+    ctx.strokeStyle = "#1d2026";
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(bx, 286, 8, 42);
+    // Remaches de latón
+    ctx.fillStyle = "#e8bc4b";
+    ctx.beginPath();
+    ctx.arc(bx + 4, 295, 1.8, 0, Math.PI * 2);
+    ctx.arc(bx + 4, 312, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Borde superior dorado de la tapa
+  ctx.strokeStyle = "#c99738";
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(676, 286);
+  ctx.quadraticCurveTo(716, 268, 756, 286);
+  ctx.stroke();
+
+  // Cierre de latón colgando en el labio superior de la tapa
+  ctx.fillStyle = "#e6b843";
+  ctx.strokeStyle = "#4d3107";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.roundRect(709, 273, 14, 13, 3);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#2b1a04";
+  ctx.beginPath();
+  ctx.arc(716, 279, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 3. Interior abierto de la base del cofre (cavidad oscura + forro carmesí gastado)
+  ctx.fillStyle = "#170b05";
+  ctx.beginPath();
+  ctx.moveTo(664, 330);
+  ctx.lineTo(768, 330);
+  ctx.lineTo(760, 352);
+  ctx.lineTo(672, 352);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#5c1818";
+  ctx.beginPath();
+  ctx.moveTo(674, 334);
+  ctx.lineTo(758, 334);
+  ctx.lineTo(754, 349);
+  ctx.lineTo(678, 349);
+  ctx.closePath();
+  ctx.fill();
+  // Destello dorado residual en el fondo
+  const glint = 0.25 + 0.2 * Math.sin(tick * 0.14);
+  ctx.fillStyle = `rgba(255, 224, 110, ${glint.toFixed(2)})`;
+  ctx.beginPath();
+  ctx.ellipse(716, 341, 20, 4.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 4. Borde frontal del cofre abierto (labio de madera + bisagras + placa de cerradura)
+  const rimGrad = ctx.createLinearGradient(716, 344, 716, 358);
+  rimGrad.addColorStop(0, "#a66a38");
+  rimGrad.addColorStop(1, "#5c3317");
+  ctx.fillStyle = rimGrad;
+  ctx.fillRect(664, 346, 104, 10);
+  ctx.strokeStyle = "#1f0f06";
+  ctx.lineWidth = 2.2;
+  ctx.strokeRect(664, 346, 104, 10);
+
+  // Bisagras metálicas en la unión
+  ctx.fillStyle = "#8a94a3";
+  ctx.fillRect(686, 326, 12, 8);
+  ctx.fillRect(734, 326, 12, 8);
+  ctx.strokeStyle = "#1c1f24";
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(686, 326, 12, 8);
+  ctx.strokeRect(734, 326, 12, 8);
+
+  // Placa de cerradura de latón en el frente
+  const lockGrad = ctx.createLinearGradient(706, 345, 726, 366);
+  lockGrad.addColorStop(0, "#ffe07d");
+  lockGrad.addColorStop(1, "#a66f14");
+  ctx.fillStyle = lockGrad;
+  ctx.strokeStyle = "#3b2304";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.roundRect(707, 345, 18, 17, 3);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#1f1203";
+  ctx.beginPath();
+  ctx.arc(716, 352, 2.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(714.8, 353, 2.4, 5.5);
+
+  // Brillo especular suave sobre las esquinas de latón
+  ctx.fillStyle = "rgba(255, 245, 195, 0.55)";
+  ctx.fillRect(709, 347, 5, 2.5);
+  ctx.fillRect(711, 275, 4, 2);
 
   // Animación de la única moneda de oro saliendo del cofre al abrirlo
   if (state.coinPopupTimer > 0) {

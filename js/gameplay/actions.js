@@ -981,6 +981,10 @@ function drawLechuckRoom(now = 0) {
   rctx.fillStyle = cg;
   rctx.fillRect(442, 272, 144, 144);
 
+  // Actualizar y dibujar personajes dentro de la cámara de LeChuck
+  updateLechuckRoomActors(now);
+  drawLechuckRoomActors(rctx, t);
+
   // Resaltado sutil al pasar el ratón o con pistas
   if (lechuckRoomHoverId || state.showHints) {
     LECHUCK_ROOM_HOTSPOTS.forEach((hs) => {
@@ -995,6 +999,198 @@ function drawLechuckRoom(now = 0) {
   }
 }
 
+let lechuckRoomActors = [];
+let lechuckRoomLastTs = 0;
+
+function clampLechuckFloor(x, y) {
+  return {
+    x: Math.max(108, Math.min(826, x)),
+    y: Math.max(418, Math.min(516, y))
+  };
+}
+
+function getLechuckRoomRoster() {
+  const activeId = state.activeId;
+  const otherId = activeId === "male" ? "female" : "male";
+  if (state.activeCrewId === "garrapata" && state.garrapataJoined) return ["garrapata", "male", "female"];
+  if (state.activeCrewId === "paco" && state.pacoJoined) return ["paco", "male", "female"];
+  if (state.activeCrewId === "pourata" && state.pourataJoined) return ["pourata", "male", "female"];
+  if (state.activeCrewId === "pirarti" && state.pirartiJoined) return ["pirarti", "male", "female"];
+  if (state.activeCrewId === "cesar" && state.cesarJoined) return ["cesar", "male", "female"];
+  return [activeId, otherId];
+}
+
+function initLechuckRoomActors() {
+  const roster = getLechuckRoomRoster();
+  lechuckRoomActors = roster.map((id, idx) => {
+    const startX = 215 - idx * 64;
+    const startY = 472 - (idx % 2) * 8;
+    const p = clampLechuckFloor(startX, startY);
+    return {
+      id,
+      x: p.x,
+      y: p.y,
+      tx: p.x,
+      ty: p.y,
+      facing: 1,
+      moving: false,
+      stride: 0,
+      onArrive: null
+    };
+  });
+  lechuckRoomLastTs = performance.now();
+}
+
+function commandLechuckWalk(tx, ty, onArrive = null) {
+  const roster = getLechuckRoomRoster();
+  if (lechuckRoomActors.length === 0 || lechuckRoomActors[0].id !== roster[0]) {
+    initLechuckRoomActors();
+  }
+  const dest = clampLechuckFloor(tx, ty);
+  const leader = lechuckRoomActors[0];
+  leader.tx = dest.x;
+  leader.ty = dest.y;
+  leader.moving = Math.hypot(dest.x - leader.x, dest.y - leader.y) > 4;
+  leader.onArrive = onArrive;
+  if (!leader.moving && onArrive) {
+    leader.onArrive = null;
+    onArrive();
+    return;
+  }
+  const dx = dest.x - leader.x;
+  const dy = dest.y - leader.y;
+  const len = Math.hypot(dx, dy) || 1;
+  for (let i = 1; i < lechuckRoomActors.length; i++) {
+    const f = lechuckRoomActors[i];
+    const off = i * 68;
+    const fp = clampLechuckFloor(dest.x - (dx / len) * off, dest.y - (dy / len) * (off * 0.28) - (i % 2) * 6);
+    f.tx = fp.x;
+    f.ty = fp.y;
+    f.moving = true;
+    f.onArrive = null;
+  }
+}
+
+function updateLechuckRoomActors(now) {
+  const roster = getLechuckRoomRoster();
+  if (lechuckRoomActors.length === 0 || lechuckRoomActors[0].id !== roster[0]) {
+    initLechuckRoomActors();
+  }
+  const dt = Math.min(0.05, Math.max(0.001, (now - (lechuckRoomLastTs || now)) / 1000));
+  lechuckRoomLastTs = now;
+
+  lechuckRoomActors.forEach((a, idx) => {
+    if (!a.moving) return;
+    const speed = idx === 0 ? 195 : 178;
+    const dx = a.tx - a.x;
+    const dy = a.ty - a.y;
+    const dist = Math.hypot(dx, dy);
+    if (Math.abs(dx) > 1.5) a.facing = dx >= 0 ? 1 : -1;
+    if (dist <= speed * dt) {
+      a.x = a.tx;
+      a.y = a.ty;
+      a.moving = false;
+      if (a.onArrive) {
+        const cb = a.onArrive;
+        a.onArrive = null;
+        cb();
+      }
+    } else {
+      a.x += (dx / dist) * speed * dt;
+      a.y += (dy / dist) * speed * dt;
+      a.stride += speed * dt;
+    }
+  });
+}
+
+function drawLechuckRoomActors(rctx, t) {
+  const sorted = [...lechuckRoomActors].sort((a, b) => a.y - b.y);
+  sorted.forEach((a) => {
+    const sc = 0.72 + ((a.y - 418) / 98) * 0.24;
+    let img = null;
+    let dw = 84;
+    let dh = 192;
+    let anchorX = 0.5;
+    let sx = 0, sy = 0, sw = 0, sh = 0;
+    let useSlice = false;
+
+    if (a.id === "male" || a.id === "female") {
+      const meta = SPRITE_META[a.id];
+      const walkImg = a.id === "male" ? images.maleWalk : images.femaleWalk;
+      const idleImg = a.id === "male" ? images.maleIdle : images.femaleIdle;
+      if (a.moving && walkImg && walkImg.complete && walkImg.naturalWidth > 0) {
+        const frameIdx = Math.floor(a.stride * 0.055) % 4;
+        const cellW = walkImg.naturalWidth / 4;
+        sx = Math.floor(frameIdx * cellW);
+        sy = 0;
+        sw = Math.floor(cellW);
+        sh = walkImg.naturalHeight;
+        img = walkImg;
+        dw = meta.walkCellW;
+        dh = meta.walkCellH;
+        anchorX = meta.walkAnchorX;
+        useSlice = true;
+      } else if (idleImg && idleImg.complete && idleImg.naturalWidth > 0) {
+        img = idleImg;
+        dw = meta.idleW;
+        dh = meta.idleH;
+        anchorX = meta.idleAnchorX;
+      }
+    } else if (a.id === "garrapata") {
+      img = images.garrapataIdle;
+      dw = GARRAPATA_NPC.idleW;
+      dh = GARRAPATA_NPC.idleH;
+    } else if (a.id === "paco") {
+      img = images.pacoIdle;
+      dw = HAMMOCK_NPC.idleW;
+      dh = HAMMOCK_NPC.idleH;
+    } else if (a.id === "pourata") {
+      img = images.pourata;
+      dw = POURATA_NPC.w;
+      dh = POURATA_NPC.h;
+    } else if (a.id === "pirarti") {
+      img = (images.pirartiIdle && images.pirartiIdle.complete && images.pirartiIdle.naturalWidth > 0)
+        ? images.pirartiIdle
+        : images.bodegaLechuga;
+      dw = BODEGA_NPCS.lechuga.idleW;
+      dh = BODEGA_NPCS.lechuga.idleH;
+    } else if (a.id === "cesar") {
+      img = (images.cesarIdle && images.cesarIdle.complete && images.cesarIdle.naturalWidth > 0)
+        ? images.cesarIdle
+        : images.bodegaCerveza;
+      dw = BODEGA_NPCS.cerveza.idleW;
+      dh = BODEGA_NPCS.cerveza.idleH;
+    }
+    if (!img || !img.complete || img.naturalWidth === 0) return;
+
+    const w = dw * sc;
+    const h = dh * sc;
+    const bob = a.moving
+      ? -Math.abs(Math.sin(a.stride * 0.13)) * 4.5 * sc
+      : Math.sin(t * 2.4 + (a.id === "female" ? 1.2 : 0)) * 1.1;
+    const tilt = a.moving && !useSlice ? Math.sin(a.stride * 0.13) * 0.045 : 0;
+
+    rctx.save();
+    // Sombra de contacto en la alfombra/suelo
+    rctx.fillStyle = "rgba(18, 8, 3, 0.44)";
+    rctx.beginPath();
+    rctx.ellipse(a.x, a.y - 2, 24 * sc, 7 * sc, 0, 0, Math.PI * 2);
+    rctx.fill();
+
+    rctx.translate(Math.round(a.x), Math.round(a.y + bob));
+    if (tilt) rctx.rotate(tilt);
+    if (a.facing === -1) rctx.scale(-1, 1);
+    rctx.imageSmoothingEnabled = true;
+    rctx.imageSmoothingQuality = "high";
+    if (useSlice) {
+      rctx.drawImage(img, sx, sy, sw, sh, -w * anchorX, -h, w, h);
+    } else {
+      rctx.drawImage(img, -w * anchorX, -h, w, h);
+    }
+    rctx.restore();
+  });
+}
+
 function stepLechuckRoomLoop(now) {
   if (!lechuckRoomOpen) {
     lechuckRoomRaf = null;
@@ -1004,13 +1200,20 @@ function stepLechuckRoomLoop(now) {
   lechuckRoomRaf = requestAnimationFrame(stepLechuckRoomLoop);
 }
 
-function hitTestLechuckRoom(e) {
+function getLechuckRoomCoords(e) {
   const { canvas: rCanvas } = getLechuckRoomEls();
   if (!rCanvas) return null;
   const rect = rCanvas.getBoundingClientRect();
-  const x = ((e.clientX - rect.left) / rect.width) * 960;
-  const y = ((e.clientY - rect.top) / rect.height) * 540;
-  return LECHUCK_ROOM_HOTSPOTS.find((hs) => x >= hs.x && x <= hs.x + hs.w && y >= hs.y && y <= hs.y + hs.h) || null;
+  return {
+    x: ((e.clientX - rect.left) / rect.width) * 960,
+    y: ((e.clientY - rect.top) / rect.height) * 540
+  };
+}
+
+function hitTestLechuckRoom(e) {
+  const pt = getLechuckRoomCoords(e);
+  if (!pt) return null;
+  return LECHUCK_ROOM_HOTSPOTS.find((hs) => pt.x >= hs.x && pt.x <= hs.x + hs.w && pt.y >= hs.y && pt.y <= hs.y + hs.h) || null;
 }
 
 function handleLechuckRoomClick(hs) {
@@ -1068,8 +1271,22 @@ function initLechuckRoomEvents() {
   rCanvas.addEventListener("click", (e) => {
     if (!lechuckRoomOpen) return;
     e.stopPropagation();
+    const pt = getLechuckRoomCoords(e);
     const hit = hitTestLechuckRoom(e);
-    handleLechuckRoomClick(hit);
+    if (!hit) {
+      if (pt) commandLechuckWalk(pt.x, pt.y);
+      return;
+    }
+    const walkTargets = {
+      salir_camara_lechuck: { x: 140, y: 472 },
+      armario_lechuck: { x: 348, y: 432 },
+      cuadro_cinturon: { x: 565, y: 428 },
+      puerta_lechuck: { x: 778, y: 458 }
+    };
+    const dest = walkTargets[hit.id] || { x: hit.x + hit.w * 0.5, y: 456 };
+    commandLechuckWalk(dest.x, dest.y, () => {
+      handleLechuckRoomClick(hit);
+    });
   });
 
   if (backBtn) {
@@ -1112,6 +1329,7 @@ function enterLechuckRoom() {
   closeSpyglassOverlay();
   closeCuadroOverlay();
   hideLechuckRoomSpeech();
+  initLechuckRoomActors();
   const { overlay } = getLechuckRoomEls();
   if (!overlay) return;
   lechuckRoomOpen = true;

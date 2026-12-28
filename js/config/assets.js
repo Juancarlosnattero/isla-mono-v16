@@ -124,6 +124,8 @@ const EXTRA_ASSETS = {
   cuadroCinturon: "./assets/images/closeups/cuadro_cinturon.jpg",
   camaraLechuck: "./assets/images/scenes/camara_lechuck.jpg",
   pacoIdle: "./assets/images/sprites/paco_idle.png",
+  cesarIdle: "./assets/images/sprites/cesar_idle.png",
+  pirartiIdle: "./assets/images/sprites/pirarti_idle.png",
 };
 
 const images = {};

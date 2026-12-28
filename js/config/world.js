@@ -73,7 +73,7 @@ const HAMMOCK_NPC = {
   y: 222,
   w: 256,
   h: 144,
-  idleW: 88,
+  idleW: 78,
   idleH: 196,
   walkTo: { x: 274, y: 360 },
   joinVideoSrc: "./assets/media/paco_join.mp4",
@@ -96,8 +96,8 @@ const BODEGA_NPCS = {
     y: 222,
     w: 172,
     h: 224,
-    idleW: 112,
-    idleH: 152,
+    idleW: 82,
+    idleH: 204,
     walkTo: { x: 422, y: 454 },
     portraitSrc: "./assets/images/ui/portrait_cesar.jpg"
   },
@@ -108,8 +108,8 @@ const BODEGA_NPCS = {
     y: 232,
     w: 172,
     h: 224,
-    idleW: 112,
-    idleH: 152,
+    idleW: 85,
+    idleH: 204,
     walkTo: { x: 642, y: 468 },
     portraitSrc: "./assets/images/ui/portrait_pirarti.jpg"
   }
