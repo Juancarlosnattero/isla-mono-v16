@@ -97,7 +97,8 @@ function createInitialState() {
       winsGarrapata: 0,
       winsPaco: 0,
       winsPirarti: 0,
-      winsCesar: 0
+      winsCesar: 0,
+      winsSwordMaster: 0
     },
     inventory: [
       { id: "pollo", name: "Pollo de goma" },
@@ -152,6 +153,24 @@ function ensureCesarChar() {
   return state.cesarChar;
 }
 
+function ensureSwordMasterChar() {
+  if (!state.swordMasterChar) {
+    state.swordMasterChar = createChar("swordmaster", "Maestra de la Espada", SWORD_MASTER_NPC.x, SWORD_MASTER_NPC.y, -1);
+    state.swordMasterChar.boardGameTimer = 0;
+  }
+  return state.swordMasterChar;
+}
+
+function allCrewRecruited() {
+  return Boolean(
+    state.garrapataJoined &&
+    state.pacoJoined &&
+    state.pourataJoined &&
+    state.pirartiJoined &&
+    state.cesarJoined
+  );
+}
+
 function getActiveChar() {
   if (state.activeCrewId === "garrapata" && state.garrapataJoined) {
     return ensureGarrapataChar();
@@ -167,6 +186,9 @@ function getActiveChar() {
   }
   if (state.activeCrewId === "cesar" && state.cesarJoined) {
     return ensureCesarChar();
+  }
+  if (state.activeCrewId === "swordmaster" && state.swordMasterJoined) {
+    return ensureSwordMasterChar();
   }
   return state.chars[state.activeId];
 }

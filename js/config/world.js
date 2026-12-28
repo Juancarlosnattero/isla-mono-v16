@@ -11,6 +11,7 @@ const POURATA_NPC = {
   h: 206,
   anchorX: 0.50,
   walkTo: { x: 862, y: 428 },
+  joinVideoSrc: "./assets/media/pourata_join.mp4",
   portraitSrc: "./assets/images/ui/portrait_pourata.jpg"
 };
 
@@ -147,6 +148,23 @@ const CESAR_GEOPOLITICS_LINES = [
     "Según la última cumbre de almirantes, la bipolaridad naval genera tensiones en las cadenas de suministro...",
     "Si miramos el índice de fletes bálticos en comparación con el tipo de cambio del doblón..."
   ]
+];
+
+const SWORD_MASTER_NPC = {
+  id: "swordmaster",
+  name: "Maestra de la Espada",
+  x: 718,
+  y: 448,
+  idleW: 120,
+  idleH: 200,
+  portraitSrc: "./assets/images/ui/portrait_swordmaster.jpg"
+};
+
+const SWORD_MASTER_BOARDGAME_LINES = [
+  "¡Tira los dados! ¿Un seis doble? ¡Esto es mejor que el saqueo de un galeón!",
+  "¡Ja! Te cambio dos maderas y una oveja por tres doblones y un barril de grog.",
+  "¡Un buen eurogame de gestión de recursos calma hasta el motín más feroz!",
+  "¡Mira ese tablero desplegado! ¡Prepárate para perder también a juegos de mesa!"
 ];
 
 const GUARD_NPC = {

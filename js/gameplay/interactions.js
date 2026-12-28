@@ -378,11 +378,18 @@ function interactWithTarget(target, wx, wy) {
           state.pourataJoined = true;
           SFX.treasureFanfare();
           spawnPickupSparkles(POURATA_NPC.x, POURATA_NPC.y - 60, false);
-          syncCharacterUI();
-          showToast("El pirata Pourata se une a tu tripulación");
-          runSequence([
-            { who: "pourata", text: "¡Un abrelatas para garfios! ¡Al fin podré abrir las latas de grog en conserva! El pirata Pourata se une a tu tripulación.", duration: 3600 }
-          ]);
+          const finishJoin = () => {
+            syncCharacterUI();
+            showToast("El pirata Pourata se une a tu tripulación");
+            runSequence([
+              { who: "pourata", text: "¡Un abrelatas para garfios! ¡Al fin podré abrir las latas de grog en conserva! El pirata Pourata se une a tu tripulación.", duration: 3600 }
+            ]);
+          };
+          if (typeof playCinematicVideo === "function" && POURATA_NPC.joinVideoSrc) {
+            playCinematicVideo(POURATA_NPC.joinVideoSrc, finishJoin);
+          } else {
+            finishJoin();
+          }
         } else {
           runSequence([
             { who: activeId, text: `¿Te interesa ${givenItem.name.toLowerCase()}, Pourata?` },
@@ -940,6 +947,16 @@ function interactWithTarget(target, wx, wy) {
   }
   if (v === "Dar la brasa" && typeof isCesarActive === "function" && isCesarActive()) {
     performCesarGeopolitics();
+    return;
+  }
+
+  // ===== VERBOS: JUEGOS DE MESA / DUELO (Maestra de la Espada) =====
+  if (v === "Juegos de mesa" && typeof isSwordMasterActive === "function" && isSwordMasterActive()) {
+    performSwordMasterBoardGame();
+    return;
+  }
+  if (v === "Duelo" && typeof isSwordMasterActive === "function" && isSwordMasterActive()) {
+    performSwordMasterDuel();
     return;
   }
 
@@ -1577,7 +1594,8 @@ function handleInventoryClick(item) {
     cinta_temazos: "Una cinta de radiocassette con la etiqueta «Temazos piratas» escrita a rotulador. ¡Hora de subir el volumen!",
     abrelatas_garfios: "Un abrelatas especial diseñado para garfios oxidados. Muy útil para cualquier pirata manco.",
     sazonador_lechugas: "Un frasco de sazonador especial para lechugas. ¡Ideal para conquistar el estómago de PirArti!",
-    birrete_estudiante: "Un birrete de estudiante con borla dorada. ¡Seguro que al Grumete Cesar le viene de perlas para sus charlas!"
+    birrete_estudiante: "Un birrete de estudiante con borla dorada. ¡Seguro que al Grumete Cesar le viene de perlas para sus charlas!",
+    llave_armario: "La llave que me dio la Maestra de la Espada. ¡Abre el armario grande de la cámara de LeChuck!"
   };
   state.verbLocked = false;
   clearSelectedItem();
@@ -1594,7 +1612,7 @@ if (typeof handleLechuckRoomClick === "function") {
         showLechuckRoomSpeech(
           state.lechuckWardrobeOpen
             ? "El armario grande ya está abierto y vacío."
-            : "Un armario muy grande de madera maciza. ¡Pruébalo a abrir!"
+            : "Un armario muy grande de madera maciza. Está cerrado con llave."
         );
         return;
       }
@@ -1603,6 +1621,12 @@ if (typeof handleLechuckRoomClick === "function") {
         showLechuckRoomSpeech("El armario ya está vacío. ¡Ya nos llevamos la boina, la cinta «Temazos piratas», el abrelatas para garfios, el sazonador para lechugas y el birrete de estudiante!");
         return;
       }
+      if (!hasItem("llave_armario")) {
+        SFX.nope();
+        showLechuckRoomSpeech("El armario está cerrado con llave. Necesito conseguir la llave para abrirlo.", 4200);
+        return;
+      }
+      removeItem("llave_armario");
       state.lechuckWardrobeOpen = true;
       state.temazosUnlocked = true;
       SFX.unlockChest();
@@ -1611,8 +1635,8 @@ if (typeof handleLechuckRoomClick === "function") {
       addItem("abrelatas_garfios", "Abrelatas para garfios");
       addItem("sazonador_lechugas", "Sazonador para lechugas");
       addItem("birrete_estudiante", "Birrete de estudiante");
-      showToast("★ ¡Encontraste: Boina, Cinta Temazos piratas, Abrelatas para garfios, Sazonador para lechugas y Birrete de estudiante! ★");
-      showLechuckRoomSpeech("¡Menudo botín! Dentro había una boina, la cinta «Temazos piratas», un abrelatas para garfios, un sazonador para lechugas y un birrete de estudiante.", 5600);
+      showToast("★ ¡Has abierto el armario! Encontraste todos los objetos para reclutar a la tripulación ★");
+      showLechuckRoomSpeech("¡Abierto con la llave! Dentro había una boina, la cinta «Temazos piratas», un abrelatas para garfios, un sazonador para lechugas y un birrete de estudiante.", 5600);
       return;
     }
     return _origHandleLechuckRoomClick(hs);

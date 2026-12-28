@@ -1041,6 +1041,74 @@ function drawActiveCesarCrewSprite(c) {
   ctx.restore();
 }
 
+function drawActiveSwordMasterCrewSprite(c) {
+  const img = images.swordMaster;
+  if (!img || !img.complete || img.naturalWidth === 0) return;
+  const sc = scaleForY(c.y);
+  const w = SWORD_MASTER_NPC.idleW * sc;
+  const h = SWORD_MASTER_NPC.idleH * sc;
+  const isWalking = c.moving && c.speedCur > 14;
+  const isPlaying = (c.boardGameTimer || 0) > 0;
+  const bob = isPlaying
+    ? -Math.abs(Math.sin(tick * 0.25)) * 4 * sc
+    : isWalking
+      ? -Math.abs(Math.sin(c.strideDist * 0.14)) * 5.2 * sc
+      : Math.sin(tick * 0.06 + 0.6) * 1.1;
+  const tilt = isWalking ? Math.sin(c.strideDist * 0.14) * 0.045 : 0;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(25, 12, 5, 0.44)";
+  ctx.beginPath();
+  ctx.ellipse(c.x, c.y - 2, 28 * sc, 8 * sc, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.translate(Math.round(c.x), Math.round(c.y + bob));
+  if (tilt) ctx.rotate(tilt);
+  if (c.facing === -1) ctx.scale(-1, 1);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, -w * 0.5, -h, w, h);
+
+  // Efecto animado de tablero y dados al usar "Juegos de mesa"
+  if (isPlaying) {
+    // Tablero flotante delante de ella
+    ctx.save();
+    ctx.translate(0, -h * 0.46);
+    ctx.fillStyle = "#5c3419";
+    ctx.strokeStyle = "#f2cf74";
+    ctx.lineWidth = Math.max(1.2, 2 * sc);
+    ctx.fillRect(-30 * sc, -6 * sc, 60 * sc, 16 * sc);
+    ctx.strokeRect(-30 * sc, -6 * sc, 60 * sc, 16 * sc);
+    // Casillas
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = i % 2 === 0 ? "#f5ebd6" : "#2e6b3a";
+      ctx.fillRect((-27 + i * 9) * sc, -3 * sc, 8 * sc, 10 * sc);
+    }
+    ctx.restore();
+
+    // Dados saltando
+    for (let d = 0; d < 2; d++) {
+      const a = tick * 0.22 + d * 2.8;
+      const dx = (d === 0 ? -18 : 18) * sc + Math.cos(a) * 6 * sc;
+      const dy = -h * 0.72 - Math.abs(Math.sin(a * 1.4)) * 22 * sc;
+      ctx.save();
+      ctx.translate(dx, dy);
+      ctx.rotate(a);
+      ctx.fillStyle = d === 0 ? "#fffdf5" : "#ffe066";
+      ctx.strokeStyle = "#2b1a0c";
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(-7 * sc, -7 * sc, 14 * sc, 14 * sc);
+      ctx.strokeRect(-7 * sc, -7 * sc, 14 * sc, 14 * sc);
+      ctx.fillStyle = "#b81d24";
+      ctx.beginPath();
+      ctx.arc(0, 0, 2 * sc, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
 function drawPourataSprite() {
   if (state.activeCrewId === "pourata" && state.pourataJoined) return;
   const img = images.pourata;
@@ -2453,6 +2521,11 @@ function gameLoop(now) {
     drawEntities.push({
       y: state.cesarChar.y,
       draw: () => drawActiveCesarCrewSprite(state.cesarChar)
+    });
+  } else if (state.activeCrewId === "swordmaster" && state.swordMasterJoined && state.swordMasterChar) {
+    drawEntities.push({
+      y: state.swordMasterChar.y,
+      draw: () => drawActiveSwordMasterCrewSprite(state.swordMasterChar)
     });
   }
   if (state.scene === "popa") {

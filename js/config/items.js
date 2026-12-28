@@ -214,6 +214,12 @@ const ITEM_ICONS = {
     <path d="M24 15.2V23" stroke="#ffd84a" stroke-width="2" stroke-linecap="round"/>
     <circle cx="24" cy="24" r="1.9" fill="#ffd84a" stroke="#6b4b08" stroke-width="1"/>
     <path d="M10.5 12.2l5.5-3" stroke="#4a5878" stroke-width="1.4" stroke-linecap="round"/>
+  </svg>`,
+  llave_armario: `<svg viewBox="0 0 32 32" fill="none">
+    <circle cx="10" cy="16" r="6.5" fill="#c98e2b" stroke="#4a2e06" stroke-width="1.7"/>
+    <circle cx="10" cy="16" r="2.8" fill="#0d1b2c" stroke="#4a2e06" stroke-width="1.3"/>
+    <path d="M16.2 14h12a1.5 1.5 0 0 1 0 3h-2.2v4.8h-2.8V17h-2.2v3.6h-2.6V17h-2.2v-3z" fill="#f7cc54" stroke="#4a2e06" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M17.5 15.2h9.5" stroke="#fff4b8" stroke-width="1.2" stroke-linecap="round"/>
   </svg>`
 };
 

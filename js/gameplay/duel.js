@@ -165,8 +165,20 @@ function ensureDuelState() {
   if (typeof state.duel.winsPirarti !== "number") state.duel.winsPirarti = 0;
   if (typeof state.duel.learnedFromCesar !== "number") state.duel.learnedFromCesar = 0;
   if (typeof state.duel.winsCesar !== "number") state.duel.winsCesar = 0;
+  if (typeof state.duel.winsSwordMaster !== "number") state.duel.winsSwordMaster = 0;
   return state.duel;
 }
+
+// La Maestra de la Espada conoce TODOS los insultos de los demás piratas, pero NO todas las respuestas
+const SWORD_MASTER_KNOWN_COMEBACKS = new Set([
+  "mi_granjero",
+  "mi_pincho",
+  "mi_perro",
+  "mi_simios",
+  "mi_sentado",
+  "mi_panuelo",
+  "mi_mona"
+]);
 
 function getDuelPairById(id) {
   return DUEL_PAIRS.find((p) => p.id === id) || null;
@@ -196,6 +208,9 @@ function getDuelBackgroundKey(playerId, opponentId) {
   }
   if (opponentId === "cesar") {
     return playerId === "female" ? "duelFemaleCesar" : "duelMaleCesar";
+  }
+  if (opponentId === "swordmaster") {
+    return playerId === "female" ? "duelFemaleSwordMaster" : "duelMaleSwordMaster";
   }
   return playerId === "female" ? "duelFemaleGarrapata" : "duelMaleGarrapata";
 }
@@ -543,6 +558,8 @@ async function duelSay(side, text, minMs = 1750) {
     SFX.speakLechuga();
   } else if (duelSession && duelSession.opponentId === "cesar") {
     SFX.speakCerveza();
+  } else if (duelSession && duelSession.opponentId === "swordmaster") {
+    SFX.speakFemale();
   } else {
     SFX.speakGarrapata();
   }
@@ -555,6 +572,12 @@ async function duelSay(side, text, minMs = 1750) {
 
 function pickNextLessonPair(opponentId) {
   const ds = ensureDuelState();
+  if (opponentId === "swordmaster") {
+    const smUnlearned = DUEL_PAIRS.find(
+      (p) => !ds.knownInsults.includes(p.id) || !ds.knownComebacks.includes(p.id)
+    );
+    return smUnlearned || DUEL_PAIRS[Math.floor(Math.random() * DUEL_PAIRS.length)];
+  }
   const pool = DUEL_PAIRS.filter((p) => p.teacher === opponentId);
   // Primero busca un par del que aún falte aprender el ataque O la defensa
   const unlearned = pool.find(
@@ -565,7 +588,10 @@ function pickNextLessonPair(opponentId) {
 
 function pickEnemyInsultPair(opponentId) {
   const ds = ensureDuelState();
-  const pool = DUEL_PAIRS.filter((p) => p.teacher === opponentId);
+  // La Sword Master sabe TODOS los insultos del resto de piratas
+  const pool = opponentId === "swordmaster"
+    ? DUEL_PAIRS
+    : DUEL_PAIRS.filter((p) => p.teacher === opponentId);
   // Prioriza el par de lección de este combate si aún no se ha usado como ataque enemigo
   if (
     duelSession &&
@@ -763,10 +789,13 @@ async function handlePlayerDuelAttack(attackId) {
   const isOwnSpecialty = pair && pair.teacher === duelSession.opponentId;
 
   // Si aún no sabes la defensa de este insulto, el rival SIEMPRE la responde para enseñártela.
-  // Si ya la sabes, un insulto aprendido del OTRO pirata tiene alta probabilidad de dejarlo sin palabras.
+  // La Sword Master conoce todos los insultos, pero NO todas las respuestas (solo las de SWORD_MASTER_KNOWN_COMEBACKS).
   const enemyCounters =
-    pair &&
-    (needsThisDefense || (isOwnSpecialty ? Math.random() < 0.52 : Math.random() < 0.25));
+    pair && (
+      duelSession.opponentId === "swordmaster"
+        ? SWORD_MASTER_KNOWN_COMEBACKS.has(pair.id)
+        : (needsThisDefense || (isOwnSpecialty ? Math.random() < 0.52 : Math.random() < 0.25))
+    );
 
   if (enemyCounters) {
     triggerDuelClashFX("¡ZAS!", "hitPlayer");
@@ -843,21 +872,32 @@ async function finishSwordDuel(outcome) {
     else if (session.opponentId === "paco") ds.winsPaco++;
     else if (session.opponentId === "pirarti") ds.winsPirarti++;
     else if (session.opponentId === "cesar") ds.winsCesar++;
+    else if (session.opponentId === "swordmaster") {
+      ds.winsSwordMaster++;
+      state.swordMasterDefeated = true;
+    }
     else ds.winsGarrapata++;
     updateDuelHud("🏆 ¡VICTORIA PIRATA!");
-    await duelSay(
-      "enemy",
-      session.opponentId === "pourata"
-        ? "¡Me rindo! ¡Eres un auténtico maestro de los insultos! ¡Mi garfio se quita el sombrero!"
-        : session.opponentId === "paco"
-          ? "¡Me rindo! ¡Qué paliza! Ahora sí que me merezco una buena siesta en mi hamaca..."
-          : session.opponentId === "pirarti"
-            ? "¡Me rindo! ¡Con esa lengua afilada ni mi lechuga más fresca se salva!"
-            : session.opponentId === "cesar"
-              ? "¡Me rindo! ¡Brindo por ti con mi jarra de cerveza, vaya repaso!"
-              : "¡Vale, vale, tú ganas! ¡Tienes una lengua más afilada que mi cepillo de fregar!",
-      2400
-    );
+    if (session.opponentId === "swordmaster") {
+      await duelSay("enemy", "¡Enhorabuena! Pero no podrás hacer nada frente a LeChuck tú solo.", 2500);
+      if (duelActive) {
+        await duelSay("enemy", "Deberás convencer al resto de la tripulación para que se unan a ti. Toma la llave del armario.", 2800);
+      }
+    } else {
+      await duelSay(
+        "enemy",
+        session.opponentId === "pourata"
+          ? "¡Me rindo! ¡Eres un auténtico maestro de los insultos! ¡Mi garfio se quita el sombrero!"
+          : session.opponentId === "paco"
+            ? "¡Me rindo! ¡Qué paliza! Ahora sí que me merezco una buena siesta en mi hamaca..."
+            : session.opponentId === "pirarti"
+              ? "¡Me rindo! ¡Con esa lengua afilada ni mi lechuga más fresca se salva!"
+              : session.opponentId === "cesar"
+                ? "¡Me rindo! ¡Brindo por ti con mi jarra de cerveza, vaya repaso!"
+                : "¡Vale, vale, tú ganas! ¡Tienes una lengua más afilada que mi cepillo de fregar!",
+        2400
+      );
+    }
   } else if (outcome === "lose") {
     SFX.nope();
     updateDuelHud("☠ Derrota — ¡Pero has aprendido!");
@@ -874,11 +914,18 @@ async function finishSwordDuel(outcome) {
   const learnedDef = session.learnedDefenses.length;
   const playerId = session.playerId;
   const opponentName = session.opponentName;
+  const wasSwordMasterWin = outcome === "win" && session.opponentId === "swordmaster";
 
   closeSwordDuel();
 
+  if (wasSwordMasterWin && !hasItem("llave_armario") && !state.lechuckWardrobeOpen) {
+    addItem("llave_armario", "Llave del armario");
+  }
+
   // Resumen claro en toast y comentario final en cubierta
-  if (learnedAtk > 0 || learnedDef > 0) {
+  if (wasSwordMasterWin) {
+    showToast("🔑 ¡Has recibido la Llave del armario! Ahora puedes abrir el armario y reclutar a la tripulación.");
+  } else if (learnedAtk > 0 || learnedDef > 0) {
     const parts = [];
     if (learnedAtk > 0) parts.push(`${learnedAtk} ataque${learnedAtk > 1 ? "s" : ""}`);
     if (learnedDef > 0) parts.push(`${learnedDef} defensa${learnedDef > 1 ? "s" : ""}`);
@@ -938,7 +985,9 @@ async function startSwordDuel(opponentId) {
         ? "PirArti"
         : opponentId === "cesar"
           ? "Grumete Cesar"
-          : "Pirata Garrapata";
+          : opponentId === "swordmaster"
+            ? "Maestra de la Espada"
+            : "Pirata Garrapata";
   const bgKey = getDuelBackgroundKey(playerId, opponentId);
   const bgSrc = EXTRA_ASSETS[bgKey];
 
@@ -982,7 +1031,9 @@ async function startSwordDuel(opponentId) {
           ? "¡Deja que termine este bocado de lechuga y te doy una lección de esgrima!"
           : opponentId === "cesar"
             ? "¡Me basta una mano para el sable y la otra para la birra! ¡En guardia!"
-            : "¡Por fin acción en este barco! ¡En guardia, marinero de agua dulce!",
+            : opponentId === "swordmaster"
+              ? "¡Nadie cruza esta puerta sin vencerme! ¡Conozco todos los insultos de este barco!"
+              : "¡Por fin acción en este barco! ¡En guardia, marinero de agua dulce!",
     1900
   );
   if (!duelActive) return;

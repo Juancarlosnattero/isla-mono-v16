@@ -985,6 +985,26 @@ function drawLechuckRoom(now = 0) {
   updateLechuckRoomActors(now);
   drawLechuckRoomActors(rctx, t);
 
+  // Maestra de la Espada (aparece bloqueando la puerta derecha tras intentar abrirla por primera vez)
+  if (state.swordMasterRevealed && !(state.activeCrewId === "swordmaster" && state.swordMasterJoined) && images.swordMaster && images.swordMaster.complete && images.swordMaster.naturalWidth > 0) {
+    const smX = (state.swordMasterJoined || (state.swordMasterDefeated && typeof allCrewRecruited === "function" && allCrewRecruited())) ? 718 : 810;
+    const smY = (state.swordMasterJoined || (state.swordMasterDefeated && typeof allCrewRecruited === "function" && allCrewRecruited())) ? 448 : 492;
+    const smSc = (state.swordMasterJoined || (state.swordMasterDefeated && typeof allCrewRecruited === "function" && allCrewRecruited())) ? 0.72 : 0.84;
+    const smH = 212 * smSc;
+    const smW = (images.swordMaster.naturalWidth / images.swordMaster.naturalHeight) * smH;
+    const smBob = Math.sin(t * 2.7 + 0.6) * 1.4;
+    rctx.save();
+    rctx.fillStyle = "rgba(18, 8, 3, 0.48)";
+    rctx.beginPath();
+    rctx.ellipse(smX, smY - 2, 34 * smSc, 8 * smSc, 0, 0, Math.PI * 2);
+    rctx.fill();
+    rctx.translate(Math.round(smX), Math.round(smY + smBob));
+    rctx.imageSmoothingEnabled = true;
+    rctx.imageSmoothingQuality = "high";
+    rctx.drawImage(images.swordMaster, -smW * 0.5, -smH, smW, smH);
+    rctx.restore();
+  }
+
   // Resaltado sutil al pasar el ratón o con pistas
   if (lechuckRoomHoverId || state.showHints) {
     LECHUCK_ROOM_HOTSPOTS.forEach((hs) => {
@@ -1017,6 +1037,7 @@ function getLechuckRoomRoster() {
   if (state.activeCrewId === "pourata" && state.pourataJoined) return ["pourata", "male", "female"];
   if (state.activeCrewId === "pirarti" && state.pirartiJoined) return ["pirarti", "male", "female"];
   if (state.activeCrewId === "cesar" && state.cesarJoined) return ["cesar", "male", "female"];
+  if (state.activeCrewId === "swordmaster" && state.swordMasterJoined) return ["swordmaster", "male", "female"];
   return [activeId, otherId];
 }
 
@@ -1160,6 +1181,10 @@ function drawLechuckRoomActors(rctx, t) {
         : images.bodegaCerveza;
       dw = BODEGA_NPCS.cerveza.idleW;
       dh = BODEGA_NPCS.cerveza.idleH;
+    } else if (a.id === "swordmaster") {
+      img = images.swordMaster;
+      dw = SWORD_MASTER_NPC.idleW;
+      dh = SWORD_MASTER_NPC.idleH;
     }
     if (!img || !img.complete || img.naturalWidth === 0) return;
 
@@ -1237,10 +1262,87 @@ function handleLechuckRoomClick(hs) {
     return;
   }
   if (hs.id === "puerta_lechuck") {
-    SFX.nope();
+    if (!state.swordMasterRevealed) {
+      state.swordMasterRevealed = true;
+      const revealAfterVideo = () => {
+        showLechuckRoomSpeech(
+          "¡Alto ahí! Nadie pasa por esta puerta sin derrotarme antes en un duelo de espadas e insultos.",
+          4800
+        );
+      };
+      if (typeof playCinematicVideo === "function" && typeof SWORD_MASTER_VIDEO_SRC === "string") {
+        playCinematicVideo(SWORD_MASTER_VIDEO_SRC, revealAfterVideo);
+      } else {
+        revealAfterVideo();
+      }
+      return;
+    }
+    if (!state.swordMasterDefeated) {
+      if (state.taken.espada_madera || hasItem("espada_madera")) {
+        SFX.click();
+        state.dialogueOpen = true;
+        dialogueMenu.innerHTML = "";
+        const fightBtn = document.createElement("button");
+        fightBtn.type = "button";
+        fightBtn.className = "dlg-option";
+        fightBtn.dataset.num = "1";
+        fightBtn.innerHTML = `<span class="dlg-num">1.</span>¡Te desafío a un duelo de espadas!`;
+        fightBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          SFX.click();
+          closeDialogue();
+          startSwordDuel("swordmaster");
+        });
+        const backOption = document.createElement("button");
+        backOption.type = "button";
+        backOption.className = "dlg-option";
+        backOption.dataset.num = "2";
+        backOption.innerHTML = `<span class="dlg-num">2.</span>Ahora vuelvo...`;
+        backOption.addEventListener("click", (e) => {
+          e.stopPropagation();
+          SFX.click();
+          closeDialogue();
+          showLechuckRoomSpeech("¡Aquí te espero, grumete!");
+        });
+        dialogueMenu.appendChild(fightBtn);
+        dialogueMenu.appendChild(backOption);
+        dialogueMenu.style.display = "flex";
+        statusLine.innerHTML = `<span class="verb-word">Hablar</span> con Maestra de la Espada`;
+      } else {
+        SFX.nope();
+        showLechuckRoomSpeech("¡Ni siquiera traes una espada de madera! Consigue una si te atreves a desafiarme.", 4200);
+      }
+      return;
+    }
+    if (!state.swordMasterJoined) {
+      if (typeof allCrewRecruited === "function" && allCrewRecruited()) {
+        state.swordMasterJoined = true;
+        SFX.treasureFanfare();
+        if (typeof syncCharacterUI === "function") syncCharacterUI();
+        showToast("La Maestra de la Espada se une a tu tripulación");
+        showLechuckRoomSpeech(
+          "¡Impresionante! Has reunido a toda la tripulación. ¡Me uno a vosotros y la puerta queda abierta!",
+          4800
+        );
+      } else {
+        const missing = [];
+        if (!state.garrapataJoined) missing.push("Garrapata");
+        if (!state.pacoJoined) missing.push("Paco");
+        if (!state.pourataJoined) missing.push("Pourata");
+        if (!state.pirartiJoined) missing.push("PirArti");
+        if (!state.cesarJoined) missing.push("Cesar");
+        SFX.nope();
+        showLechuckRoomSpeech(
+          `Todavía no puedes pasar. Aún te falta reclutar a: ${missing.join(", ")}. ¡Usa la llave en el armario!`,
+          5000
+        );
+      }
+      return;
+    }
+    SFX.click();
     showLechuckRoomSpeech(
-      "aunque sepa manejar la espada, si voy a amotinarme, mejor tener apoyo de la tripulación",
-      5200
+      "¡La puerta de LeChuck está abierta para vosotros! ¡Toda la tripulación está lista para el motín!",
+      4600
     );
     return;
   }

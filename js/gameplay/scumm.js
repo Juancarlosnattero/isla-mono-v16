@@ -24,6 +24,10 @@ function isCesarActive() {
   return Boolean(state.activeCrewId === "cesar" && state.cesarJoined);
 }
 
+function isSwordMasterActive() {
+  return Boolean(state.activeCrewId === "swordmaster" && state.swordMasterJoined);
+}
+
 let garrapataComplainIdx = 0;
 let garrapataInsultIdx = 0;
 let pacoDanceIdx = 0;
@@ -33,11 +37,13 @@ let pirartiEatIdx = 0;
 let pirartiRememberIdx = 0;
 let cesarDrinkIdx = 0;
 let cesarGeoIdx = 0;
+let smBoardIdx = 0;
 let crewGarrapataBtnBound = false;
 let crewPacoBtnBound = false;
 let crewPourataBtnBound = false;
 let crewPirartiBtnBound = false;
 let crewCesarBtnBound = false;
+let crewSwordMasterBtnBound = false;
 let garrapataVerbBound = false;
 let crewTalkVerbBound = false;
 
@@ -196,6 +202,27 @@ function performCesarGeopolitics() {
   ]);
 }
 
+function performSwordMasterBoardGame() {
+  if (!isSwordMasterActive()) return;
+  const sm = ensureSwordMasterChar();
+  state.verbLocked = false;
+  clearSelectedItem();
+  sm.boardGameTimer = 3.0;
+  SFX.pickup();
+  const line = SWORD_MASTER_BOARDGAME_LINES[smBoardIdx % SWORD_MASTER_BOARDGAME_LINES.length];
+  smBoardIdx++;
+  runSequence([{ who: "swordmaster", text: line, duration: 2900 }]);
+}
+
+function performSwordMasterDuel() {
+  if (!isSwordMasterActive()) return;
+  state.verbLocked = false;
+  clearSelectedItem();
+  if (typeof startSwordDuel === "function") {
+    startSwordDuel("swordmaster");
+  }
+}
+
 function ensureCrewSwitcherButton() {
   const switcher = document.getElementById("char-switcher");
   if (!switcher) return null;
@@ -289,6 +316,24 @@ function ensureCrewSwitcherButton() {
     });
   }
 
+  let smBtn = document.getElementById("btn-char-swordmaster");
+  if (!smBtn && state.swordMasterJoined) {
+    smBtn = document.createElement("button");
+    smBtn.id = "btn-char-swordmaster";
+    smBtn.className = "char-card";
+    smBtn.type = "button";
+    smBtn.title = "Controlar a la Maestra de la Espada (Juegos de mesa y Duelo)";
+    smBtn.innerHTML = `<img src="${SWORD_MASTER_NPC.portraitSrc}" alt="Cara de Maestra de la Espada" /><span class="char-star" aria-hidden="true">★</span><span class="char-tag">Sword M.</span>`;
+    switcher.appendChild(smBtn);
+  }
+  if (smBtn && !crewSwordMasterBtnBound) {
+    crewSwordMasterBtnBound = true;
+    smBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      switchToSwordMaster();
+    });
+  }
+
   if (!crewTalkVerbBound && btnTalkVerb) {
     crewTalkVerbBound = true;
     btnTalkVerb.addEventListener("click", (e) => {
@@ -308,6 +353,10 @@ function ensureCrewSwitcherButton() {
         e.stopPropagation();
         SFX.click();
         performCesarDrink();
+      } else if (isSwordMasterActive()) {
+        e.stopPropagation();
+        SFX.click();
+        performSwordMasterBoardGame();
       }
     }, true);
   }
@@ -334,6 +383,10 @@ function ensureCrewSwitcherButton() {
         e.stopPropagation();
         SFX.click();
         performCesarGeopolitics();
+      } else if (isSwordMasterActive()) {
+        e.stopPropagation();
+        SFX.click();
+        performSwordMasterDuel();
       }
     }, true);
   }
@@ -523,20 +576,57 @@ function switchToCesar() {
   showToast("★ Ahora controlas a Grumete Cesar (acciones: Beber y Dar la brasa · sin inventario) ★");
 }
 
+function switchToSwordMaster() {
+  if (!state.swordMasterJoined) return;
+  if (state.activeCrewId === "swordmaster") return;
+  cancelSequence();
+  if (typeof closeSwordDuel === "function" && duelActive) closeSwordDuel();
+  closeDialogue();
+  clearSelectedItem();
+
+  // Posicionar a la Maestra de la Espada junto al Capitán
+  const sm = ensureSwordMasterChar();
+  const m = state.chars.male;
+  const f = state.chars.female;
+  const side = m.x > WORLD_W - 220 ? -1 : 1;
+  const spawn = clampToDeck(m.x + side * 86, m.y + 4);
+  sm.x = spawn.x;
+  sm.y = spawn.y;
+  sm.tx = spawn.x;
+  sm.ty = spawn.y;
+  sm.facing = m.facing;
+  sm.moving = false;
+  sm.speedCur = 0;
+  sm.onArrive = null;
+  sm.boardGameTimer = 0;
+  m.moving = false; m.speedCur = 0; m.followDelay = 0;
+  f.moving = false; f.speedCur = 0; f.followDelay = 0;
+  state.leaderTrail = [];
+
+  state.activeCrewId = "swordmaster";
+  syncCharacterUI();
+  setVerb("Moverse", false);
+  SFX.switchChar(true);
+  selectRings.push({ x: sm.x, y: sm.y, life: 28, maxLife: 28 });
+  showToast("★ Ahora controlas a Maestra de la Espada (acciones: Juegos de mesa y Duelo · sin inventario) ★");
+}
+
 function syncCharacterUI() {
   const gBtn = ensureCrewSwitcherButton();
   const pBtn = document.getElementById("btn-char-paco");
   const poBtn = document.getElementById("btn-char-pourata");
   const paBtn = document.getElementById("btn-char-pirarti");
   const ceBtn = document.getElementById("btn-char-cesar");
+  const smBtn = document.getElementById("btn-char-swordmaster");
   const gActive = isGarrapataActive();
   const pActive = isPacoActive();
   const poActive = isPourataActive();
   const paActive = isPirartiActive();
   const ceActive = isCesarActive();
+  const smActive = isSwordMasterActive();
   const isFemale = state.activeId === "female";
-  btnCharMale.classList.toggle("active", !gActive && !pActive && !poActive && !paActive && !ceActive && !isFemale);
-  btnCharFemale.classList.toggle("active", !gActive && !pActive && !poActive && !paActive && !ceActive && isFemale);
+  btnCharMale.classList.toggle("active", !gActive && !pActive && !poActive && !paActive && !ceActive && !smActive && !isFemale);
+  btnCharFemale.classList.toggle("active", !gActive && !pActive && !poActive && !paActive && !ceActive && !smActive && isFemale);
   if (gBtn) {
     gBtn.style.display = state.garrapataJoined ? "" : "none";
     gBtn.classList.toggle("active", gActive);
@@ -557,10 +647,14 @@ function syncCharacterUI() {
     ceBtn.style.display = state.cesarJoined ? "" : "none";
     ceBtn.classList.toggle("active", ceActive);
   }
+  if (smBtn) {
+    smBtn.style.display = state.swordMasterJoined ? "" : "none";
+    smBtn.classList.toggle("active", smActive);
+  }
 
   const invPanel = document.getElementById("inventory-panel");
   if (invPanel) {
-    invPanel.style.display = (gActive || pActive || poActive || paActive || ceActive) ? "none" : "";
+    invPanel.style.display = (gActive || pActive || poActive || paActive || ceActive || smActive) ? "none" : "";
   }
 
   if (gActive) {
@@ -643,6 +737,22 @@ function syncCharacterUI() {
     return;
   }
 
+  if (smActive) {
+    verbsOwnerEl.textContent = "Acciones · Maestra de la Espada";
+    verbBtns.forEach((b) => {
+      const keep = b === btnTalkVerb || b === btnSpecialVerb;
+      b.style.display = keep ? "" : "none";
+    });
+    btnTalkVerb.dataset.verb = "Juegos de mesa";
+    talkVerbLabel.textContent = "Juegos de mesa";
+    talkVerbIcon.innerHTML = SPECIAL_ICONS.JuegosDeMesa;
+
+    btnSpecialVerb.dataset.verb = "Duelo";
+    specialVerbLabel.textContent = "Duelo";
+    specialVerbIcon.innerHTML = SPECIAL_ICONS.Duelo;
+    return;
+  }
+
   verbBtns.forEach((b) => {
     b.style.display = "";
   });
@@ -665,7 +775,8 @@ function switchActiveCharacter(newId) {
   const wasPourata = isPourataActive();
   const wasPirarti = isPirartiActive();
   const wasCesar = isCesarActive();
-  if (state.activeId === newId && !wasGarrapata && !wasPaco && !wasPourata && !wasPirarti && !wasCesar) return;
+  const wasSwordMaster = isSwordMasterActive();
+  if (state.activeId === newId && !wasGarrapata && !wasPaco && !wasPourata && !wasPirarti && !wasCesar && !wasSwordMaster) return;
   if (wasGarrapata) {
     state.activeCrewId = null;
     const g = ensureGarrapataChar();
@@ -739,6 +850,19 @@ function switchActiveCharacter(newId) {
     if (state.scene === "bodega") {
       showToast("★ Grumete Cesar vuelve a su jarra de cerveza en la bodega ★");
     }
+  }
+  if (wasSwordMaster) {
+    state.activeCrewId = null;
+    const sm = ensureSwordMasterChar();
+    sm.moving = false;
+    sm.speedCur = 0;
+    sm.onArrive = null;
+    sm.boardGameTimer = 0;
+    sm.x = SWORD_MASTER_NPC.x;
+    sm.y = SWORD_MASTER_NPC.y;
+    sm.tx = sm.x;
+    sm.ty = sm.y;
+    showToast("★ Maestra de la Espada vuelve junto a la puerta de LeChuck ★");
   }
   // Si el chico está caído llorando en el suelo, deja terminar la escena o levántalo limpio
   if (state.chars.male.fallenTimer > 0) {
@@ -829,7 +953,7 @@ function applySmartHoverVerb(hit) {
     highlightVerbButton(hit && (hit.kind === "person" || hit.id === "loro") ? "Insultar" : "Moverse");
     return;
   }
-  if (isPacoActive() || isPourataActive() || isPirartiActive() || isCesarActive()) {
+  if (isPacoActive() || isPourataActive() || isPirartiActive() || isCesarActive() || isSwordMasterActive()) {
     highlightVerbButton("Moverse");
     return;
   }

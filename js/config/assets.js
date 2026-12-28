@@ -5,6 +5,7 @@
 const INTRO_VIDEO_SRC = "./assets/media/intro.mp4";
 const INTRO_FINAL_FRAME_SRC = "./assets/media/intro_last_frame.jpg";
 const SWORD_VIDEO_SRC = "./assets/media/espada_madera.mp4";
+const SWORD_MASTER_VIDEO_SRC = "./assets/media/sword_master_intro.mp4";
 const MUSIC_TRACKS = [
   {
     id: "isla_del_mono",
@@ -126,6 +127,9 @@ const EXTRA_ASSETS = {
   pacoIdle: "./assets/images/sprites/paco_idle.png",
   cesarIdle: "./assets/images/sprites/cesar_idle.png",
   pirartiIdle: "./assets/images/sprites/pirarti_idle.png",
+  swordMaster: "./assets/images/sprites/sword_master.png",
+  duelMaleSwordMaster: "./assets/images/duels/duel_male_swordmaster.jpg",
+  duelFemaleSwordMaster: "./assets/images/duels/duel_female_swordmaster.jpg",
 };
 
 const images = {};
@@ -167,7 +171,9 @@ const SPECIAL_ICONS = {
   Comer: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><path d="M6 21c0-7 4.5-13 10-13s10 6 10 13c0 3.2-4.5 5.5-10 5.5S6 24.2 6 21z" fill="#5cd647" stroke="#184d12" stroke-width="1.8" stroke-linejoin="round"/><path d="M10.5 14c1.5 2.5 1.8 6 1.5 9.5M16 11v12.5M21.5 14c-1.5 2.5-1.8 6-1.5 9.5" stroke="#c8ff9e" stroke-width="1.6" stroke-linecap="round"/><path d="M8.5 11.5c1.5-2.5 4.2-4 7.5-4s6 1.5 7.5 4" stroke="#98f06e" stroke-width="1.6" stroke-linecap="round"/></svg>`,
   Recordar: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="17" r="10.5" fill="#fff099" stroke="#5c2804" stroke-width="1.8"/><path d="M16 10.5V17l4.5 3" stroke="#b81d24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 7l-3.5-2.5M24 7l3.5-2.5" stroke="#ffe066" stroke-width="2.4" stroke-linecap="round"/></svg>`,
   Beber: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><rect x="7" y="10" width="14" height="17" rx="2.5" fill="#d99326" stroke="#4a2804" stroke-width="1.8"/><path d="M21 13h3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-2.5 2.5H21" stroke="#4a2804" stroke-width="2.4" stroke-linecap="round"/><path d="M6.5 10.5c0-2.5 2-4 4.2-3.5 1-2 4.2-2.2 5.6-.4 2.2-.8 5.2.6 5 3.9H6.5z" fill="#fff8dc" stroke="#6b4b08" stroke-width="1.2"/><path d="M10.5 15v8M15 15v8" stroke="#ffd859" stroke-width="1.6" stroke-linecap="round"/></svg>`,
-  DarLaBrasa: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="11" fill="#2c75b8" stroke="#0d2a47" stroke-width="1.8"/><path d="M5.5 16h21M16 5c3 3 4.5 6.8 4.5 11s-1.5 8-4.5 11c-3-3-4.5-6.8-4.5-11s1.5-8 4.5-11z" stroke="#9ee8ff" stroke-width="1.4"/><path d="M8 10.5h16M8 21.5h16" stroke="#9ee8ff" stroke-width="1.2"/></svg>`
+  DarLaBrasa: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="11" fill="#2c75b8" stroke="#0d2a47" stroke-width="1.8"/><path d="M5.5 16h21M16 5c3 3 4.5 6.8 4.5 11s-1.5 8-4.5 11c-3-3-4.5-6.8-4.5-11s1.5-8 4.5-11z" stroke="#9ee8ff" stroke-width="1.4"/><path d="M8 10.5h16M8 21.5h16" stroke="#9ee8ff" stroke-width="1.2"/></svg>`,
+  JuegosDeMesa: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><rect x="4" y="4" width="15" height="15" rx="3" fill="#f7f2e4" stroke="#2c1d10" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.4" fill="#b81d24"/><circle cx="14.5" cy="14.5" r="1.4" fill="#b81d24"/><circle cx="11.5" cy="11.5" r="1.4" fill="#b81d24"/><rect x="13" y="13" width="15" height="15" rx="3" fill="#2c5e3a" stroke="#112b19" stroke-width="1.8"/><circle cx="17.5" cy="17.5" r="1.4" fill="#ffe066"/><circle cx="23.5" cy="17.5" r="1.4" fill="#ffe066"/><circle cx="17.5" cy="23.5" r="1.4" fill="#ffe066"/><circle cx="23.5" cy="23.5" r="1.4" fill="#ffe066"/></svg>`,
+  Duelo: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><path d="M5 25l19-19 3 1-1 3L7 29l-2-4z" fill="#dce8f5" stroke="#233040" stroke-width="1.4" stroke-linejoin="round"/><path d="M27 25L8 6 5 7l1 3 19 19 2-4z" fill="#dce8f5" stroke="#233040" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 21l7 7M28 21l-7 7" stroke="#c98e2b" stroke-width="2.6" stroke-linecap="round"/></svg>`
 };
 
 

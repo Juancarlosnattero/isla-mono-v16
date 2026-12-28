@@ -68,7 +68,7 @@ async function runSequence(steps, onComplete = null) {
     if (step.onStart) step.onStart();
     hideSpeeches();
 
-    if (step.who === "garrapata" || step.who === "paco" || step.who === "pourata" || step.who === "pirarti" || step.who === "cesar" || step.who === "loro" || step.who === "hamaca" || step.who === "cerveza" || step.who === "lechuga" || step.who === "guardia") {
+    if (step.who === "garrapata" || step.who === "paco" || step.who === "pourata" || step.who === "pirarti" || step.who === "cesar" || step.who === "swordmaster" || step.who === "loro" || step.who === "hamaca" || step.who === "cerveza" || step.who === "lechuga" || step.who === "guardia") {
       activeSpeechNpc = true;
       const el = speechFemale;
       let wx = 405, wy = 320;
@@ -112,6 +112,10 @@ async function runSequence(steps, onComplete = null) {
           wy = BODEGA_NPCS.cerveza.y - 4;
         }
         SFX.speakCerveza();
+      } else if (step.who === "swordmaster") {
+        wx = state.swordMasterChar ? state.swordMasterChar.x : SWORD_MASTER_NPC.x;
+        wy = (state.swordMasterChar ? state.swordMasterChar.y : SWORD_MASTER_NPC.y) - 190;
+        SFX.speakFemale();
       } else if (step.who === "hamaca") {
         wx = HAMMOCK_NPC.x - 10;
         wy = HAMMOCK_NPC.y - 72;

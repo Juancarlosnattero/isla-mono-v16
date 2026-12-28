@@ -33,6 +33,12 @@ function getCharRect(c) {
     const drawH = BODEGA_NPCS.cerveza.idleH * sc;
     return { x: c.x - drawW * 0.5, y: c.y - drawH, w: drawW, h: drawH };
   }
+  if (c.id === "swordmaster") {
+    const sc = scaleForY(c.y);
+    const drawW = SWORD_MASTER_NPC.idleW * sc;
+    const drawH = SWORD_MASTER_NPC.idleH * sc;
+    return { x: c.x - drawW * 0.5, y: c.y - drawH, w: drawW, h: drawH };
+  }
   const meta = SPRITE_META[c.id];
   const sc = scaleForY(c.y);
   if (c.id === "male" && c.fallenTimer > 0) {
@@ -108,7 +114,7 @@ function hitTestWorld(wx, wy) {
   const other = getFollowerChar();
 
   // 1. Otro pirata (persona) -> prioridad máxima
-  const isCrewLeader = (state.activeCrewId === "garrapata" && state.garrapataJoined) || (state.activeCrewId === "paco" && state.pacoJoined) || (state.activeCrewId === "pourata" && state.pourataJoined) || (state.activeCrewId === "pirarti" && state.pirartiJoined) || (state.activeCrewId === "cesar" && state.cesarJoined);
+  const isCrewLeader = (state.activeCrewId === "garrapata" && state.garrapataJoined) || (state.activeCrewId === "paco" && state.pacoJoined) || (state.activeCrewId === "pourata" && state.pourataJoined) || (state.activeCrewId === "pirarti" && state.pirartiJoined) || (state.activeCrewId === "cesar" && state.cesarJoined) || (state.activeCrewId === "swordmaster" && state.swordMasterJoined);
   if (isCrewLeader) {
     for (const ch of [state.chars.female, state.chars.male]) {
       const r = getCharRect(ch);
