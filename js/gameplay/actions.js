@@ -981,6 +981,102 @@ function drawLechuckRoom(now = 0) {
   rctx.fillStyle = cg;
   rctx.fillRect(442, 272, 144, 144);
 
+  // Mesilla de madera junto al armario con la botella de Ron Almirante
+  {
+    const tx = 456, ty = 354, tw = 56, th = 58;
+    rctx.save();
+    // Sombra en el suelo
+    rctx.fillStyle = "rgba(16, 8, 3, 0.45)";
+    rctx.beginPath();
+    rctx.ellipse(tx + tw * 0.5, ty + th + 2, 33, 8, 0, 0, Math.PI * 2);
+    rctx.fill();
+    // Patas torneadas traseras y delanteras
+    rctx.fillStyle = "#3d2210";
+    rctx.strokeStyle = "#1a0c04";
+    rctx.lineWidth = 1.6;
+    [tx + 6, tx + tw - 13].forEach((lx) => {
+      rctx.fillRect(lx, ty + 8, 7, th - 6);
+      rctx.strokeRect(lx, ty + 8, 7, th - 6);
+    });
+    // Balda inferior
+    rctx.fillStyle = "#5c3419";
+    rctx.fillRect(tx + 5, ty + th - 18, tw - 10, 6);
+    rctx.strokeRect(tx + 5, ty + th - 18, tw - 10, 6);
+    // Cajón superior con tirador de latón
+    const drGrad = rctx.createLinearGradient(tx, ty + 6, tx, ty + 24);
+    drGrad.addColorStop(0, "#7a4722");
+    drGrad.addColorStop(1, "#4f2c14");
+    rctx.fillStyle = drGrad;
+    rctx.fillRect(tx + 4, ty + 6, tw - 8, 18);
+    rctx.strokeRect(tx + 4, ty + 6, tw - 8, 18);
+    rctx.fillStyle = "#e8bc4b";
+    rctx.beginPath();
+    rctx.arc(tx + tw * 0.5, ty + 15, 2.8, 0, Math.PI * 2);
+    rctx.fill();
+    // Tablero biselado
+    const topGrad = rctx.createLinearGradient(tx, ty - 4, tx, ty + 8);
+    topGrad.addColorStop(0, "#a86c3a");
+    topGrad.addColorStop(1, "#6b3e1d");
+    rctx.fillStyle = topGrad;
+    rctx.beginPath();
+    rctx.roundRect(tx - 3, ty - 3, tw + 6, 11, 2);
+    rctx.fill();
+    rctx.stroke();
+
+    // Botella de Ron Almirante (solo visible mientras no se haya cogido)
+    if (!state.taken.botella_ron) {
+      const bx = tx + tw * 0.5;
+      const by = ty - 2;
+      // Sombra de la botella sobre la mesilla
+      rctx.fillStyle = "rgba(18, 8, 3, 0.42)";
+      rctx.beginPath();
+      rctx.ellipse(bx + 1, by, 10, 3, 0, 0, Math.PI * 2);
+      rctx.fill();
+      // Cuerpo de cristal verde esmeralda oscuro
+      const bGrad = rctx.createLinearGradient(bx - 9, by - 36, bx + 9, by);
+      bGrad.addColorStop(0, "#154724");
+      bGrad.addColorStop(0.45, "#2b8a47");
+      bGrad.addColorStop(1, "#0f2e18");
+      rctx.fillStyle = bGrad;
+      rctx.strokeStyle = "#0a1f10";
+      rctx.lineWidth = 1.6;
+      rctx.beginPath();
+      rctx.moveTo(bx - 4, by - 34);
+      rctx.lineTo(bx + 4, by - 34);
+      rctx.lineTo(bx + 4, by - 25);
+      rctx.lineTo(bx + 9.5, by - 17);
+      rctx.lineTo(bx + 9.5, by - 2);
+      rctx.quadraticCurveTo(bx, by + 1.5, bx - 9.5, by - 2);
+      rctx.lineTo(bx - 9.5, by - 17);
+      rctx.lineTo(bx - 4, by - 25);
+      rctx.closePath();
+      rctx.fill();
+      rctx.stroke();
+      // Lacre rojo en el cuello y corcho
+      rctx.fillStyle = "#b81d24";
+      rctx.fillRect(bx - 4.5, by - 34, 9, 4.5);
+      rctx.fillStyle = "#c98e4b";
+      rctx.fillRect(bx - 3.5, by - 39, 7, 5);
+      rctx.strokeRect(bx - 3.5, by - 39, 7, 5);
+      // Etiqueta crema con "R"
+      rctx.fillStyle = "#f5e7c4";
+      rctx.fillRect(bx - 7.5, by - 14.5, 15, 9.5);
+      rctx.strokeStyle = "#5c401b";
+      rctx.lineWidth = 1;
+      rctx.strokeRect(bx - 7.5, by - 14.5, 15, 9.5);
+      rctx.fillStyle = "#b81d24";
+      rctx.font = "bold 7.5px serif";
+      rctx.textAlign = "center";
+      rctx.fillText("R", bx, by - 7.3);
+      // Brillo especular animado sobre el cristal
+      const sh = 0.55 + Math.sin(t * 2.5) * 0.2;
+      rctx.fillStyle = `rgba(180, 255, 200, ${sh.toFixed(2)})`;
+      rctx.fillRect(bx - 6.5, by - 17, 2.2, 11);
+      rctx.fillRect(bx - 2.6, by - 30, 1.4, 6);
+    }
+    rctx.restore();
+  }
+
   // Actualizar y dibujar personajes dentro de la cámara de LeChuck
   updateLechuckRoomActors(now);
   drawLechuckRoomActors(rctx, t);
@@ -990,7 +1086,7 @@ function drawLechuckRoom(now = 0) {
     const smX = (state.swordMasterJoined || (state.swordMasterDefeated && typeof allCrewRecruited === "function" && allCrewRecruited())) ? 718 : 810;
     const smY = (state.swordMasterJoined || (state.swordMasterDefeated && typeof allCrewRecruited === "function" && allCrewRecruited())) ? 448 : 492;
     const smSc = (state.swordMasterJoined || (state.swordMasterDefeated && typeof allCrewRecruited === "function" && allCrewRecruited())) ? 0.72 : 0.84;
-    const smH = 212 * smSc;
+    const smH = 232 * smSc;
     const smW = (images.swordMaster.naturalWidth / images.swordMaster.naturalHeight) * smH;
     const smBob = Math.sin(t * 2.7 + 0.6) * 1.4;
     rctx.save();
@@ -1190,27 +1286,122 @@ function drawLechuckRoomActors(rctx, t) {
 
     const w = dw * sc;
     const h = dh * sc;
-    const bob = a.moving
-      ? -Math.abs(Math.sin(a.stride * 0.13)) * 4.5 * sc
-      : Math.sin(t * 2.4 + (a.id === "female" ? 1.2 : 0)) * 1.1;
-    const tilt = a.moving && !useSlice ? Math.sin(a.stride * 0.13) * 0.045 : 0;
+    let bob = 0, sway = 0, tilt = 0, sxScale = 1, syScale = 1, shScale = 1;
+    if (a.moving) {
+      const phase = a.stride * 0.135;
+      const s = Math.sin(phase);
+      const arc = Math.abs(s);
+      bob = -arc * 6.5 * sc;
+      sway = Math.cos(phase) * 1.3 * sc;
+      tilt = !useSlice ? s * 0.058 : 0;
+      if (!useSlice) {
+        sxScale = 1 + (0.5 - arc) * 0.05;
+        syScale = 1 - (0.5 - arc) * 0.05;
+      }
+      shScale = 1 - arc * 0.14;
+    } else {
+      const breath = Math.sin(t * 2.4 + (a.id === "female" ? 1.2 : 0));
+      bob = breath * 0.7;
+      syScale = 1 + breath * 0.011;
+      sxScale = 1 - breath * 0.007;
+    }
+
+    const isMaleRumDrink = a.id === "male" && (state.chars.male.rumDrinkTimer || 0) > 0;
+    const isMaleFallen = a.id === "male" && (state.chars.male.fallenTimer || 0) > 0;
+    const isMaleRecover = a.id === "male" && (state.chars.male.recoverTimer || 0) > 0;
+
+    if (isMaleFallen && images.maleFallen && images.maleFallen.complete && images.maleFallen.naturalWidth > 0) {
+      const fw = SPRITE_META.male.fallenW * sc;
+      const fh = SPRITE_META.male.fallenH * sc;
+      rctx.save();
+      rctx.fillStyle = "rgba(18, 8, 3, 0.44)";
+      rctx.beginPath();
+      rctx.ellipse(a.x, a.y - 2, 48 * sc, 11 * sc, 0, 0, Math.PI * 2);
+      rctx.fill();
+      rctx.translate(Math.round(a.x), Math.round(a.y));
+      rctx.drawImage(images.maleFallen, -fw * SPRITE_META.male.fallenAnchorX, -fh + 6 * sc, fw, fh);
+      if (state.chars.male.rumFaintActive) {
+        for (let i = 0; i < 3; i++) {
+          const ang = t * 5.2 + i * ((Math.PI * 2) / 3);
+          const sx = Math.cos(ang) * 26 * sc;
+          const sy = -fh * 0.62 + Math.sin(ang) * 7 * sc;
+          rctx.fillStyle = i % 2 === 0 ? "#ffe066" : "#a8ff7a";
+          rctx.beginPath();
+          rctx.arc(sx, sy, 4 * sc, 0, Math.PI * 2);
+          rctx.fill();
+        }
+        rctx.font = `bold ${Math.round(13 * sc)}px 'Courier New', monospace`;
+        rctx.textAlign = "center";
+        rctx.fillStyle = "#ffe680";
+        rctx.strokeStyle = "#1a0e06";
+        rctx.lineWidth = 3;
+        const hy = -fh * 0.78 - Math.abs(Math.sin(t * 3.8)) * 7 * sc;
+        rctx.strokeText("Hic!", 8 * sc, hy);
+        rctx.fillText("Hic!", 8 * sc, hy);
+      }
+      rctx.restore();
+      return;
+    }
 
     rctx.save();
     // Sombra de contacto en la alfombra/suelo
     rctx.fillStyle = "rgba(18, 8, 3, 0.44)";
     rctx.beginPath();
-    rctx.ellipse(a.x, a.y - 2, 24 * sc, 7 * sc, 0, 0, Math.PI * 2);
+    rctx.ellipse(a.x + sway * 0.3, a.y - 2, 26 * sc * shScale, 7.5 * sc * shScale, 0, 0, Math.PI * 2);
     rctx.fill();
 
-    rctx.translate(Math.round(a.x), Math.round(a.y + bob));
-    if (tilt) rctx.rotate(tilt);
-    if (a.facing === -1) rctx.scale(-1, 1);
+    const rumTilt = isMaleRumDrink ? -0.14 + Math.sin(t * 11) * 0.04 : 0;
+    const rumBob = isMaleRumDrink ? -Math.abs(Math.sin(t * 11)) * 3 * sc : 0;
+    if (isMaleRecover) {
+      const p = 1 - state.chars.male.recoverTimer / 0.55;
+      syScale = 0.72 + p * 0.28;
+      sxScale = 1.12 - p * 0.12;
+    }
+    rctx.translate(Math.round(a.x + sway), Math.round(a.y + bob + rumBob));
+    if (tilt || rumTilt) rctx.rotate(tilt + rumTilt);
+    rctx.scale((a.facing === -1 ? -1 : 1) * sxScale, syScale);
     rctx.imageSmoothingEnabled = true;
     rctx.imageSmoothingQuality = "high";
     if (useSlice) {
       rctx.drawImage(img, sx, sy, sw, sh, -w * anchorX, -h, w, h);
+    } else if (
+      a.id === "male" &&
+      !a.moving &&
+      !isMaleRumDrink &&
+      !isMaleFallen &&
+      !isMaleRecover &&
+      typeof maleIdleMode !== "undefined" &&
+      maleIdleMode === "rum" &&
+      state.taken.botella_ron &&
+      typeof drawMaleIdleRum === "function"
+    ) {
+      drawMaleIdleRum(rctx, img, w, h, anchorX, sc, t, maleIdleElapsed, MALE_IDLE_DUR);
+    } else if (
+      a.id === "female" &&
+      !a.moving &&
+      typeof femaleIdleMode !== "undefined" &&
+      femaleIdleMode === "mirror" &&
+      typeof drawFemaleIdleMirror === "function"
+    ) {
+      drawFemaleIdleMirror(rctx, img, w, h, anchorX, sc, t, femaleIdleElapsed, FEMALE_IDLE_DUR);
     } else {
       rctx.drawImage(img, -w * anchorX, -h, w, h);
+    }
+    if (isMaleRumDrink) {
+      rctx.save();
+      rctx.translate(10 * sc, -h * 0.77);
+      rctx.rotate(-0.95 - Math.abs(Math.sin(t * 11)) * 0.25);
+      rctx.scale(1.04, 1.04);
+      if (typeof drawRonAlmiranteBottle === "function") {
+        drawRonAlmiranteBottle(rctx, sc);
+      } else {
+        rctx.fillStyle = "#1e6e36";
+        rctx.strokeStyle = "#0b2412";
+        rctx.lineWidth = 1.6;
+        rctx.fillRect(-5 * sc, -16 * sc, 10 * sc, 24 * sc);
+        rctx.strokeRect(-5 * sc, -16 * sc, 10 * sc, 24 * sc);
+      }
+      rctx.restore();
     }
     rctx.restore();
   });
@@ -1238,18 +1429,130 @@ function getLechuckRoomCoords(e) {
 function hitTestLechuckRoom(e) {
   const pt = getLechuckRoomCoords(e);
   if (!pt) return null;
-  return LECHUCK_ROOM_HOTSPOTS.find((hs) => pt.x >= hs.x && pt.x <= hs.x + hs.w && pt.y >= hs.y && pt.y <= hs.y + hs.h) || null;
+  return LECHUCK_ROOM_HOTSPOTS.find((hs) => {
+    if (hs.id === "botella_ron" && state.taken.botella_ron) return false;
+    if (hs.id === "sword_master") {
+      if (!state.swordMasterRevealed) return false;
+      if (state.activeCrewId === "swordmaster" && state.swordMasterJoined) return false;
+      const moved = state.swordMasterJoined || (state.swordMasterDefeated && typeof allCrewRecruited === "function" && allCrewRecruited());
+      const smX = moved ? 718 : 810;
+      const smY = moved ? 448 : 492;
+      const smSc = moved ? 0.72 : 0.84;
+      const smH = 232 * smSc;
+      const smW = Math.max(96, 128 * smSc);
+      return pt.x >= smX - smW * 0.5 && pt.x <= smX + smW * 0.5 && pt.y >= smY - smH && pt.y <= smY;
+    }
+    return pt.x >= hs.x && pt.x <= hs.x + hs.w && pt.y >= hs.y && pt.y <= hs.y + hs.h;
+  }) || null;
+}
+
+function openSwordMasterDialogue() {
+  const hasSword = Boolean(state.taken.espada_madera || hasItem("espada_madera"));
+  SFX.click();
+  state.dialogueOpen = true;
+  dialogueMenu.innerHTML = "";
+  let num = 1;
+
+  const addOption = (label, onClick) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dlg-option";
+    btn.dataset.num = String(num);
+    btn.innerHTML = `<span class="dlg-num">${num}.</span>${label}`;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.click();
+      closeDialogue();
+      onClick();
+    });
+    dialogueMenu.appendChild(btn);
+    num++;
+  };
+
+  addOption("¡Te desafío a un duelo de espadas!", () => {
+    if (!hasSword && !state.swordMasterDefeated) {
+      SFX.nope();
+      showLechuckRoomSpeech("¡Ni siquiera traes una espada de madera! Consigue una si te atreves a desafiarme.", 4200);
+      return;
+    }
+    startSwordDuel("swordmaster");
+  });
+
+  if (state.swordMasterDefeated && !state.swordMasterJoined) {
+    if (typeof allCrewRecruited === "function" && allCrewRecruited()) {
+      addOption("Ya tenemos a toda la tripulación. ¡Únete a nosotros!", () => {
+        state.swordMasterJoined = true;
+        SFX.treasureFanfare();
+        if (typeof syncCharacterUI === "function") syncCharacterUI();
+        showToast("La Maestra de la Espada se une a tu tripulación");
+        showLechuckRoomSpeech(
+          "¡Impresionante! Has reunido a toda la tripulación. ¡Me uno a vosotros y la puerta queda abierta!",
+          4800
+        );
+      });
+    } else {
+      addOption("¿Quién me falta por reclutar?", () => {
+        const missing = [];
+        if (!state.garrapataJoined) missing.push("Garrapata");
+        if (!state.pacoJoined) missing.push("Paco");
+        if (!state.pourataJoined) missing.push("Pourata");
+        if (!state.pirartiJoined) missing.push("PirArti");
+        if (!state.cesarJoined) missing.push("Cesar");
+        SFX.nope();
+        showLechuckRoomSpeech(
+          `Todavía te falta reclutar a: ${missing.join(", ")}. ¡Usa la llave en el armario!`,
+          4800
+        );
+      });
+    }
+  }
+
+  addOption("Ahora vuelvo...", () => {
+    showLechuckRoomSpeech(
+      state.swordMasterJoined ? "¡Cuando quieras practicamos un duelo o jugamos una partida!" : "¡Aquí te espero, grumete!"
+    );
+  });
+
+  dialogueMenu.style.display = "flex";
+  statusLine.innerHTML = `<span class="verb-word">Hablar</span> con Maestra de la Espada`;
 }
 
 function handleLechuckRoomClick(hs) {
   if (!hs) return;
   const verb = state.verbLocked ? state.currentVerb : (
     hs.id === "cuadro_cinturon" ? "Mirar" :
+    hs.id === "botella_ron" ? "Coger" :
+    hs.id === "sword_master" ? "Hablar" :
     hs.id === "salir_camara_lechuck" ? "Moverse" : "Abrir"
   );
   if (hs.id === "salir_camara_lechuck") {
     SFX.stairsStep();
     exitLechuckRoom();
+    return;
+  }
+  if (hs.id === "sword_master") {
+    if (verb === "Mirar") {
+      if (!state.swordMasterDefeated) {
+        showLechuckRoomSpeech("Es la temida Maestra de la Espada. Guarda la puerta de LeChuck con gesto implacable y un pulso de hierro.", 4400);
+      } else if (!state.swordMasterJoined) {
+        showLechuckRoomSpeech("La Maestra de la Espada espera junto a la puerta. Solo se unirá cuando convenzamos a toda la tripulación.", 4400);
+      } else {
+        showLechuckRoomSpeech("¡Nuestra Maestra de la Espada! Siempre lista para un duelo de insultos o una partida de juegos de mesa.", 4200);
+      }
+      return;
+    }
+    openSwordMasterDialogue();
+    return;
+  }
+  if (hs.id === "botella_ron") {
+    if (state.taken.botella_ron) return;
+    if (verb === "Mirar") {
+      showLechuckRoomSpeech("Ron almirante. Vaya, esto es peor que anticongelante", 4200);
+      return;
+    }
+    state.taken.botella_ron = true;
+    addItem("botella_ron", "Ron Almirante");
+    showLechuckRoomSpeech("¡Me llevo esta botella de ron Almirante!", 3200);
     return;
   }
   if (hs.id === "cuadro_cinturon") {
@@ -1279,35 +1582,7 @@ function handleLechuckRoomClick(hs) {
     }
     if (!state.swordMasterDefeated) {
       if (state.taken.espada_madera || hasItem("espada_madera")) {
-        SFX.click();
-        state.dialogueOpen = true;
-        dialogueMenu.innerHTML = "";
-        const fightBtn = document.createElement("button");
-        fightBtn.type = "button";
-        fightBtn.className = "dlg-option";
-        fightBtn.dataset.num = "1";
-        fightBtn.innerHTML = `<span class="dlg-num">1.</span>¡Te desafío a un duelo de espadas!`;
-        fightBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          SFX.click();
-          closeDialogue();
-          startSwordDuel("swordmaster");
-        });
-        const backOption = document.createElement("button");
-        backOption.type = "button";
-        backOption.className = "dlg-option";
-        backOption.dataset.num = "2";
-        backOption.innerHTML = `<span class="dlg-num">2.</span>Ahora vuelvo...`;
-        backOption.addEventListener("click", (e) => {
-          e.stopPropagation();
-          SFX.click();
-          closeDialogue();
-          showLechuckRoomSpeech("¡Aquí te espero, grumete!");
-        });
-        dialogueMenu.appendChild(fightBtn);
-        dialogueMenu.appendChild(backOption);
-        dialogueMenu.style.display = "flex";
-        statusLine.innerHTML = `<span class="verb-word">Hablar</span> con Maestra de la Espada`;
+        openSwordMasterDialogue();
       } else {
         SFX.nope();
         showLechuckRoomSpeech("¡Ni siquiera traes una espada de madera! Consigue una si te atreves a desafiarme.", 4200);
@@ -1379,10 +1654,13 @@ function initLechuckRoomEvents() {
       if (pt) commandLechuckWalk(pt.x, pt.y);
       return;
     }
+    const smMoved = state.swordMasterJoined || (state.swordMasterDefeated && typeof allCrewRecruited === "function" && allCrewRecruited());
     const walkTargets = {
       salir_camara_lechuck: { x: 140, y: 472 },
       armario_lechuck: { x: 348, y: 432 },
+      botella_ron: { x: 484, y: 428 },
       cuadro_cinturon: { x: 565, y: 428 },
+      sword_master: smMoved ? { x: 626, y: 454 } : { x: 696, y: 472 },
       puerta_lechuck: { x: 778, y: 458 }
     };
     const dest = walkTargets[hit.id] || { x: hit.x + hit.w * 0.5, y: 456 };

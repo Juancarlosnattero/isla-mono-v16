@@ -323,6 +323,494 @@ function drawDeckRadioCassette() {
   ctx.restore();
 }
 
+function drawRonAlmiranteBottle(targetCtx, sc) {
+  targetCtx.save();
+  targetCtx.lineJoin = "round";
+  targetCtx.lineCap = "round";
+  targetCtx.strokeStyle = "#081c0f";
+  targetCtx.lineWidth = Math.max(1.1, 1.5 * sc);
+
+  // Silueta curva de botella de cristal verde esmeralda (cuello fino + hombros + cuerpo)
+  const glassGrad = targetCtx.createLinearGradient(-8 * sc, -28 * sc, 8 * sc, 12 * sc);
+  glassGrad.addColorStop(0, "#155429");
+  glassGrad.addColorStop(0.28, "#2a964d");
+  glassGrad.addColorStop(0.62, "#196634");
+  glassGrad.addColorStop(1, "#0d381c");
+  targetCtx.fillStyle = glassGrad;
+  targetCtx.beginPath();
+  targetCtx.moveTo(-3.4 * sc, -24 * sc);
+  targetCtx.lineTo(3.4 * sc, -24 * sc);
+  targetCtx.lineTo(3.9 * sc, -15 * sc);
+  targetCtx.bezierCurveTo(7.8 * sc, -12 * sc, 8.2 * sc, -8 * sc, 8.0 * sc, 8.5 * sc);
+  targetCtx.quadraticCurveTo(8.0 * sc, 12 * sc, 4.8 * sc, 12 * sc);
+  targetCtx.lineTo(-4.8 * sc, 12 * sc);
+  targetCtx.quadraticCurveTo(-8.0 * sc, 12 * sc, -8.0 * sc, 8.5 * sc);
+  targetCtx.bezierCurveTo(-8.2 * sc, -8 * sc, -7.8 * sc, -12 * sc, -3.9 * sc, -15 * sc);
+  targetCtx.closePath();
+  targetCtx.fill();
+  targetCtx.stroke();
+
+  // Ron ámbar oscuro visible en el interior (clip dentro del cuerpo)
+  targetCtx.save();
+  targetCtx.clip();
+  const rumGrad = targetCtx.createLinearGradient(-7 * sc, -4 * sc, 7 * sc, 12 * sc);
+  rumGrad.addColorStop(0, "rgba(182, 92, 18, 0.58)");
+  rumGrad.addColorStop(0.5, "rgba(116, 48, 8, 0.72)");
+  rumGrad.addColorStop(1, "rgba(56, 20, 4, 0.85)");
+  targetCtx.fillStyle = rumGrad;
+  targetCtx.fillRect(-9 * sc, -5 * sc, 18 * sc, 18 * sc);
+  // Menisco brillante del líquido
+  targetCtx.fillStyle = "rgba(255, 208, 120, 0.36)";
+  targetCtx.beginPath();
+  targetCtx.ellipse(0, -5 * sc, 7.6 * sc, 1.5 * sc, 0, 0, Math.PI * 2);
+  targetCtx.fill();
+  targetCtx.restore();
+
+  // Labio de cristal y corcho con lacre rojo escurriendo
+  targetCtx.fillStyle = "#c99556";
+  targetCtx.beginPath();
+  targetCtx.roundRect(-3.1 * sc, -28.5 * sc, 6.2 * sc, 4.6 * sc, 1.2 * sc);
+  targetCtx.fill();
+  targetCtx.stroke();
+
+  targetCtx.fillStyle = "#b91c22";
+  targetCtx.beginPath();
+  targetCtx.moveTo(-3.9 * sc, -24.5 * sc);
+  targetCtx.lineTo(3.9 * sc, -24.5 * sc);
+  targetCtx.lineTo(4.2 * sc, -21.2 * sc);
+  targetCtx.quadraticCurveTo(2.4 * sc, -19.2 * sc, 1.4 * sc, -21.5 * sc);
+  targetCtx.quadraticCurveTo(-0.5 * sc, -18.5 * sc, -2.1 * sc, -21.6 * sc);
+  targetCtx.quadraticCurveTo(-3.3 * sc, -20.2 * sc, -4.1 * sc, -21.8 * sc);
+  targetCtx.closePath();
+  targetCtx.fill();
+  targetCtx.stroke();
+
+  // Etiqueta de pergamino con borde dorado y franja carmesí
+  const lblGrad = targetCtx.createLinearGradient(-6.2 * sc, -4 * sc, 6.2 * sc, 6 * sc);
+  lblGrad.addColorStop(0, "#fdf2d6");
+  lblGrad.addColorStop(1, "#e1c48b");
+  targetCtx.fillStyle = lblGrad;
+  targetCtx.strokeStyle = "#8a5a18";
+  targetCtx.lineWidth = Math.max(0.8, 1.0 * sc);
+  targetCtx.beginPath();
+  targetCtx.roundRect(-6.0 * sc, -3.8 * sc, 12.0 * sc, 9.6 * sc, 1.4 * sc);
+  targetCtx.fill();
+  targetCtx.stroke();
+
+  // Franja roja + minicalavera blanca estilizada
+  targetCtx.fillStyle = "#9e1920";
+  targetCtx.fillRect(-5.0 * sc, 1.8 * sc, 10.0 * sc, 2.4 * sc);
+  targetCtx.fillStyle = "#2b1910";
+  targetCtx.beginPath();
+  targetCtx.arc(0, -0.7 * sc, 1.9 * sc, 0, Math.PI * 2);
+  targetCtx.fill();
+  targetCtx.fillStyle = "#fff5dc";
+  targetCtx.fillRect(-0.9 * sc, -1.1 * sc, 0.7 * sc, 0.7 * sc);
+  targetCtx.fillRect(0.2 * sc, -1.1 * sc, 0.7 * sc, 0.7 * sc);
+
+  // Reflejos especulares nítidos en el cristal (izquierda y hombro derecho)
+  targetCtx.strokeStyle = "rgba(218, 255, 232, 0.78)";
+  targetCtx.lineWidth = Math.max(1.0, 1.5 * sc);
+  targetCtx.beginPath();
+  targetCtx.moveTo(-5.4 * sc, -10.5 * sc);
+  targetCtx.quadraticCurveTo(-6.2 * sc, -2 * sc, -5.6 * sc, 8.8 * sc);
+  targetCtx.stroke();
+  targetCtx.strokeStyle = "rgba(255, 255, 255, 0.58)";
+  targetCtx.lineWidth = Math.max(0.7, 0.9 * sc);
+  targetCtx.beginPath();
+  targetCtx.moveTo(4.8 * sc, -10.2 * sc);
+  targetCtx.quadraticCurveTo(5.8 * sc, -6.5 * sc, 5.6 * sc, -3.5 * sc);
+  targetCtx.stroke();
+
+  targetCtx.restore();
+}
+
+function drawMaleIdleRum(targetCtx, idleImg, w, h, anchorX, sc, tSec, el, dur) {
+  // 4 fases suaves: sacar botella (0..0.85s), beber tragos lentos (0.85..dur-0.9s), guardar (dur-0.9..dur)
+  const pullRaw = el < 0.85 ? el / 0.85 : (el > dur - 0.9 ? Math.max(0, (dur - el) / 0.9) : 1);
+  const pull = pullRaw * pullRaw * (3 - 2 * pullRaw);
+  const actionT = Math.max(0, el - 0.8);
+  const swigPhase = Math.sin(actionT * 2.55);
+  const isSwigging = pull > 0.82 && swigPhase > 0.08;
+  const swigDepth = isSwigging ? Math.min(1, (swigPhase - 0.08) / 0.75) : 0;
+  const gulpBob = swigDepth > 0.35 ? Math.sin(actionT * 14) * 1.4 * sc * swigDepth : 0;
+
+  targetCtx.save();
+  targetCtx.translate(0, Math.sin(tSec * 2.1) * 0.85 * sc + gulpBob);
+  targetCtx.rotate((-0.025 - swigDepth * 0.085) * pull + Math.sin(tSec * 1.4) * 0.008);
+  targetCtx.imageSmoothingEnabled = true;
+  targetCtx.imageSmoothingQuality = "high";
+  targetCtx.drawImage(idleImg, -w * anchorX, -h, w, h);
+
+  targetCtx.lineJoin = "round";
+  targetCtx.lineCap = "round";
+
+  // Bolsillo de la casaca de donde saca la botella
+  const pockX = 14 * sc;
+  const pockY = -102 * sc;
+  const mouthX = 11 * sc;
+  const mouthY = -h * 0.77;
+  const holdX = 24 * sc;
+  const holdY = -h * 0.67;
+
+  const bx = pockX + (holdX + (mouthX - holdX) * swigDepth - pockX) * pull;
+  const by = pockY + (holdY + (mouthY - holdY) * swigDepth - pockY) * pull + Math.sin(pull * Math.PI) * -6 * sc;
+
+  // Manga derecha articulada y sombreada (casaca/camisa del capitán)
+  const shX = 16 * sc, shY = -h * 0.69;
+  const wrX = bx + 4 * sc - swigDepth * 3 * sc;
+  const wrY = by + 10 * sc - swigDepth * 14 * sc;
+  const elbX = 28 * sc + 8 * sc * pull;
+  const elbY = -h * 0.54 - 16 * sc * pull + swigDepth * 4 * sc;
+
+  const slvGrad = targetCtx.createLinearGradient(shX, shY, elbX + 6 * sc, wrY);
+  slvGrad.addColorStop(0, "#cfc5b6");
+  slvGrad.addColorStop(0.5, "#f5efe6");
+  slvGrad.addColorStop(1, "#ddd2c2");
+  targetCtx.strokeStyle = "#21120c";
+  targetCtx.lineWidth = Math.max(1.1, 1.4 * sc);
+  targetCtx.fillStyle = slvGrad;
+  targetCtx.beginPath();
+  targetCtx.moveTo(shX - 4 * sc, shY - 4 * sc);
+  targetCtx.quadraticCurveTo(elbX + 9 * sc, elbY - 4 * sc, wrX + 4.5 * sc, wrY + 2 * sc);
+  targetCtx.lineTo(wrX - 4.5 * sc, wrY + 2 * sc);
+  targetCtx.quadraticCurveTo(elbX - 6 * sc, elbY + 10 * sc, shX - 4 * sc, shY + 8 * sc);
+  targetCtx.closePath();
+  targetCtx.fill();
+  targetCtx.stroke();
+
+  // Puño doblado en la muñeca
+  targetCtx.fillStyle = "#fff8ee";
+  targetCtx.beginPath();
+  targetCtx.roundRect(wrX - 5.2 * sc, wrY - 2.6 * sc, 10.4 * sc, 4.6 * sc, 2 * sc);
+  targetCtx.fill();
+  targetCtx.stroke();
+
+  if (pull > 0.04) {
+    targetCtx.save();
+    targetCtx.translate(bx, by);
+    // Girar botella hacia la boca cuando da un trago
+    const rot = (0.35 * (1 - pull)) + (-0.25 * pull) + (-1.42 * swigDepth);
+    targetCtx.rotate(rot);
+    const bScale = (0.68 + 0.34 * pull) * 1.08;
+    targetCtx.scale(bScale, bScale);
+    drawRonAlmiranteBottle(targetCtx, sc);
+
+    // Mano del capitán agarrando el cuerpo/cuello de la botella
+    targetCtx.fillStyle = "#ebae8a";
+    targetCtx.strokeStyle = "#2b160d";
+    targetCtx.lineWidth = Math.max(1.0, 1.2 * sc);
+    targetCtx.beginPath();
+    targetCtx.roundRect(-2 * sc, -13 * sc, 10.5 * sc, 8.8 * sc, 3.2 * sc);
+    targetCtx.fill();
+    targetCtx.stroke();
+    targetCtx.strokeStyle = "#9c5e3f";
+    targetCtx.lineWidth = Math.max(0.7, 0.9 * sc);
+    for (let fi = 0; fi < 3; fi++) {
+      targetCtx.beginPath();
+      targetCtx.moveTo(-1 * sc, (-10.8 + fi * 2.2) * sc);
+      targetCtx.lineTo(7.4 * sc, (-10.8 + fi * 2.2) * sc);
+      targetCtx.stroke();
+    }
+    targetCtx.restore();
+
+    // Burbujas y vapor esmeralda/dorado al beber
+    if (swigDepth > 0.25) {
+      for (let i = 0; i < 3; i++) {
+        const p = (tSec * 1.45 + i * 0.33) % 1;
+        targetCtx.fillStyle = i % 2 === 0
+          ? `rgba(176, 255, 198, ${(0.9 * (1 - p)).toFixed(2)})`
+          : `rgba(255, 232, 148, ${(0.85 * (1 - p)).toFixed(2)})`;
+        targetCtx.beginPath();
+        targetCtx.arc(
+          mouthX + (4 + Math.sin(tSec * 7 + i * 2) * 5) * sc,
+          mouthY - (6 + p * 22) * sc,
+          (1.8 + (1 - p) * 1.9) * sc,
+          0, Math.PI * 2
+        );
+        targetCtx.fill();
+      }
+      // Pequeño "glup!" estilizado al tragar
+      if (swigDepth > 0.65 && Math.sin(actionT * 8) > 0.2) {
+        targetCtx.font = `bold ${Math.round(9.5 * sc)}px 'Courier New', monospace`;
+        targetCtx.textAlign = "left";
+        targetCtx.strokeStyle = "#1b0d06";
+        targetCtx.lineWidth = 2.6;
+        targetCtx.fillStyle = "#ffe896";
+        const gy = mouthY - 14 * sc - Math.sin(actionT * 6) * 3 * sc;
+        targetCtx.strokeText("glup!", mouthX + 12 * sc, gy);
+        targetCtx.fillText("glup!", mouthX + 12 * sc, gy);
+      }
+    }
+  }
+  targetCtx.restore();
+}
+
+function drawFemaleIdleMirror(targetCtx, idleImg, w, h, anchorX, sc, tSec, el, dur) {
+  // 4 fases suaves: sacar espejo dorado (0..0.85s), mirarse y tocarse el pelo (0.85..dur-0.9s), guardar (dur-0.9..dur)
+  const pullRaw = el < 0.85 ? el / 0.85 : (el > dur - 0.9 ? Math.max(0, (dur - el) / 0.9) : 1);
+  const pull = pullRaw * pullRaw * (3 - 2 * pullRaw);
+  const hairRaw = el < 1.0 ? Math.max(0, (el - 0.28) / 0.72) : (el > dur - 0.92 ? Math.max(0, (dur - 0.14 - el) / 0.78) : 1);
+  const hairPull = hairRaw * hairRaw * (3 - 2 * hairRaw);
+  const actionT = Math.max(0, el - 0.75);
+  const isTucking = el > dur - 0.92;
+
+  const bodySway = Math.sin(tSec * 1.75) * 0.017 * pull;
+  const breathY = Math.sin(tSec * 2.3) * 0.95 * sc;
+  targetCtx.save();
+  targetCtx.translate(0, breathY);
+  targetCtx.rotate(bodySway);
+  targetCtx.imageSmoothingEnabled = true;
+  targetCtx.imageSmoothingQuality = "high";
+  targetCtx.drawImage(idleImg, -w * anchorX, -h, w, h);
+
+  targetCtx.lineJoin = "round";
+  targetCtx.lineCap = "round";
+
+  // Bolsillo sutil en la cadera derecha de donde sale y vuelve el espejo
+  const pockX = 11 * sc;
+  const pockY = -h * 0.49;
+  if (pull < 0.96) {
+    targetCtx.save();
+    targetCtx.fillStyle = "rgba(38, 22, 18, 0.55)";
+    targetCtx.beginPath();
+    targetCtx.ellipse(pockX + 2 * sc, pockY + 3 * sc, 7.5 * sc, 2.8 * sc, 0.12, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.restore();
+  }
+
+  // 1. BRAZO DERECHO: saca el espejo dorado ornamentado en arco y lo sostiene frente al rostro
+  const arcOut = Math.sin(pull * Math.PI) * 10 * sc;
+  const mirHoldX = 35 * sc + Math.sin(actionT * 1.9) * 1.3 * sc;
+  const mirHoldY = -h * 0.805 + Math.sin(actionT * 2.4) * 2.1 * sc;
+  const mx = pockX + (mirHoldX - pockX) * pull + arcOut;
+  const my = pockY + (mirHoldY - pockY) * pull;
+
+  const rShX = 13 * sc, rShY = -h * 0.68;
+  const rWrX = mx - 1.5 * sc, rWrY = my + 18 * sc;
+  const rElbX = 24 * sc + 5.5 * sc * pull + arcOut * 0.35;
+  const rElbY = -h * 0.55 - 16 * sc * pull;
+
+  targetCtx.strokeStyle = "#261614";
+  targetCtx.lineWidth = Math.max(1.1, 1.35 * sc);
+  const sleeveRGrad = targetCtx.createLinearGradient(rShX, rShY, rElbX + 6 * sc, rWrY);
+  sleeveRGrad.addColorStop(0, "#d2c8ba");
+  sleeveRGrad.addColorStop(0.5, "#f8f3eb");
+  sleeveRGrad.addColorStop(1, "#ddd3c5");
+  targetCtx.fillStyle = sleeveRGrad;
+  targetCtx.beginPath();
+  targetCtx.moveTo(rShX - 4 * sc, rShY - 3 * sc);
+  targetCtx.quadraticCurveTo(rElbX + 7.5 * sc, rElbY - 5 * sc, rWrX + 4.2 * sc, rWrY + 1 * sc);
+  targetCtx.lineTo(rWrX - 4.6 * sc, rWrY + 1 * sc);
+  targetCtx.quadraticCurveTo(rElbX - 6 * sc, rElbY + 7.5 * sc, rShX - 5 * sc, rShY + 6 * sc);
+  targetCtx.closePath();
+  targetCtx.fill();
+  targetCtx.stroke();
+
+  // Puño de encaje blanco
+  targetCtx.fillStyle = "#fffaf2";
+  targetCtx.beginPath();
+  targetCtx.roundRect(rWrX - 5.4 * sc, rWrY - 2.6 * sc, 10.8 * sc, 4.6 * sc, 2 * sc);
+  targetCtx.fill();
+  targetCtx.stroke();
+
+  if (pull > 0.04) {
+    targetCtx.save();
+    targetCtx.translate(mx, my);
+    const mirRot = (-0.82 * (1 - pull)) + (isTucking ? 0.14 * (1 - pull) : 0) + Math.sin(actionT * 2.0) * 0.05 * pull;
+    targetCtx.rotate(mirRot);
+    const mirScale = 0.65 + 0.37 * pull;
+    targetCtx.scale(mirScale, mirScale);
+
+    // Mango dorado esculpido con pomo y anillo
+    const handleGrad = targetCtx.createLinearGradient(-3 * sc, 10 * sc, 3 * sc, 26 * sc);
+    handleGrad.addColorStop(0, "#ffe994");
+    handleGrad.addColorStop(0.5, "#d89c28");
+    handleGrad.addColorStop(1, "#8f5c10");
+    targetCtx.fillStyle = handleGrad;
+    targetCtx.beginPath();
+    targetCtx.roundRect(-2.8 * sc, 10.5 * sc, 5.6 * sc, 15.8 * sc, 2.6 * sc);
+    targetCtx.fill();
+    targetCtx.stroke();
+
+    targetCtx.fillStyle = "#ffdf76";
+    targetCtx.beginPath();
+    targetCtx.arc(0, 26.5 * sc, 3.5 * sc, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.stroke();
+
+    // Relieve superior rococó del marco dorado
+    const frameGrad = targetCtx.createLinearGradient(-12 * sc, -16 * sc, 12 * sc, 15 * sc);
+    frameGrad.addColorStop(0, "#fff4b8");
+    frameGrad.addColorStop(0.45, "#e6b136");
+    frameGrad.addColorStop(1, "#8f5e0f");
+    targetCtx.fillStyle = frameGrad;
+    targetCtx.beginPath();
+    targetCtx.arc(0, -15.2 * sc, 3.2 * sc, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.stroke();
+    targetCtx.beginPath();
+    targetCtx.ellipse(0, 0, 12.2 * sc, 15.2 * sc, -0.09, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.stroke();
+
+    // Perla rubí en la cresta y puntitos dorados del marco
+    targetCtx.fillStyle = "#d92b4b";
+    targetCtx.beginPath();
+    targetCtx.arc(0, -15.4 * sc, 1.5 * sc, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    // Cristal reflectante con reflejo suave de su cara y cabello pelirrojo
+    const glassGrad = targetCtx.createLinearGradient(-9 * sc, -12 * sc, 9 * sc, 12 * sc);
+    glassGrad.addColorStop(0, "#e6fbff");
+    glassGrad.addColorStop(0.48, "#93ddf6");
+    glassGrad.addColorStop(1, "#559fc7");
+    targetCtx.fillStyle = glassGrad;
+    targetCtx.beginPath();
+    targetCtx.ellipse(0, 0, 8.8 * sc, 11.6 * sc, -0.09, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    targetCtx.save();
+    targetCtx.beginPath();
+    targetCtx.ellipse(0, 0, 8.6 * sc, 11.4 * sc, -0.09, 0, Math.PI * 2);
+    targetCtx.clip();
+    // Reflejo de melena pelirroja
+    targetCtx.fillStyle = "rgba(176, 62, 26, 0.5)";
+    targetCtx.beginPath();
+    targetCtx.ellipse(-1.4 * sc, 1.6 * sc, 6.2 * sc, 7.2 * sc, -0.08, 0, Math.PI * 2);
+    targetCtx.fill();
+    // Reflejo cálido de rostro
+    targetCtx.fillStyle = "rgba(250, 206, 178, 0.62)";
+    targetCtx.beginPath();
+    targetCtx.ellipse(-1.2 * sc, 1.4 * sc, 4.1 * sc, 5.1 * sc, -0.08, 0, Math.PI * 2);
+    targetCtx.fill();
+    // Destello diagonal deslizante sobre el cristal
+    const glintShift = ((tSec * 1.15) % 1) * 26 * sc - 13 * sc;
+    targetCtx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+    targetCtx.lineWidth = Math.max(1.5, 2.3 * sc);
+    targetCtx.beginPath();
+    targetCtx.moveTo(-11 * sc, -3 * sc + glintShift);
+    targetCtx.lineTo(11 * sc, -12 * sc + glintShift);
+    targetCtx.stroke();
+    targetCtx.restore();
+
+    // Mano derecha sujetando el mango con pulgar y dedos definidos
+    targetCtx.fillStyle = "#f4c2a4";
+    targetCtx.strokeStyle = "#2b1610";
+    targetCtx.lineWidth = Math.max(1.0, 1.2 * sc);
+    targetCtx.beginPath();
+    targetCtx.roundRect(-5.2 * sc, 14.5 * sc, 10.4 * sc, 8.4 * sc, 3.2 * sc);
+    targetCtx.fill();
+    targetCtx.stroke();
+    targetCtx.strokeStyle = "#a66d50";
+    targetCtx.lineWidth = Math.max(0.75, 0.9 * sc);
+    for (let fi = 0; fi < 3; fi++) {
+      targetCtx.beginPath();
+      targetCtx.moveTo(-4.4 * sc, (16.7 + fi * 2.1) * sc);
+      targetCtx.lineTo(4.4 * sc, (16.7 + fi * 2.1) * sc);
+      targetCtx.stroke();
+    }
+    targetCtx.restore();
+  }
+
+  // 2. BRAZO IZQUIERDO: se lleva la mano a la sien y se acaricia/coloca los mechones pelirrojos
+  const strokeCycle = (actionT * 0.72) % 1;
+  const strokeDown = strokeCycle < 0.65
+    ? (strokeCycle / 0.65)
+    : (1 - (strokeCycle - 0.65) / 0.35);
+  const strokeEase = strokeDown * strokeDown * (3 - 2 * strokeDown);
+  const curlWave = Math.sin(strokeEase * Math.PI);
+  const restHX = -15 * sc, restHY = -h * 0.49;
+  const activeHX = -10.5 * sc - curlWave * 7.2 * sc;
+  const activeHY = -h * 0.865 + strokeEase * (h * 0.165);
+  const handX = restHX + (activeHX - restHX) * hairPull;
+  const handY = restHY + (activeHY - restHY) * hairPull;
+
+  // Mechones pelirrojos ondulados levantándose suavemente al pasar los dedos
+  if (hairPull > 0.45) {
+    targetCtx.save();
+    targetCtx.strokeStyle = "rgba(186, 68, 28, 0.92)";
+    targetCtx.lineWidth = Math.max(1.8, 2.5 * sc);
+    targetCtx.beginPath();
+    targetCtx.moveTo(-7.5 * sc, -h * 0.85);
+    targetCtx.bezierCurveTo(
+      handX - 4 * sc, handY - 2 * sc,
+      handX - 6 * sc - curlWave * 4 * sc, handY + 14 * sc,
+      -13 * sc - curlWave * 6 * sc, -h * 0.63
+    );
+    targetCtx.stroke();
+    // Brillo cobrizo cálido sobre el mechón
+    targetCtx.strokeStyle = "rgba(255, 168, 92, 0.82)";
+    targetCtx.lineWidth = Math.max(0.9, 1.3 * sc);
+    targetCtx.beginPath();
+    targetCtx.moveTo(-6 * sc, -h * 0.835);
+    targetCtx.quadraticCurveTo(handX - 1 * sc, handY + 4 * sc, -10.5 * sc - curlWave * 4 * sc, -h * 0.65);
+    targetCtx.stroke();
+    targetCtx.restore();
+  }
+
+  // Manga izquierda articulada y sombreada
+  const lShX = -12 * sc, lShY = -h * 0.68;
+  const lElbX = -27 * sc - curlWave * 4 * sc;
+  const lElbY = -h * 0.60 - 16 * sc * hairPull + strokeEase * 9 * sc * hairPull;
+  targetCtx.strokeStyle = "#261614";
+  targetCtx.lineWidth = Math.max(1.1, 1.35 * sc);
+  const sleeveLGrad = targetCtx.createLinearGradient(lShX, lShY, lElbX, handY);
+  sleeveLGrad.addColorStop(0, "#cfc5b8");
+  sleeveLGrad.addColorStop(0.5, "#f8f3eb");
+  sleeveLGrad.addColorStop(1, "#ddd3c5");
+  targetCtx.fillStyle = sleeveLGrad;
+  targetCtx.beginPath();
+  targetCtx.moveTo(lShX + 2 * sc, lShY - 3 * sc);
+  targetCtx.quadraticCurveTo(lElbX - 6.5 * sc, lElbY - 3 * sc, handX - 4 * sc, handY + 3 * sc);
+  targetCtx.lineTo(handX + 4 * sc, handY + 8 * sc);
+  targetCtx.quadraticCurveTo(lElbX + 7 * sc, lElbY + 8 * sc, lShX + 4 * sc, lShY + 6 * sc);
+  targetCtx.closePath();
+  targetCtx.fill();
+  targetCtx.stroke();
+
+  // Puño de encaje y mano delicada con dedos curvados acariciando el cabello
+  if (hairPull > 0.05) {
+    targetCtx.save();
+    targetCtx.translate(handX, handY);
+    targetCtx.rotate(-0.42 + strokeEase * 0.32);
+    targetCtx.fillStyle = "#fffaf2";
+    targetCtx.beginPath();
+    targetCtx.roundRect(-5.2 * sc, 3.6 * sc, 9.6 * sc, 3.6 * sc, 1.8 * sc);
+    targetCtx.fill();
+    targetCtx.stroke();
+
+    // Palma
+    targetCtx.fillStyle = "#f4c2a4";
+    targetCtx.beginPath();
+    targetCtx.roundRect(-4.6 * sc, -3.8 * sc, 8.8 * sc, 8.2 * sc, 3.2 * sc);
+    targetCtx.fill();
+    targetCtx.stroke();
+
+    // Dedos finos peinando el mechón
+    for (let fi = 0; fi < 3; fi++) {
+      targetCtx.beginPath();
+      targetCtx.moveTo((1.5 + fi * 1.1) * sc, (-3.2 + fi * 1.8) * sc);
+      targetCtx.quadraticCurveTo((6.5 + curlWave * 1.2) * sc, (-4.2 + fi * 2.2) * sc, (8.2 + curlWave * 1.4) * sc, (-0.8 + fi * 2.5) * sc);
+      targetCtx.stroke();
+    }
+    targetCtx.restore();
+  }
+
+  // Destellos dorados en el espejo y el cabello
+  if (pull > 0.8 && Math.sin(tSec * 4.8) > 0.2) {
+    targetCtx.fillStyle = "#fff9c4";
+    const sx = mx + 9 * sc, sy = my - 13 * sc;
+    targetCtx.fillRect(Math.round(sx - 3.2 * sc), Math.round(sy - 0.8 * sc), Math.round(6.4 * sc), Math.round(1.6 * sc));
+    targetCtx.fillRect(Math.round(sx - 0.8 * sc), Math.round(sy - 3.2 * sc), Math.round(1.6 * sc), Math.round(6.4 * sc));
+    targetCtx.fillStyle = "rgba(255, 224, 155, 0.9)";
+    const hx = handX - 5 * sc, hy = handY - 2 * sc;
+    targetCtx.fillRect(Math.round(hx - 2.4 * sc), Math.round(hy - 0.7 * sc), Math.round(4.8 * sc), Math.round(1.4 * sc));
+    targetCtx.fillRect(Math.round(hx - 0.7 * sc), Math.round(hy - 2.4 * sc), Math.round(1.4 * sc), Math.round(4.8 * sc));
+  }
+  targetCtx.restore();
+}
+
 function drawPirateSprite(c) {
   const meta = SPRITE_META[c.id];
   const sc = scaleForY(c.y);
@@ -339,28 +827,52 @@ function drawPirateSprite(c) {
   ctx.fill();
   ctx.restore();
 
-  const sobJitterX = (c.sobTimer > 0 || isFallen) ? Math.sin(tick * 1.45) * 2.2 : 0;
+  const isDrinkingRum = c.id === "male" && (c.rumDrinkTimer || 0) > 0;
+  const sobJitterX = (c.sobTimer > 0 || (isFallen && !c.rumFaintActive)) ? Math.sin(tick * 1.45) * 2.2 : 0;
   const hopY = c.hitHop > 0 ? -Math.sin((c.hitHop / 0.35) * Math.PI) * 20 : 0;
   const hearHop = c.hearBounce > 0 ? -Math.sin((c.hearBounce / 0.24) * Math.PI) * 3.5 : 0;
-  const idleBreath = (!isWalking && !isKicking && !isFallen) ? Math.sin(tick * 0.055 + (c.id === "male" ? 1.5 : 0)) * 0.9 : 0;
+  const idleBreath = (!isWalking && !isKicking && !isFallen && !isDrinkingRum) ? Math.sin(tick * 0.055 + (c.id === "male" ? 1.5 : 0)) * 0.9 : 0;
+  const rumBob = isDrinkingRum ? -Math.abs(Math.sin(tick * 0.25)) * 3.2 * sc : 0;
 
   ctx.save();
-  ctx.translate(Math.round(c.x + sobJitterX), Math.round(c.y + hopY + hearHop + idleBreath));
+  ctx.translate(Math.round(c.x + sobJitterX), Math.round(c.y + hopY + hearHop + idleBreath + rumBob));
 
   if (isFallen && images.maleFallen.complete && images.maleFallen.naturalWidth > 0) {
     const w = meta.fallenW * sc;
     const h = meta.fallenH * sc;
-    // Si la pirata le pateó desde la izquierda, volteamos para mirar hacia ella o dejamos orientación natural
     ctx.drawImage(images.maleFallen, -w * meta.fallenAnchorX, -h + 6 * sc, w, h);
+    if (c.rumFaintActive) {
+      // Estrellas de mareo girando sobre la cabeza al desmayarse por el ron
+      for (let i = 0; i < 3; i++) {
+        const a = tick * 0.14 + i * ((Math.PI * 2) / 3);
+        const sx = Math.cos(a) * 28 * sc;
+        const sy = -h * 0.62 + Math.sin(a) * 8 * sc;
+        ctx.fillStyle = i % 2 === 0 ? "#ffe066" : "#a8ff7a";
+        ctx.beginPath();
+        ctx.arc(sx, sy, 4.2 * sc, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.font = `bold ${Math.round(14 * sc)}px 'Courier New', monospace`;
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffe680";
+      ctx.strokeStyle = "#1a0e06";
+      ctx.lineWidth = 3;
+      const hy = -h * 0.78 - Math.abs(Math.sin(tick * 0.08)) * 8 * sc;
+      ctx.strokeText("Hic!", 10 * sc, hy);
+      ctx.fillText("Hic!", 10 * sc, hy);
+    }
     ctx.restore();
     return;
   }
 
   if (c.facing === -1) ctx.scale(-1, 1);
+  if (isDrinkingRum) {
+    ctx.rotate(-0.14 + Math.sin(tick * 0.25) * 0.04);
+  }
 
   // Pequeño efecto de estiramiento/reincorporación al levantarse del suelo
   if (isRecovering) {
-    const p = 1 - c.recoverTimer / 0.45; // 0 -> 1
+    const p = 1 - c.recoverTimer / 0.55; // 0 -> 1
     const scaleY = 0.72 + p * 0.28;
     const scaleX = 1.12 - p * 0.12;
     ctx.scale(scaleX, scaleY);
@@ -504,251 +1016,10 @@ function drawPirateSprite(c) {
           ctx.stroke();
         }
         ctx.restore();
+      } else if (c.id === "male" && !isDrinkingRum && maleIdleMode === "rum" && state.taken.botella_ron) {
+        drawMaleIdleRum(ctx, idleImg, w, h, meta.idleAnchorX, sc, tSec, maleIdleElapsed, MALE_IDLE_DUR);
       } else if (c.id === "female" && femaleIdleMode === "mirror") {
-        // === PIRATA SACA EL ESPEJO DEL BOLSILLO, LO SOSTIENE CON UNA MANO, SE PEINA CON LA OTRA Y LO GUARDA ===
-        const dur = FEMALE_IDLE_DUR;
-        const el = femaleIdleElapsed;
-        // 4 fases suaves: sacar espejo del bolsillo (0..0.9s), sostener+peinarse (0.9..dur-0.95s), guardar en bolsillo (dur-0.95..dur)
-        const pullRaw = el < 0.90 ? el / 0.90 : (el > dur - 0.90 ? Math.max(0, (dur - el) / 0.90) : 1);
-        const pull = pullRaw * pullRaw * (3 - 2 * pullRaw); // smoothstep suave
-        const combRaw = el < 1.05 ? Math.max(0, (el - 0.32) / 0.73) : (el > dur - 0.95 ? Math.max(0, (dur - 0.15 - el) / 0.80) : 1);
-        const combPull = combRaw * combRaw * (3 - 2 * combRaw);
-        const actionT = Math.max(0, el - 0.80);
-        const isTucking = el > dur - 0.95;
-
-        const bodySway = Math.sin(tSec * 1.85) * 0.018 * pull;
-        const breathY = Math.sin(tSec * 2.4) * 1.0 * sc;
-        ctx.save();
-        ctx.translate(0, breathY);
-        ctx.rotate(bodySway);
-        ctx.drawImage(idleImg, -w * meta.idleAnchorX, -h, w, h);
-
-        ctx.lineJoin = "round";
-        ctx.lineCap = "round";
-
-        // Bolsillo sutil en la cadera derecha de donde sale y vuelve el espejo
-        const pockX = 11 * sc;
-        const pockY = -101 * sc;
-        if (pull < 0.96) {
-          ctx.save();
-          ctx.fillStyle = "rgba(38, 22, 18, 0.55)";
-          ctx.beginPath();
-          ctx.ellipse(pockX + 2 * sc, pockY + 3 * sc, 7.5 * sc, 2.8 * sc, 0.12, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // 1. BRAZO DERECHO: saca el espejo del bolsillo en arco elegante y lo sostiene estable frente a la cara
-        const arcOut = Math.sin(pull * Math.PI) * 10 * sc;
-        const mirHoldX = 34 * sc + Math.sin(actionT * 1.9) * 1.2 * sc;
-        const mirHoldY = -167 * sc + Math.sin(actionT * 2.5) * 2.0 * sc;
-        const mx = pockX + (mirHoldX - pockX) * pull + arcOut;
-        const my = pockY + (mirHoldY - pockY) * pull;
-
-        // Articulación hombro -> codo -> muñeca con manga blanca abullonada sombreada y puño de encaje
-        const rShX = 13 * sc, rShY = -142 * sc;
-        const rWrX = mx - 1.5 * sc, rWrY = my + 17 * sc;
-        const rElbX = 24 * sc + 5 * sc * pull + arcOut * 0.35;
-        const rElbY = -114 * sc - 16 * sc * pull;
-
-        ctx.strokeStyle = "#261614";
-        ctx.lineWidth = Math.max(1.1, 1.3 * sc);
-        const sleeveRGrad = ctx.createLinearGradient(rShX, rShY, rElbX + 6 * sc, rWrY);
-        sleeveRGrad.addColorStop(0, "#d2c8ba");
-        sleeveRGrad.addColorStop(0.5, "#f5f0e8");
-        sleeveRGrad.addColorStop(1, "#ded5c8");
-        ctx.fillStyle = sleeveRGrad;
-        ctx.beginPath();
-        ctx.moveTo(rShX - 4 * sc, rShY - 3 * sc);
-        ctx.quadraticCurveTo(rElbX + 7 * sc, rElbY - 5 * sc, rWrX + 4 * sc, rWrY + 1 * sc);
-        ctx.lineTo(rWrX - 4.5 * sc, rWrY + 1 * sc);
-        ctx.quadraticCurveTo(rElbX - 6 * sc, rElbY + 7 * sc, rShX - 5 * sc, rShY + 6 * sc);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        // Puño con volante claro en la muñeca
-        ctx.fillStyle = "#fffaf2";
-        ctx.beginPath();
-        ctx.roundRect(rWrX - 5.2 * sc, rWrY - 2.5 * sc, 10.4 * sc, 4.4 * sc, 2 * sc);
-        ctx.fill();
-        ctx.stroke();
-
-        // Espejo de mano dorado ornamentado + mano con dedos sosteniendo el mango
-        if (pull > 0.04) {
-          ctx.save();
-          ctx.translate(mx, my);
-          const mirRot = (-0.82 * (1 - pull)) + (isTucking ? 0.14 * (1 - pull) : 0) + Math.sin(actionT * 2.0) * 0.055 * pull;
-          ctx.rotate(mirRot);
-          const mirScale = 0.62 + 0.38 * pull;
-          ctx.scale(mirScale, mirScale);
-
-          // Mango ornamentado dorado del espejo
-          const handleGrad = ctx.createLinearGradient(-3 * sc, 10 * sc, 3 * sc, 24 * sc);
-          handleGrad.addColorStop(0, "#ffe17d");
-          handleGrad.addColorStop(0.5, "#d99d2b");
-          handleGrad.addColorStop(1, "#9a6614");
-          ctx.fillStyle = handleGrad;
-          ctx.beginPath();
-          ctx.roundRect(-2.8 * sc, 10 * sc, 5.6 * sc, 15.5 * sc, 2.5 * sc);
-          ctx.fill();
-          ctx.stroke();
-
-          // Pomo inferior del mango
-          ctx.fillStyle = "#f7d469";
-          ctx.beginPath();
-          ctx.arc(0, 25.5 * sc, 3.2 * sc, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // Marco ovalado dorado con relieve
-          const frameGrad = ctx.createLinearGradient(-11 * sc, -14 * sc, 11 * sc, 14 * sc);
-          frameGrad.addColorStop(0, "#fff0a6");
-          frameGrad.addColorStop(0.45, "#e8b43c");
-          frameGrad.addColorStop(1, "#9c6712");
-          ctx.fillStyle = frameGrad;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 11.4 * sc, 14.2 * sc, -0.1, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // Cristal reflectante con degradado azul cielo y silueta sutil
-          const glassGrad = ctx.createLinearGradient(-8 * sc, -11 * sc, 8 * sc, 11 * sc);
-          glassGrad.addColorStop(0, "#dcf8ff");
-          glassGrad.addColorStop(0.45, "#8ed8f4");
-          glassGrad.addColorStop(1, "#5ca6cc");
-          ctx.fillStyle = glassGrad;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 8.2 * sc, 10.8 * sc, -0.1, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Pequeño reflejo cálido de la cara en el espejo
-          ctx.fillStyle = "rgba(244, 198, 166, 0.42)";
-          ctx.beginPath();
-          ctx.ellipse(-1.2 * sc, 1.5 * sc, 4.2 * sc, 5.4 * sc, -0.1, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Destello diagonal deslizante sobre el cristal
-          ctx.save();
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 8.0 * sc, 10.6 * sc, -0.1, 0, Math.PI * 2);
-          ctx.clip();
-          const glintShift = ((tSec * 1.25) % 1) * 24 * sc - 12 * sc;
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.88)";
-          ctx.lineWidth = Math.max(1.5, 2.2 * sc);
-          ctx.beginPath();
-          ctx.moveTo(-10 * sc, -3 * sc + glintShift);
-          ctx.lineTo(10 * sc, -11 * sc + glintShift);
-          ctx.stroke();
-          ctx.restore();
-
-          // Mano derecha con pulgar y dedos cerrados sujetando con firmeza el mango del espejo
-          ctx.fillStyle = "#f2bfa0";
-          ctx.beginPath();
-          ctx.roundRect(-5.2 * sc, 14.2 * sc, 10.4 * sc, 8.2 * sc, 3.2 * sc);
-          ctx.fill();
-          ctx.stroke();
-          // Líneas suaves de nudillos/dedos alrededor del mango
-          ctx.strokeStyle = "#a66d50";
-          ctx.lineWidth = Math.max(0.8, 0.9 * sc);
-          for (let fi = 0; fi < 3; fi++) {
-            ctx.beginPath();
-            ctx.moveTo(-4.4 * sc, (16.4 + fi * 2.1) * sc);
-            ctx.lineTo(4.4 * sc, (16.4 + fi * 2.1) * sc);
-            ctx.stroke();
-          }
-          ctx.restore();
-        }
-
-        // 2. BRAZO IZQUIERDO: peina la melena pelirroja con pasadas largas, suaves y naturales
-        const combCycle = (actionT * 0.78) % 1;
-        const strokeDown = combCycle < 0.68
-          ? (combCycle / 0.68)
-          : (1 - (combCycle - 0.68) / 0.32);
-        const combEase = strokeDown * strokeDown * (3 - 2 * strokeDown);
-        const hairSweepOut = Math.sin(combEase * Math.PI) * 6.5 * sc;
-        const restCombX = -15 * sc, restCombY = -102 * sc;
-        const activeCombX = -11 * sc - hairSweepOut;
-        const activeCombY = -176 * sc + combEase * 35 * sc;
-        const combX = restCombX + (activeCombX - restCombX) * combPull;
-        const combY = restCombY + (activeCombY - restCombY) * combPull;
-
-        // Mechones de pelo pelirrojo ligeramente levantados al paso del peine
-        if (combPull > 0.55) {
-          ctx.save();
-          ctx.strokeStyle = "rgba(182, 74, 34, 0.85)";
-          ctx.lineWidth = Math.max(1.4, 2.0 * sc);
-          ctx.beginPath();
-          ctx.moveTo(-8 * sc, -172 * sc);
-          ctx.quadraticCurveTo(combX - 3 * sc, combY + 2 * sc, -13 * sc - hairSweepOut * 0.65, -134 * sc);
-          ctx.stroke();
-          ctx.strokeStyle = "rgba(235, 132, 68, 0.72)";
-          ctx.lineWidth = Math.max(1.0, 1.3 * sc);
-          ctx.beginPath();
-          ctx.moveTo(-6 * sc, -168 * sc);
-          ctx.quadraticCurveTo(combX, combY + 4 * sc, -10 * sc - hairSweepOut * 0.45, -136 * sc);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // Manga izquierda articulada y sombreada
-        const lShX = -12 * sc, lShY = -141 * sc;
-        const lElbX = -27 * sc - hairSweepOut * 0.35;
-        const lElbY = -124 * sc - 16 * sc * combPull + combEase * 9 * sc * combPull;
-        ctx.strokeStyle = "#261614";
-        ctx.lineWidth = Math.max(1.1, 1.3 * sc);
-        const sleeveLGrad = ctx.createLinearGradient(lShX, lShY, lElbX, combY);
-        sleeveLGrad.addColorStop(0, "#cfc5b8");
-        sleeveLGrad.addColorStop(0.5, "#f4efe7");
-        sleeveLGrad.addColorStop(1, "#dfd6c9");
-        ctx.fillStyle = sleeveLGrad;
-        ctx.beginPath();
-        ctx.moveTo(lShX + 2 * sc, lShY - 3 * sc);
-        ctx.quadraticCurveTo(lElbX - 6 * sc, lElbY - 3 * sc, combX - 4 * sc, combY + 2 * sc);
-        ctx.lineTo(combX + 4 * sc, combY + 7 * sc);
-        ctx.quadraticCurveTo(lElbX + 7 * sc, lElbY + 8 * sc, lShX + 4 * sc, lShY + 6 * sc);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Peine de carey/madera con púas finas y mano izquierda sujetándolo
-        if (combPull > 0.05) {
-          ctx.save();
-          ctx.translate(combX, combY);
-          ctx.rotate(-0.55 + combEase * 0.42);
-          // Lomo redondeado del peine
-          const combGrad = ctx.createLinearGradient(-9 * sc, -4 * sc, 9 * sc, 2 * sc);
-          combGrad.addColorStop(0, "#e39b42");
-          combGrad.addColorStop(0.5, "#a85c1b");
-          combGrad.addColorStop(1, "#6b360d");
-          ctx.fillStyle = combGrad;
-          ctx.beginPath();
-          ctx.roundRect(-9 * sc, -3.4 * sc, 18 * sc, 4.4 * sc, 2 * sc);
-          ctx.fill();
-          ctx.stroke();
-          // Púas detalladas
-          ctx.fillStyle = "#f4cb84";
-          for (let ti = 0; ti < 7; ti++) {
-            ctx.fillRect(Math.round((-7.2 + ti * 2.3) * sc), Math.round(1 * sc), Math.round(1.3 * sc), Math.round(5.0 * sc));
-          }
-          // Mano sujetando el peine
-          ctx.fillStyle = "#f2bfa0";
-          ctx.beginPath();
-          ctx.roundRect(-10 * sc, -4.5 * sc, 8.2 * sc, 7.2 * sc, 2.8 * sc);
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // Chispas suaves de brillo en el espejo y en el cabello recién peinado
-        if (pull > 0.8 && Math.sin(tSec * 5.2) > 0.25) {
-          ctx.fillStyle = "#fff8bd";
-          const sx = mx + 8 * sc, sy = my - 13 * sc;
-          ctx.fillRect(Math.round(sx - 3 * sc), Math.round(sy - 0.8 * sc), Math.round(6 * sc), Math.round(1.7 * sc));
-          ctx.fillRect(Math.round(sx - 0.8 * sc), Math.round(sy - 3 * sc), Math.round(1.7 * sc), Math.round(6 * sc));
-          ctx.fillStyle = "rgba(255, 224, 155, 0.88)";
-          ctx.fillRect(Math.round(combX + 6 * sc), Math.round(combY + 4 * sc), Math.round(4 * sc), Math.round(1.5 * sc));
-        }
-        ctx.restore();
+        drawFemaleIdleMirror(ctx, idleImg, w, h, meta.idleAnchorX, sc, tSec, femaleIdleElapsed, FEMALE_IDLE_DUR);
       } else if (c.id === "female" && femaleIdleMode === "nails") {
         // === PIRATA SACA UNA LIMA DE UÑAS DEL BOLSILLO Y SE LIMA LAS UÑAS (MEJORA GRÁFICA v15) ===
         const dur = FEMALE_IDLE_DUR;
@@ -859,6 +1130,22 @@ function drawPirateSprite(c) {
     }
   }
 
+  if (isDrinkingRum) {
+    ctx.save();
+    ctx.translate(12 * sc, -meta.idleH * sc * 0.77);
+    ctx.rotate(-0.95 - Math.abs(Math.sin(tick * 0.25)) * 0.25);
+    ctx.scale(1.06, 1.06);
+    drawRonAlmiranteBottle(ctx, sc);
+    ctx.restore();
+    for (let i = 0; i < 3; i++) {
+      const p = (tick * 0.08 + i * 0.33) % 1;
+      ctx.fillStyle = `rgba(170, 255, 195, ${(1 - p).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc((10 + Math.sin(tick * 0.2 + i) * 7) * sc, (-meta.idleH * sc * 0.84 - p * 22 * sc), (2.2 + (1 - p) * 1.6) * sc, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
   ctx.restore();
 }
 
@@ -887,6 +1174,31 @@ function drawActivePourataCrewSprite(c) {
   ctx.restore();
 }
 
+function computeCrewMotion(c, isWalking, sc, seed = 0) {
+  if (isWalking) {
+    const phase = (c.strideDist || 0) * 0.135;
+    const s = Math.sin(phase);
+    const arc = Math.abs(s);
+    return {
+      dx: Math.cos(phase) * 1.4 * sc,
+      dy: -arc * 6.8 * sc,
+      rot: s * 0.062,
+      sx: 1 + (0.5 - arc) * 0.055,
+      sy: 1 - (0.5 - arc) * 0.055,
+      shadowScale: 1 - arc * 0.14
+    };
+  }
+  const breath = Math.sin(tick * 0.055 + seed);
+  return {
+    dx: 0,
+    dy: breath * 0.6 * sc,
+    rot: Math.sin(tick * 0.025 + seed) * 0.012,
+    sx: 1 - breath * 0.008,
+    sy: 1 + breath * 0.012,
+    shadowScale: 1
+  };
+}
+
 function drawActivePirartiCrewSprite(c) {
   const img = (images.pirartiIdle && images.pirartiIdle.complete && images.pirartiIdle.naturalWidth > 0)
     ? images.pirartiIdle
@@ -898,26 +1210,22 @@ function drawActivePirartiCrewSprite(c) {
   const isWalking = c.moving && c.speedCur > 14;
   const isEating = (c.eatTimer || 0) > 0;
   const chompPhase = isEating ? Math.sin(tick * 0.36) : 0;
-  const bob = isEating
-    ? Math.abs(chompPhase) * 3.4 * sc
-    : isWalking
-      ? -Math.abs(Math.sin(c.strideDist * 0.14)) * 5.2 * sc
-      : Math.sin(tick * 0.06 + 1.1) * 1.1;
-  const tilt = isEating
-    ? 0.09 + chompPhase * 0.05
-    : isWalking
-      ? Math.sin(c.strideDist * 0.14) * 0.05
-      : 0;
+  const mot = computeCrewMotion(c, isWalking, sc, 1.1);
+  const dx = isEating ? 0 : mot.dx;
+  const dy = isEating ? Math.abs(chompPhase) * 3.4 * sc : mot.dy;
+  const tilt = isEating ? 0.09 + chompPhase * 0.05 : mot.rot;
+  const sx = isEating ? 1 : mot.sx;
+  const sy = isEating ? 1 : mot.sy;
 
   ctx.save();
-  ctx.fillStyle = "rgba(25, 12, 5, 0.42)";
+  ctx.fillStyle = "rgba(25, 12, 5, 0.44)";
   ctx.beginPath();
-  ctx.ellipse(c.x, c.y - 2, 24 * sc, 7.5 * sc, 0, 0, Math.PI * 2);
+  ctx.ellipse(c.x + dx * 0.3, c.y - 2, 27 * sc * mot.shadowScale, 8 * sc * mot.shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.translate(Math.round(c.x), Math.round(c.y + bob));
+  ctx.translate(Math.round(c.x + dx), Math.round(c.y + dy));
   if (tilt) ctx.rotate(tilt);
-  if (c.facing === -1) ctx.scale(-1, 1);
+  ctx.scale((c.facing === -1 ? -1 : 1) * sx, sy);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, -w * 0.5, -h, w, h);
@@ -973,26 +1281,22 @@ function drawActiveCesarCrewSprite(c) {
   const isWalking = c.moving && c.speedCur > 14;
   const isDrinking = (c.drinkTimer || 0) > 0;
   const gulpPhase = isDrinking ? Math.sin(tick * 0.28) : 0;
-  const bob = isDrinking
-    ? -Math.abs(gulpPhase) * 3.5 * sc
-    : isWalking
-      ? -Math.abs(Math.sin(c.strideDist * 0.14)) * 5.2 * sc
-      : Math.sin(tick * 0.055 + 0.5) * 1.1;
-  const tilt = isDrinking
-    ? -0.11 + gulpPhase * 0.05
-    : isWalking
-      ? Math.sin(c.strideDist * 0.14) * 0.05
-      : 0;
+  const mot = computeCrewMotion(c, isWalking, sc, 0.5);
+  const dx = isDrinking ? 0 : mot.dx;
+  const dy = isDrinking ? -Math.abs(gulpPhase) * 3.5 * sc : mot.dy;
+  const tilt = isDrinking ? -0.11 + gulpPhase * 0.05 : mot.rot;
+  const sx = isDrinking ? 1 : mot.sx;
+  const sy = isDrinking ? 1 : mot.sy;
 
   ctx.save();
-  ctx.fillStyle = "rgba(25, 12, 5, 0.42)";
+  ctx.fillStyle = "rgba(25, 12, 5, 0.44)";
   ctx.beginPath();
-  ctx.ellipse(c.x, c.y - 2, 24 * sc, 7.5 * sc, 0, 0, Math.PI * 2);
+  ctx.ellipse(c.x + dx * 0.3, c.y - 2, 27 * sc * mot.shadowScale, 8 * sc * mot.shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.translate(Math.round(c.x), Math.round(c.y + bob));
+  ctx.translate(Math.round(c.x + dx), Math.round(c.y + dy));
   if (tilt) ctx.rotate(tilt);
-  if (c.facing === -1) ctx.scale(-1, 1);
+  ctx.scale((c.facing === -1 ? -1 : 1) * sx, sy);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, -w * 0.5, -h, w, h);
@@ -1049,22 +1353,22 @@ function drawActiveSwordMasterCrewSprite(c) {
   const h = SWORD_MASTER_NPC.idleH * sc;
   const isWalking = c.moving && c.speedCur > 14;
   const isPlaying = (c.boardGameTimer || 0) > 0;
-  const bob = isPlaying
-    ? -Math.abs(Math.sin(tick * 0.25)) * 4 * sc
-    : isWalking
-      ? -Math.abs(Math.sin(c.strideDist * 0.14)) * 5.2 * sc
-      : Math.sin(tick * 0.06 + 0.6) * 1.1;
-  const tilt = isWalking ? Math.sin(c.strideDist * 0.14) * 0.045 : 0;
+  const mot = computeCrewMotion(c, isWalking, sc, 0.6);
+  const dx = isPlaying ? 0 : mot.dx;
+  const dy = isPlaying ? -Math.abs(Math.sin(tick * 0.25)) * 4 * sc : mot.dy;
+  const tilt = isPlaying ? 0 : mot.rot;
+  const sx = isPlaying ? 1 : mot.sx;
+  const sy = isPlaying ? 1 : mot.sy;
 
   ctx.save();
   ctx.fillStyle = "rgba(25, 12, 5, 0.44)";
   ctx.beginPath();
-  ctx.ellipse(c.x, c.y - 2, 28 * sc, 8 * sc, 0, 0, Math.PI * 2);
+  ctx.ellipse(c.x + dx * 0.3, c.y - 2, 30 * sc * mot.shadowScale, 8.5 * sc * mot.shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.translate(Math.round(c.x), Math.round(c.y + bob));
+  ctx.translate(Math.round(c.x + dx), Math.round(c.y + dy));
   if (tilt) ctx.rotate(tilt);
-  if (c.facing === -1) ctx.scale(-1, 1);
+  ctx.scale((c.facing === -1 ? -1 : 1) * sx, sy);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, -w * 0.5, -h, w, h);
@@ -1488,7 +1792,7 @@ function drawActivePacoCrewSprite(c) {
   const isWalking = c.moving && c.speedCur > 14;
   const t = tick * 0.08;
 
-  let dx = 0, dy = 0, rot = 0, sx = 1, sy = 1;
+  let dx = 0, dy = 0, rot = 0, sx = 1, sy = 1, shScale = 1;
   if (c.scareTimer > 0) {
     // Susto cómico: temblor frenético y salto hacia arriba
     dx = Math.sin(tick * 2.1) * 5.5 * sc;
@@ -1524,11 +1828,14 @@ function drawActivePacoCrewSprite(c) {
       sx = 1 + Math.sin(t * 9.6) * 0.08;
       sy = 1 - Math.sin(t * 9.6) * 0.08;
     }
-  } else if (isWalking) {
-    dy = -Math.abs(Math.sin(c.strideDist * 0.14)) * 5.5 * sc;
-    rot = Math.sin(c.strideDist * 0.14) * 0.055;
   } else {
-    dy = Math.sin(tick * 0.06 + 0.5) * 0.9;
+    const mot = computeCrewMotion(c, isWalking, sc, 0.4);
+    dx = mot.dx;
+    dy = mot.dy;
+    rot = mot.rot;
+    sx = mot.sx;
+    sy = mot.sy;
+    shScale = mot.shadowScale;
   }
 
   ctx.save();
@@ -1544,10 +1851,10 @@ function drawActivePacoCrewSprite(c) {
     ctx.fill();
   }
 
-  // Sombra
-  ctx.fillStyle = "rgba(25, 12, 5, 0.42)";
+  // Sombra dinámica
+  ctx.fillStyle = "rgba(25, 12, 5, 0.44)";
   ctx.beginPath();
-  ctx.ellipse(c.x + dx * 0.3, c.y - 2, 26 * sc, 8 * sc, 0, 0, Math.PI * 2);
+  ctx.ellipse(c.x + dx * 0.3, c.y - 2, 27 * sc * shScale, 8 * sc * shScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.translate(Math.round(c.x + dx), Math.round(c.y + dy));

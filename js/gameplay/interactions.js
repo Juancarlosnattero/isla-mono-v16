@@ -465,14 +465,21 @@ function interactWithTarget(target, wx, wy) {
           ]);
         } else if (givenItem.id === "birrete_estudiante") {
           removeItem("birrete_estudiante");
-          state.cesarJoined = true;
-          SFX.treasureFanfare();
-          spawnPickupSparkles(BODEGA_NPCS.cerveza.x + 86, BODEGA_NPCS.cerveza.y + 80, false);
-          syncCharacterUI();
-          showToast("El grumete Cesar se une a tu tripulación");
-          runSequence([
-            { who: "cerveza", text: "¡Un birrete de estudiante! ¡Ahora sí puedo dar cátedra de geopolítica birra en mano! El grumete Cesar se une a tu tripulación.", duration: 3800 }
-          ]);
+          const finishJoin = () => {
+            state.cesarJoined = true;
+            SFX.treasureFanfare();
+            spawnPickupSparkles(BODEGA_NPCS.cerveza.x + 86, BODEGA_NPCS.cerveza.y + 80, false);
+            syncCharacterUI();
+            showToast("El grumete Cesar se une a tu tripulación");
+            runSequence([
+              { who: "cerveza", text: "¡Un birrete de estudiante! ¡Ahora sí puedo dar cátedra de geopolítica birra en mano! El grumete Cesar se une a tu tripulación.", duration: 3800 }
+            ]);
+          };
+          if (typeof playCinematicVideo === "function" && BODEGA_NPCS.cerveza.joinVideoSrc) {
+            playCinematicVideo(BODEGA_NPCS.cerveza.joinVideoSrc, finishJoin);
+          } else {
+            finishJoin();
+          }
         } else {
           runSequence([
             { who: activeId, text: `¿Te interesa ${givenItem.name.toLowerCase()}?` },
@@ -494,14 +501,21 @@ function interactWithTarget(target, wx, wy) {
           ]);
         } else if (givenItem.id === "sazonador_lechugas") {
           removeItem("sazonador_lechugas");
-          state.pirartiJoined = true;
-          SFX.treasureFanfare();
-          spawnPickupSparkles(BODEGA_NPCS.lechuga.x + 86, BODEGA_NPCS.lechuga.y + 80, false);
-          syncCharacterUI();
-          showToast("El pirata PirArti se une a tu tripulación");
-          runSequence([
-            { who: "lechuga", text: "¡Un sazonador para lechugas! ¡Por fin un capitán con buen gusto! El pirata PirArti se une a tu tripulación.", duration: 3600 }
-          ]);
+          const finishJoin = () => {
+            state.pirartiJoined = true;
+            SFX.treasureFanfare();
+            spawnPickupSparkles(BODEGA_NPCS.lechuga.x + 86, BODEGA_NPCS.lechuga.y + 80, false);
+            syncCharacterUI();
+            showToast("El pirata PirArti se une a tu tripulación");
+            runSequence([
+              { who: "lechuga", text: "¡Un sazonador para lechugas! ¡Por fin un capitán con buen gusto! El pirata PirArti se une a tu tripulación.", duration: 3600 }
+            ]);
+          };
+          if (typeof playCinematicVideo === "function" && BODEGA_NPCS.lechuga.joinVideoSrc) {
+            playCinematicVideo(BODEGA_NPCS.lechuga.joinVideoSrc, finishJoin);
+          } else {
+            finishJoin();
+          }
         } else {
           runSequence([
             { who: activeId, text: `¿Quieres ${givenItem.name.toLowerCase()}?` },
@@ -1488,6 +1502,50 @@ function handleInventoryClick(item) {
     return;
   }
 
+  // 4c. USAR BOTELLA DE RON ALMIRANTE
+  if (item.id === "botella_ron" && (v === "Usar" || !state.verbLocked)) {
+    state.verbLocked = false;
+    clearSelectedItem();
+    if (who === "female") {
+      SFX.nope();
+      runSequence([{ who: "female", text: "¡Ni de coña!", duration: 2200 }]);
+      return;
+    }
+    const m = state.chars.male;
+    if (m.fallenTimer > 0 || m.rumDrinkTimer > 0) return;
+    m.moving = false;
+    m.speedCur = 0;
+    m.onArrive = null;
+    m.rumDrinkTimer = 2.1;
+    SFX.pickup();
+    if (typeof lechuckRoomOpen !== "undefined" && lechuckRoomOpen) {
+      showLechuckRoomSpeech("Glug, glug, glug... ¡Uf, esto sabe a anticongelante puro!", 2400);
+      setTimeout(() => {
+        m.rumDrinkTimer = 0;
+        m.rumFaintActive = true;
+        m.fallenTimer = 4.0;
+        SFX.nope();
+        showLechuckRoomSpeech("¡Ugh...! *Hic* ... ¡Me mareo...!", 3200);
+      }, 2150);
+    } else {
+      runSequence([
+        { who: "male", text: "Glug, glug, glug... ¡Uf, esto sabe a anticongelante puro!", duration: 2100 },
+        {
+          who: "male",
+          text: "¡Ugh...! *Hic* ... ¡Todo me da vueltas...!",
+          duration: 3200,
+          onStart: () => {
+            m.rumDrinkTimer = 0;
+            m.rumFaintActive = true;
+            m.fallenTimer = 4.0;
+            SFX.nope();
+          }
+        }
+      ]);
+    }
+    return;
+  }
+
   if (v === "Usar") {
     state.verbLocked = false;
     clearSelectedItem();
@@ -1595,7 +1653,8 @@ function handleInventoryClick(item) {
     abrelatas_garfios: "Un abrelatas especial diseñado para garfios oxidados. Muy útil para cualquier pirata manco.",
     sazonador_lechugas: "Un frasco de sazonador especial para lechugas. ¡Ideal para conquistar el estómago de PirArti!",
     birrete_estudiante: "Un birrete de estudiante con borla dorada. ¡Seguro que al Grumete Cesar le viene de perlas para sus charlas!",
-    llave_armario: "La llave que me dio la Maestra de la Espada. ¡Abre el armario grande de la cámara de LeChuck!"
+    llave_armario: "La llave que me dio la Maestra de la Espada. ¡Abre el armario grande de la cámara de LeChuck!",
+    botella_ron: "Ron almirante. Vaya, esto es peor que anticongelante"
   };
   state.verbLocked = false;
   clearSelectedItem();

@@ -74,8 +74,8 @@ const HAMMOCK_NPC = {
   y: 222,
   w: 256,
   h: 144,
-  idleW: 78,
-  idleH: 196,
+  idleW: 92,
+  idleH: 232,
   walkTo: { x: 274, y: 360 },
   joinVideoSrc: "./assets/media/paco_join.mp4",
   portraitSrc: "./assets/images/ui/portrait_paco.jpg"
@@ -97,10 +97,11 @@ const BODEGA_NPCS = {
     y: 222,
     w: 172,
     h: 224,
-    idleW: 82,
-    idleH: 204,
+    idleW: 93,
+    idleH: 234,
     walkTo: { x: 422, y: 454 },
-    portraitSrc: "./assets/images/ui/portrait_cesar.jpg"
+    portraitSrc: "./assets/images/ui/portrait_cesar.jpg",
+    joinVideoSrc: "./assets/media/cesar_join.mp4"
   },
   lechuga: {
     id: "grumetillo_lechuga",
@@ -109,10 +110,11 @@ const BODEGA_NPCS = {
     y: 232,
     w: 172,
     h: 224,
-    idleW: 85,
-    idleH: 204,
+    idleW: 97,
+    idleH: 232,
     walkTo: { x: 642, y: 468 },
-    portraitSrc: "./assets/images/ui/portrait_pirarti.jpg"
+    portraitSrc: "./assets/images/ui/portrait_pirarti.jpg",
+    joinVideoSrc: "./assets/media/pirarti_join.mp4"
   }
 };
 
@@ -155,8 +157,8 @@ const SWORD_MASTER_NPC = {
   name: "Maestra de la Espada",
   x: 718,
   y: 448,
-  idleW: 120,
-  idleH: 200,
+  idleW: 136,
+  idleH: 226,
   portraitSrc: "./assets/images/ui/portrait_swordmaster.jpg"
 };
 
@@ -249,7 +251,9 @@ const CUADRO_CINTURON_URL = "https://youtu.be/ti6iwMrIV78?si=xbW9-v_qiSw61OEo";
 const LECHUCK_ROOM_HOTSPOTS = [
   { id: "salir_camara_lechuck", name: "Salir al pasillo",              x: 38,  y: 120, w: 126, h: 375 },
   { id: "armario_lechuck",      name: "Armario grande",                x: 242, y: 118, w: 210, h: 298 },
+  { id: "botella_ron",          name: "Botella de ron Almirante",      x: 454, y: 312, w: 58,  h: 102 },
   { id: "cuadro_cinturon",      name: "Cuadro «Cinturón de Castidad»", x: 492, y: 138, w: 158, h: 120 },
+  { id: "sword_master",         name: "Maestra de la Espada",          x: 752, y: 294, w: 118, h: 202 },
   { id: "puerta_lechuck",       name: "Puerta de LeChuck",             x: 800, y: 100, w: 135, h: 420 }
 ];
 

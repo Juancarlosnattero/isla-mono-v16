@@ -220,6 +220,14 @@ const ITEM_ICONS = {
     <circle cx="10" cy="16" r="2.8" fill="#0d1b2c" stroke="#4a2e06" stroke-width="1.3"/>
     <path d="M16.2 14h12a1.5 1.5 0 0 1 0 3h-2.2v4.8h-2.8V17h-2.2v3.6h-2.6V17h-2.2v-3z" fill="#f7cc54" stroke="#4a2e06" stroke-width="1.5" stroke-linejoin="round"/>
     <path d="M17.5 15.2h9.5" stroke="#fff4b8" stroke-width="1.2" stroke-linecap="round"/>
+  </svg>`,
+  botella_ron: `<svg viewBox="0 0 32 32" fill="none">
+    <rect x="13" y="3" width="6" height="4" rx="1" fill="#c98e4b" stroke="#4a2b0d" stroke-width="1.2"/>
+    <path d="M13 7h6v5l4.5 5.5v9.5a2.5 2.5 0 0 1-2.5 2.5H11a2.5 2.5 0 0 1-2.5-2.5v-9.5L13 12V7z" fill="#1e5e32" stroke="#0c2614" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M10.5 19h11v6.5h-11V19z" fill="#f5e7c4" stroke="#5c401b" stroke-width="1"/>
+    <path d="M12.5 21.5h7M13.5 23.8h5" stroke="#b81d24" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M11 16.5l2.5-3.2V9" stroke="#85e0a3" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+    <rect x="12.5" y="7" width="7" height="2" fill="#b81d24"/>
   </svg>`
 };
 

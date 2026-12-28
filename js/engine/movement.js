@@ -194,12 +194,14 @@ const idleNotes = [];
 const burnSparks = [];
 let idleInactivitySec = 0;
 let femaleIdleMode = "none";       // "none" | "mirror" | "nails"
-let femaleIdleNext = "mirror";     // alterna: "mirror" <-> "nails"
+let femaleIdleNext = "mirror";     // se mantiene en "mirror" (espejo + pelo)
 let femaleIdleTimer = 0;
 let femaleIdleElapsed = 0;
-const FEMALE_IDLE_DUR = 6.2;
-let maleIdleMode = "none";         // "none" | "guitar"
+const FEMALE_IDLE_DUR = 6.4;
+let maleIdleMode = "none";         // "none" | "guitar" | "rum"
 let maleIdleTimer = 0;
+let maleIdleElapsed = 0;
+const MALE_IDLE_DUR = 6.2;
 let idleNoteSpawnAcc = 0;
 
 function resetIdleAnims() {
@@ -209,6 +211,7 @@ function resetIdleAnims() {
   femaleIdleElapsed = 0;
   maleIdleMode = "none";
   maleIdleTimer = 0;
+  maleIdleElapsed = 0;
 }
 
 function updateCharactersAndCamera(dt) {
@@ -220,11 +223,13 @@ function updateCharactersAndCamera(dt) {
     if (c.kickTimer > 0) c.kickTimer = Math.max(0, c.kickTimer - dt);
     if (c.hitHop > 0) c.hitHop = Math.max(0, c.hitHop - dt);
     if (c.hearBounce > 0) c.hearBounce = Math.max(0, c.hearBounce - dt);
+    if (c.rumDrinkTimer > 0) c.rumDrinkTimer = Math.max(0, c.rumDrinkTimer - dt);
     if (c.recoverTimer > 0) c.recoverTimer = Math.max(0, c.recoverTimer - dt);
     if (c.fallenTimer > 0) {
       c.fallenTimer = Math.max(0, c.fallenTimer - dt);
       if (c.fallenTimer === 0) {
-        c.recoverTimer = 0.45; // animación suave de reincorporarse
+        c.rumFaintActive = false;
+        c.recoverTimer = 0.55; // animación suave de reincorporarse
       }
     }
   });
@@ -236,14 +241,17 @@ function updateCharactersAndCamera(dt) {
   // Actualizar animaciones de inactividad cuando no se mueve el ratón ni hay diálogo/overlay abierto
   const fChar = state.chars.female;
   const mChar = state.chars.male;
+  const isRoomMoving = typeof lechuckRoomActors !== "undefined" && Array.isArray(lechuckRoomActors) && lechuckRoomActors.some((a) => a.moving);
   const isGameCalm =
     !state.isBusy &&
     !state.dialogueOpen &&
     !leader.moving &&
     !follower.moving &&
+    !isRoomMoving &&
     fChar.kickTimer <= 0 &&
     mChar.fallenTimer <= 0 &&
     mChar.recoverTimer <= 0 &&
+    (mChar.rumDrinkTimer || 0) <= 0 &&
     mChar.sobTimer <= 0 &&
     typeof introPhase !== "undefined" && introPhase === "game" &&
     !pourataOverlay.classList.contains("visible") &&
@@ -253,34 +261,42 @@ function updateCharactersAndCamera(dt) {
     resetIdleAnims();
   } else {
     idleInactivitySec += dt;
-    if (idleInactivitySec >= 3.8) {
-      // Pirata: saca del bolsillo espejo + peine para peinarse o lima de uñas para limarse las uñas
+    if (idleInactivitySec >= 2.2) {
+      // Pirata: saca del bolsillo un espejo dorado y se toca/alisa el pelo
       if (femaleIdleMode !== "none") {
         femaleIdleElapsed += dt;
       }
       femaleIdleTimer -= dt;
       if (femaleIdleTimer <= 0) {
         if (femaleIdleMode === "none") {
-          femaleIdleMode = femaleIdleNext;
-          femaleIdleNext = femaleIdleNext === "mirror" ? "nails" : "mirror";
+          femaleIdleMode = "mirror";
           femaleIdleTimer = FEMALE_IDLE_DUR;
           femaleIdleElapsed = 0;
         } else {
           femaleIdleMode = "none";
-          femaleIdleTimer = 1.5;
+          femaleIdleTimer = 1.2;
           femaleIdleElapsed = 0;
         }
       }
-      // Capitán: toca el pollo de goma como una guitarra
+      // Capitán: si ya se cogió la botella de ron, bebe de ella; si no, toca el pollo de goma como guitarra
+      if (maleIdleMode !== "none") {
+        maleIdleElapsed += dt;
+      }
       maleIdleTimer -= dt;
       if (maleIdleTimer <= 0) {
         if (maleIdleMode === "none") {
-          maleIdleMode = "guitar";
-          maleIdleTimer = 6.2;
+          maleIdleMode = state.taken.botella_ron ? "rum" : "guitar";
+          maleIdleTimer = MALE_IDLE_DUR;
+          maleIdleElapsed = 0;
         } else {
           maleIdleMode = "none";
-          maleIdleTimer = 1.8;
+          maleIdleTimer = 1.3;
+          maleIdleElapsed = 0;
         }
+      } else if (state.taken.botella_ron && maleIdleMode === "guitar") {
+        maleIdleMode = "rum";
+        maleIdleTimer = MALE_IDLE_DUR;
+        maleIdleElapsed = 0;
       }
       if (maleIdleMode === "guitar") {
         idleNoteSpawnAcc += dt;
