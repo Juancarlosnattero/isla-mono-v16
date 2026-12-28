@@ -108,7 +108,31 @@ function commandLeaderWalk(rawWorldX, rawWorldY, onArrive = null, showRipple = t
   leader.onArrive = onArrive;
   if (Math.abs(dx) > 2) leader.facing = dx >= 0 ? 1 : -1;
 
-  // El acompañante sigue detrás (salvo si el chico está temporalmente caído en el suelo)
+  // El acompañante (o ambos protagonistas cuando Garrapata lidera) sigue detrás
+  if (state.activeCrewId === "garrapata" && state.garrapataJoined) {
+    if (followBehind) {
+      state.leaderTrail = [{ x: leader.x, y: leader.y }];
+      const len = dist || 1;
+      const followList = [
+        { ch: state.chars.male, off: 88, dyOff: 0 },
+        { ch: state.chars.female, off: 162, dyOff: -6 }
+      ];
+      followList.forEach(({ ch, off, dyOff }) => {
+        if (ch.fallenTimer > 0 || ch.recoverTimer > 0) return;
+        let behind = clampToDeck(dest.x - (dx / len) * off, dest.y - (dy / len) * (off * 0.38) + dyOff);
+        if (Math.hypot(behind.x - dest.x, behind.y - dest.y) < 56) {
+          const side = dest.x > WORLD_W / 2 ? -1 : 1;
+          behind = clampToDeck(dest.x + side * off, dest.y + dyOff);
+        }
+        ch.tx = behind.x;
+        ch.ty = behind.y;
+        if (!ch.moving) ch.followDelay = off > 100 ? 0.24 : 0.12;
+        ch.moving = true;
+      });
+    }
+    return;
+  }
+
   if (followBehind && follower.fallenTimer <= 0 && follower.recoverTimer <= 0) {
     state.leaderTrail = [{ x: leader.x, y: leader.y }];
     const len = dist || 1;
@@ -294,41 +318,47 @@ function updateCharactersAndCamera(dt) {
     }
   }
 
-  // 2. Movimiento natural del acompañante detrás del líder
-  if (follower.moving && follower.fallenTimer <= 0 && follower.recoverTimer <= 0) {
-    if (follower.followDelay > 0) {
-      follower.followDelay = Math.max(0, follower.followDelay - dt);
-    } else {
-      let goalX = follower.tx;
-      let goalY = follower.ty;
-      const distToLeader = Math.hypot(leader.x - follower.x, leader.y - follower.y);
+  // 2. Movimiento natural de los acompañantes detrás del líder
+  const followersToStep = (state.activeCrewId === "garrapata" && state.garrapataJoined)
+    ? [state.chars.male, state.chars.female]
+    : [follower];
 
-      if (leader.moving && state.leaderTrail.length > 0 && distToLeader > 92) {
-        while (
-          state.leaderTrail.length > 1 &&
-          Math.hypot(state.leaderTrail[0].x - follower.x, state.leaderTrail[0].y - follower.y) < 26
-        ) {
-          state.leaderTrail.shift();
+  followersToStep.forEach((fl) => {
+    if (fl.moving && fl.fallenTimer <= 0 && fl.recoverTimer <= 0) {
+      if (fl.followDelay > 0) {
+        fl.followDelay = Math.max(0, fl.followDelay - dt);
+      } else {
+        let goalX = fl.tx;
+        let goalY = fl.ty;
+        const distToLeader = Math.hypot(leader.x - fl.x, leader.y - fl.y);
+
+        if (state.activeCrewId !== "garrapata" && leader.moving && state.leaderTrail.length > 0 && distToLeader > 92) {
+          while (
+            state.leaderTrail.length > 1 &&
+            Math.hypot(state.leaderTrail[0].x - fl.x, state.leaderTrail[0].y - fl.y) < 26
+          ) {
+            state.leaderTrail.shift();
+          }
+          const clampedWp = clampToDeck(state.leaderTrail[0].x, state.leaderTrail[0].y);
+          goalX = clampedWp.x;
+          goalY = clampedWp.y;
         }
-        const clampedWp = clampToDeck(state.leaderTrail[0].x, state.leaderTrail[0].y);
-        goalX = clampedWp.x;
-        goalY = clampedWp.y;
-      }
 
-      const followSpeed = distToLeader > 165 ? 188 : 162;
-      const reached = stepCharacterKinematics(follower, goalX, goalY, followSpeed, dt, false);
+        const followSpeed = distToLeader > 165 ? 188 : 162;
+        const reached = stepCharacterKinematics(fl, goalX, goalY, followSpeed, dt, false);
 
-      if (reached) {
-        if (!leader.moving) {
-          follower.moving = false;
-          follower.speedCur = 0;
-          follower.facing = leader.x >= follower.x ? 1 : -1;
-        } else {
-          follower.moving = true;
+        if (reached) {
+          if (!leader.moving) {
+            fl.moving = false;
+            fl.speedCur = 0;
+            fl.facing = leader.x >= fl.x ? 1 : -1;
+          } else {
+            fl.moving = true;
+          }
         }
       }
     }
-  }
+  });
 
   // 2b. Desplazamiento del Pirata de la Fregona hacia el charco de lágrimas en el pasillo de la calavera
   if (state.scene === "calavera" && state.guardMopping) {

@@ -822,10 +822,8 @@ function tryInteractSkullDoor(withKey = false) {
     getActiveChar().facing = 1;
 
     if (state.skullDoorOpen) {
-      SFX.treasureFanfare();
-      runSequence([
-        { who: activeId, text: "¡La Puerta de la Calavera ya está abierta de par en par! Un brillo legendario nos espera al otro lado..." }
-      ]);
+      SFX.stairsStep();
+      enterLechuckRoom();
       return;
     }
 
@@ -837,11 +835,12 @@ function tryInteractSkullDoor(withKey = false) {
       runSequence([
         {
           who: activeId,
-          text: "¡CLAC! ¡La llave con forma de calavera de Paco encaja a la perfección! ¡Hemos abierto la Puerta de la Calavera!",
-          duration: 3300
+          text: "¡CLAC! ¡La llave con forma de calavera de Paco encaja a la perfección! ¡Vamos adentro!",
+          duration: 2800
         }
       ], () => {
-        showToast("★ ¡Has abierto la Puerta de la Calavera con la llave de Paco! ★");
+        showToast("★ ¡Has abierto la Puerta de la Calavera! ★");
+        enterLechuckRoom();
       });
     } else {
       SFX.nope();
@@ -854,4 +853,462 @@ function tryInteractSkullDoor(withKey = false) {
     }
   }, false, true);
 }
+
+/* =========================================================
+   BLOQUE 1 — CÁMARA INTERIOR TRAS LA PUERTA DE LA CALAVERA
+   (Armario grande cerrado, Puerta de LeChuck y Cuadro con enlace)
+   ========================================================= */
+
+let lechuckRoomOpen = false;
+let lechuckRoomRaf = null;
+let lechuckRoomEventsReady = false;
+let lechuckRoomSpeechTimer = null;
+let lechuckRoomHoverId = null;
+
+function ensureLechuckRoomFlags() {
+  if (typeof state.lechuckWardrobeOpen !== "boolean") state.lechuckWardrobeOpen = false;
+}
+
+function getLechuckRoomEls() {
+  return {
+    overlay: document.getElementById("camara-lechuck-overlay"),
+    canvas: document.getElementById("camara-lechuck-canvas"),
+    backBtn: document.getElementById("lechuck-back-btn"),
+    speech: document.getElementById("lechuck-room-speech"),
+    cuadroOverlay: document.getElementById("cuadro-overlay")
+  };
+}
+
+function showLechuckRoomSpeech(text, ms = 4200) {
+  const { speech } = getLechuckRoomEls();
+  if (!speech) return;
+  clearTimeout(lechuckRoomSpeechTimer);
+  speech.textContent = text;
+  speech.style.display = "block";
+  lechuckRoomSpeechTimer = setTimeout(() => {
+    speech.style.display = "none";
+  }, ms);
+}
+
+function hideLechuckRoomSpeech() {
+  clearTimeout(lechuckRoomSpeechTimer);
+  const { speech } = getLechuckRoomEls();
+  if (speech) speech.style.display = "none";
+}
+
+function closeCuadroOverlay() {
+  const { cuadroOverlay } = getLechuckRoomEls();
+  if (cuadroOverlay) cuadroOverlay.classList.remove("visible");
+}
+
+function openCuadroCinturonMenu() {
+  const { cuadroOverlay } = getLechuckRoomEls();
+  if (cuadroOverlay) cuadroOverlay.classList.add("visible");
+  hideLechuckRoomSpeech();
+  state.dialogueOpen = true;
+  dialogueMenu.innerHTML = "";
+
+  const hdr = document.createElement("div");
+  hdr.style.cssText = "color:#ffe26a;font-weight:bold;font-size:clamp(12px,1.4vw,15px);padding:2px 8px 4px;border-bottom:1px solid #23466c;margin-bottom:2px;";
+  hdr.textContent = "Cuadro «Cinturón de Castidad» — ¿Quieres abrir el enlace?";
+  dialogueMenu.appendChild(hdr);
+
+  const yesLink = document.createElement("a");
+  yesLink.className = "dlg-option";
+  yesLink.href = CUADRO_CINTURON_URL;
+  yesLink.target = "_blank";
+  yesLink.rel = "noopener noreferrer";
+  yesLink.dataset.num = "1";
+  yesLink.style.textDecoration = "none";
+  yesLink.style.display = "block";
+  yesLink.innerHTML = `<span class="dlg-num">1.</span>Sí, abrir el enlace`;
+  yesLink.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    closeCuadroOverlay();
+    closeDialogue();
+    showToast("★ Abriendo el enlace del cuadro... ★");
+  });
+  dialogueMenu.appendChild(yesLink);
+
+  const noBtn = document.createElement("button");
+  noBtn.type = "button";
+  noBtn.className = "dlg-option";
+  noBtn.dataset.num = "2";
+  noBtn.innerHTML = `<span class="dlg-num">2.</span>No, volver a la cámara`;
+  noBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    closeCuadroOverlay();
+    closeDialogue();
+  });
+  dialogueMenu.appendChild(noBtn);
+
+  dialogueMenu.style.display = "flex";
+  statusLine.innerHTML = `<span class="verb-word">Mirar</span> Cuadro «Cinturón de Castidad»`;
+}
+
+function drawLechuckRoom(now = 0) {
+  const { canvas: rCanvas } = getLechuckRoomEls();
+  if (!rCanvas) return;
+  const rctx = rCanvas.getContext("2d");
+  if (!rctx) return;
+
+  const t = now * 0.001;
+  ensureLechuckRoomFlags();
+
+  // Fondo: paredes de camarote interior oscuro de madera + vigas
+  const wallGrad = rctx.createLinearGradient(0, 0, 0, 412);
+  wallGrad.addColorStop(0, "#1c120b");
+  wallGrad.addColorStop(1, "#382214");
+  rctx.fillStyle = wallGrad;
+  rctx.fillRect(0, 0, 960, 412);
+
+  // Listones verticales de pared
+  rctx.strokeStyle = "rgba(18, 9, 4, 0.45)";
+  rctx.lineWidth = 2;
+  for (let x = 0; x < 960; x += 48) {
+    rctx.beginPath();
+    rctx.moveTo(x, 0);
+    rctx.lineTo(x, 412);
+    rctx.stroke();
+  }
+
+  // Viga superior y zócalo
+  rctx.fillStyle = "#22130a";
+  rctx.fillRect(0, 0, 960, 34);
+  rctx.fillStyle = "#2b180d";
+  rctx.fillRect(0, 388, 960, 26);
+
+  // Suelo de tablas de madera con perspectiva suave
+  const floorGrad = rctx.createLinearGradient(0, 412, 0, 540);
+  floorGrad.addColorStop(0, "#4f2f19");
+  floorGrad.addColorStop(1, "#2b180c");
+  rctx.fillStyle = floorGrad;
+  rctx.fillRect(0, 412, 960, 128);
+  rctx.strokeStyle = "rgba(20, 10, 4, 0.55)";
+  rctx.lineWidth = 2;
+  for (let y = 434; y < 540; y += 26) {
+    rctx.beginPath();
+    rctx.moveTo(0, y);
+    rctx.lineTo(960, y);
+    rctx.stroke();
+  }
+
+  // Salida al pasillo (izquierda)
+  rctx.fillStyle = "#160e08";
+  rctx.fillRect(26, 226, 62, 186);
+  rctx.strokeStyle = "#6e4726";
+  rctx.lineWidth = 4;
+  rctx.strokeRect(26, 226, 62, 186);
+
+  // === ARMARIO GRANDE (cerrado por defecto) ===
+  const wx = 118, wy = 116, ww = 206, wh = 318;
+  rctx.fillStyle = "rgba(0,0,0,0.45)";
+  rctx.fillRect(wx + 8, wy + 12, ww, wh);
+  // Cuerpo
+  rctx.fillStyle = "#5c3419";
+  rctx.fillRect(wx, wy, ww, wh);
+  rctx.strokeStyle = "#211106";
+  rctx.lineWidth = 4;
+  rctx.strokeRect(wx, wy, ww, wh);
+  // Cornisa superior y base
+  rctx.fillStyle = "#734220";
+  rctx.fillRect(wx - 10, wy - 12, ww + 20, 22);
+  rctx.strokeRect(wx - 10, wy - 12, ww + 20, 22);
+  rctx.fillStyle = "#42240f";
+  rctx.fillRect(wx - 6, wy + wh - 18, ww + 12, 18);
+  // Dos puertas cerradas con paneles y tiradores de latón
+  rctx.fillStyle = "#6b3d1e";
+  rctx.fillRect(wx + 12, wy + 22, 88, 266);
+  rctx.fillRect(wx + 106, wy + 22, 88, 266);
+  rctx.strokeStyle = "#2b1608";
+  rctx.lineWidth = 3;
+  rctx.strokeRect(wx + 12, wy + 22, 88, 266);
+  rctx.strokeRect(wx + 106, wy + 22, 88, 266);
+  rctx.fillStyle = "#522d14";
+  rctx.fillRect(wx + 24, wy + 40, 64, 102);
+  rctx.fillRect(wx + 24, wy + 160, 64, 108);
+  rctx.fillRect(wx + 118, wy + 40, 64, 102);
+  rctx.fillRect(wx + 118, wy + 160, 64, 108);
+  // Tiradores y cerradura
+  rctx.fillStyle = "#e8b948";
+  rctx.beginPath();
+  rctx.arc(wx + 90, wy + 158, 6, 0, Math.PI * 2);
+  rctx.arc(wx + 116, wy + 158, 6, 0, Math.PI * 2);
+  rctx.fill();
+  rctx.fillStyle = "#160d06";
+  rctx.fillRect(wx + 114, wy + 174, 4, 10);
+
+  // === CUADRO «CINTURÓN DE CASTIDAD» (imagen adjunta real) ===
+  const px = 368, py = 146, pw = 226, ph = 132;
+  rctx.fillStyle = "rgba(0,0,0,0.45)";
+  rctx.fillRect(px + 6, py + 8, pw, ph);
+  rctx.fillStyle = "#b5832e";
+  rctx.fillRect(px - 10, py - 10, pw + 20, ph + 20);
+  rctx.strokeStyle = "#4d2f0b";
+  rctx.lineWidth = 4;
+  rctx.strokeRect(px - 10, py - 10, pw + 20, ph + 20);
+  if (images.cuadroCinturon && images.cuadroCinturon.complete && images.cuadroCinturon.naturalWidth > 0) {
+    rctx.drawImage(images.cuadroCinturon, px, py, pw, ph);
+  } else {
+    rctx.fillStyle = "#1e2736";
+    rctx.fillRect(px, py, pw, ph);
+  }
+  rctx.strokeStyle = "#f2cf74";
+  rctx.lineWidth = 2;
+  rctx.strokeRect(px, py, pw, ph);
+
+  // === PUERTA CON LA CARA DE LECHUCK ===
+  const dx = 642, dy = 118, dw = 198, dh = 312;
+  // Resplandor espectral sutil
+  const glow = 0.22 + Math.sin(t * 2.2) * 0.08;
+  const gGrad = rctx.createRadialGradient(dx + dw / 2, dy + dh * 0.42, 20, dx + dw / 2, dy + dh * 0.42, 165);
+  gGrad.addColorStop(0, `rgba(72, 255, 132, ${glow.toFixed(2)})`);
+  gGrad.addColorStop(1, "rgba(72, 255, 132, 0)");
+  rctx.fillStyle = gGrad;
+  rctx.fillRect(dx - 65, dy - 40, dw + 130, dh + 60);
+
+  // Marco y hoja oscura de la puerta
+  rctx.fillStyle = "#2b1d17";
+  rctx.fillRect(dx - 12, dy - 12, dw + 24, dh + 16);
+  rctx.fillStyle = "#3f261b";
+  rctx.fillRect(dx, dy, dw, dh);
+  rctx.strokeStyle = "#180d09";
+  rctx.lineWidth = 5;
+  rctx.strokeRect(dx, dy, dw, dh);
+  // Herrajes
+  rctx.fillStyle = "#26282e";
+  rctx.fillRect(dx + 4, dy + 62, 34, 12);
+  rctx.fillRect(dx + 4, dy + 248, 34, 12);
+
+  // Cara tallada de LeChuck en el centro de la puerta
+  const cx = dx + dw / 2;
+  const cy = dy + 138;
+  // Sombrero pirata / bicornio
+  rctx.fillStyle = "#1d1a26";
+  rctx.beginPath();
+  rctx.moveTo(cx - 72, cy - 28);
+  rctx.quadraticCurveTo(cx, cy - 76, cx + 72, cy - 28);
+  rctx.quadraticCurveTo(cx, cy - 12, cx - 72, cy - 28);
+  rctx.fill();
+  rctx.strokeStyle = "#c99a3e";
+  rctx.lineWidth = 3;
+  rctx.stroke();
+  // Rostro espectral verdoso
+  rctx.fillStyle = "#4d7860";
+  rctx.beginPath();
+  rctx.ellipse(cx, cy + 4, 46, 52, 0, 0, Math.PI * 2);
+  rctx.fill();
+  rctx.strokeStyle = "#1b2e24";
+  rctx.lineWidth = 3;
+  rctx.stroke();
+  // Ojos brillantes de LeChuck
+  const eyeGlow = 0.72 + Math.sin(t * 4.5) * 0.25;
+  rctx.fillStyle = `rgba(255, 86, 48, ${eyeGlow.toFixed(2)})`;
+  rctx.beginPath();
+  rctx.ellipse(cx - 17, cy - 6, 10, 6, 0.2, 0, Math.PI * 2);
+  rctx.ellipse(cx + 17, cy - 6, 10, 6, -0.2, 0, Math.PI * 2);
+  rctx.fill();
+  rctx.fillStyle = "#fff08a";
+  rctx.fillRect(cx - 19, cy - 8, 4, 4);
+  rctx.fillRect(cx + 15, cy - 8, 4, 4);
+  // Cejas fruncidas y barba tupida
+  rctx.strokeStyle = "#141c17";
+  rctx.lineWidth = 5;
+  rctx.beginPath();
+  rctx.moveTo(cx - 32, cy - 18);
+  rctx.lineTo(cx - 6, cy - 10);
+  rctx.moveTo(cx + 32, cy - 18);
+  rctx.lineTo(cx + 6, cy - 10);
+  rctx.stroke();
+  rctx.fillStyle = "#222b26";
+  rctx.beginPath();
+  rctx.moveTo(cx - 46, cy + 12);
+  rctx.quadraticCurveTo(cx - 38, cy + 88, cx, cy + 96);
+  rctx.quadraticCurveTo(cx + 38, cy + 88, cx + 46, cy + 12);
+  rctx.quadraticCurveTo(cx, cy + 28, cx - 46, cy + 12);
+  rctx.fill();
+  // Mueca
+  rctx.fillStyle = "#d9f7e0";
+  rctx.fillRect(cx - 20, cy + 24, 40, 8);
+  // Aldaba de bronce
+  rctx.strokeStyle = "#e0b248";
+  rctx.lineWidth = 5;
+  rctx.beginPath();
+  rctx.arc(cx, dy + 258, 16, 0, Math.PI * 2);
+  rctx.stroke();
+
+  // Resaltado sutil al pasar el ratón o con pistas
+  if (lechuckRoomHoverId || state.showHints) {
+    LECHUCK_ROOM_HOTSPOTS.forEach((hs) => {
+      if (state.showHints || hs.id === lechuckRoomHoverId) {
+        rctx.strokeStyle = hs.id === lechuckRoomHoverId ? "#ffe066" : "rgba(125,226,255,0.65)";
+        rctx.lineWidth = hs.id === lechuckRoomHoverId ? 3 : 2;
+        rctx.setLineDash([6, 4]);
+        rctx.strokeRect(hs.x, hs.y, hs.w, hs.h);
+        rctx.setLineDash([]);
+      }
+    });
+  }
+
+  // Faroles cálidos a ambos lados del cuadro
+  const flick = 0.85 + Math.sin(t * 7.2) * 0.12;
+  [345, 616].forEach((lx) => {
+    const lg = rctx.createRadialGradient(lx, 128, 4, lx, 128, 86);
+    lg.addColorStop(0, `rgba(255, 212, 112, ${(0.36 * flick).toFixed(2)})`);
+    lg.addColorStop(1, "rgba(255, 160, 40, 0)");
+    rctx.fillStyle = lg;
+    rctx.fillRect(lx - 86, 42, 172, 172);
+    rctx.fillStyle = "#ffe28a";
+    rctx.fillRect(lx - 5, 120, 10, 14);
+    rctx.strokeStyle = "#3a2512";
+    rctx.lineWidth = 2;
+    rctx.strokeRect(lx - 6, 118, 12, 18);
+  });
+}
+
+function stepLechuckRoomLoop(now) {
+  if (!lechuckRoomOpen) {
+    lechuckRoomRaf = null;
+    return;
+  }
+  drawLechuckRoom(now);
+  lechuckRoomRaf = requestAnimationFrame(stepLechuckRoomLoop);
+}
+
+function hitTestLechuckRoom(e) {
+  const { canvas: rCanvas } = getLechuckRoomEls();
+  if (!rCanvas) return null;
+  const rect = rCanvas.getBoundingClientRect();
+  const x = ((e.clientX - rect.left) / rect.width) * 960;
+  const y = ((e.clientY - rect.top) / rect.height) * 540;
+  return LECHUCK_ROOM_HOTSPOTS.find((hs) => x >= hs.x && x <= hs.x + hs.w && y >= hs.y && y <= hs.y + hs.h) || null;
+}
+
+function handleLechuckRoomClick(hs) {
+  if (!hs) return;
+  const verb = state.verbLocked ? state.currentVerb : (
+    hs.id === "cuadro_cinturon" ? "Mirar" :
+    hs.id === "salir_camara_lechuck" ? "Moverse" : "Abrir"
+  );
+  if (hs.id === "salir_camara_lechuck") {
+    SFX.stairsStep();
+    exitLechuckRoom();
+    return;
+  }
+  if (hs.id === "cuadro_cinturon") {
+    SFX.click();
+    if (verb === "Mirar" || !state.verbLocked) {
+      openCuadroCinturonMenu();
+    } else {
+      showLechuckRoomSpeech("Es un cuadro enorme de «Cinturón de Castidad». Si lo miro de cerca seguro que veo algún detalle...");
+    }
+    return;
+  }
+  if (hs.id === "puerta_lechuck") {
+    SFX.nope();
+    showLechuckRoomSpeech(
+      "aunque sepa manejar la espada, si voy a amotinarme, mejor tener apoyo de la tripulación",
+      5200
+    );
+    return;
+  }
+  if (hs.id === "armario_lechuck") {
+    if (verb === "Mirar") {
+      showLechuckRoomSpeech("Un armario muy grande de madera maciza. Está cerrado.");
+    } else {
+      SFX.nope();
+      showLechuckRoomSpeech("El armario está cerrado por ahora.");
+    }
+  }
+}
+
+function initLechuckRoomEvents() {
+  if (lechuckRoomEventsReady) return;
+  const { canvas: rCanvas, backBtn, cuadroOverlay } = getLechuckRoomEls();
+  if (!rCanvas) return;
+  lechuckRoomEventsReady = true;
+
+  rCanvas.addEventListener("mousemove", (e) => {
+    if (!lechuckRoomOpen) return;
+    const hit = hitTestLechuckRoom(e);
+    lechuckRoomHoverId = hit ? hit.id : null;
+    rCanvas.style.cursor = hit ? "pointer" : "crosshair";
+    updateStatus(hit ? hit.name : "");
+  });
+
+  rCanvas.addEventListener("click", (e) => {
+    if (!lechuckRoomOpen) return;
+    e.stopPropagation();
+    const hit = hitTestLechuckRoom(e);
+    handleLechuckRoomClick(hit);
+  });
+
+  if (backBtn) {
+    backBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.stairsStep();
+      exitLechuckRoom();
+    });
+  }
+
+  if (cuadroOverlay) {
+    cuadroOverlay.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeCuadroOverlay();
+      closeDialogue();
+    });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (!lechuckRoomOpen) return;
+    if (e.key === "Escape") {
+      const { cuadroOverlay: co } = getLechuckRoomEls();
+      if (co && co.classList.contains("visible")) {
+        e.preventDefault();
+        closeCuadroOverlay();
+        closeDialogue();
+      } else {
+        e.preventDefault();
+        exitLechuckRoom();
+      }
+    }
+  });
+}
+
+function enterLechuckRoom() {
+  initLechuckRoomEvents();
+  ensureLechuckRoomFlags();
+  cancelSequence();
+  closeDialogue();
+  closeSpyglassOverlay();
+  closeCuadroOverlay();
+  hideLechuckRoomSpeech();
+  const { overlay } = getLechuckRoomEls();
+  if (!overlay) return;
+  lechuckRoomOpen = true;
+  overlay.classList.add("visible");
+  if (chapterTagEl) chapterTagEl.textContent = "Cámara · Puerta de LeChuck";
+  showToast("☠ Cámara del Armario y la Puerta de LeChuck");
+  if (lechuckRoomRaf) cancelAnimationFrame(lechuckRoomRaf);
+  lechuckRoomRaf = requestAnimationFrame(stepLechuckRoomLoop);
+}
+
+function exitLechuckRoom() {
+  lechuckRoomOpen = false;
+  lechuckRoomHoverId = null;
+  if (lechuckRoomRaf) {
+    cancelAnimationFrame(lechuckRoomRaf);
+    lechuckRoomRaf = null;
+  }
+  closeCuadroOverlay();
+  closeDialogue();
+  hideLechuckRoomSpeech();
+  const { overlay } = getLechuckRoomEls();
+  if (overlay) overlay.classList.remove("visible");
+  if (chapterTagEl) chapterTagEl.textContent = "Pasillo · Puerta de la Calavera";
+  updateStatus("");
+}
+
 

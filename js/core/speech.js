@@ -73,8 +73,13 @@ async function runSequence(steps, onComplete = null) {
       const el = speechFemale;
       let wx = 405, wy = 320;
       if (step.who === "garrapata") {
-        wx = state.garrapataBribed ? GARRAPATA_NPC.idleX : GARRAPATA_NPC.scrubX;
-        wy = state.garrapataBribed ? GARRAPATA_NPC.idleY - 175 : GARRAPATA_NPC.scrubY - 138;
+        if (state.activeCrewId === "garrapata" && state.garrapataChar) {
+          wx = state.garrapataChar.x;
+          wy = state.garrapataChar.y - 190;
+        } else {
+          wx = state.garrapataBribed ? GARRAPATA_NPC.idleX : GARRAPATA_NPC.scrubX;
+          wy = state.garrapataBribed ? GARRAPATA_NPC.idleY - 175 : GARRAPATA_NPC.scrubY - 138;
+        }
         SFX.speakGarrapata();
       } else if (step.who === "pourata") {
         wx = POURATA_NPC.x;

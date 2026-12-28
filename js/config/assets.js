@@ -30,6 +30,43 @@ const MUSIC_TRACKS = [
     subtitle: "Heavy metal pirata · Cinta de Paco 🤘",
     src: "./assets/media/gigatron.mp3",
     unlockable: true,
+    unlockGroup: "gigatron",
+  },
+  {
+    id: "temazo_1",
+    title: "Canción del Pirata",
+    subtitle: "Temazos piratas · Pista 1",
+    src: "./assets/media/temazo_1.m4a",
+    driveUrl: "https://drive.google.com/file/d/1BiSE2RUTw9UyIPkdbFGNZm_UXueawA5g/view?usp=sharing",
+    unlockable: true,
+    unlockGroup: "temazos",
+  },
+  {
+    id: "temazo_2",
+    title: "Alestorm — P.A.R.T.Y.",
+    subtitle: "Temazos piratas · Pista 2",
+    src: "./assets/media/temazo_2.m4a",
+    driveUrl: "https://drive.google.com/file/d/17rd3e0dWcY2OQiDrnqfIXBQzo-RGvGNe/view?usp=sharing",
+    unlockable: true,
+    unlockGroup: "temazos",
+  },
+  {
+    id: "temazo_3",
+    title: "Nanowar Of Steel — Sober",
+    subtitle: "Temazos piratas · Pista 3",
+    src: "./assets/media/temazo_3.m4a",
+    driveUrl: "https://drive.google.com/file/d/11EFcG6p8f9AuVdG_-2EFdwqKMC3JIATa/view?usp=sharing",
+    unlockable: true,
+    unlockGroup: "temazos",
+  },
+  {
+    id: "temazo_4",
+    title: "Una de Piratas",
+    subtitle: "Temazos piratas · Pista 4",
+    src: "./assets/media/temazo_4.mp3",
+    driveUrl: "https://drive.google.com/file/d/13NKOJ_iUuq4XeeI2MTkqsIjSWwbYHL4M/view?usp=sharing",
+    unlockable: true,
+    unlockGroup: "temazos",
   },
 ];
 const DEFAULT_MUSIC_URI = MUSIC_TRACKS[0].src;
@@ -78,6 +115,7 @@ const EXTRA_ASSETS = {
   duelFemalePourata: "./assets/images/duels/duel_female_pourata.jpg",
   duelMaleGarrapata: "./assets/images/duels/duel_male_garrapata.jpg",
   duelFemaleGarrapata: "./assets/images/duels/duel_female_garrapata.jpg",
+  cuadroCinturon: "./assets/images/closeups/cuadro_cinturon.jpg",
 };
 
 const images = {};

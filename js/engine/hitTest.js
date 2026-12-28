@@ -3,6 +3,12 @@
    ========================================================= */
 
 function getCharRect(c) {
+  if (c.id === "garrapata") {
+    const sc = scaleForY(c.y);
+    const drawW = GARRAPATA_NPC.idleW * sc;
+    const drawH = GARRAPATA_NPC.idleH * sc;
+    return { x: c.x - drawW * 0.5, y: c.y - drawH, w: drawW, h: drawH };
+  }
   const meta = SPRITE_META[c.id];
   const sc = scaleForY(c.y);
   if (c.id === "male" && c.fallenTimer > 0) {
@@ -78,9 +84,18 @@ function hitTestWorld(wx, wy) {
   const other = getFollowerChar();
 
   // 1. Otro pirata (persona) -> prioridad máxima
-  const otherRect = getCharRect(other);
-  if (wx >= otherRect.x && wx <= otherRect.x + otherRect.w && wy >= otherRect.y && wy <= otherRect.y + otherRect.h) {
-    return { id: other.id, name: other.name, kind: "person", rect: otherRect };
+  if (state.activeCrewId === "garrapata" && state.garrapataJoined) {
+    for (const ch of [state.chars.female, state.chars.male]) {
+      const r = getCharRect(ch);
+      if (wx >= r.x && wx <= r.x + r.w && wy >= r.y && wy <= r.y + r.h) {
+        return { id: ch.id, name: ch.name, kind: "person", rect: r };
+      }
+    }
+  } else {
+    const otherRect = getCharRect(other);
+    if (wx >= otherRect.x && wx <= otherRect.x + otherRect.w && wy >= otherRect.y && wy <= otherRect.y + otherRect.h) {
+      return { id: other.id, name: other.name, kind: "person", rect: otherRect };
+    }
   }
 
   // 2. ESCENA HABITACIÓN DEL CAPITÁN
@@ -187,15 +202,17 @@ function hitTestWorld(wx, wy) {
   }
 
   // 3. ESCENA CUBIERTA: NPCs (Pirata Garrapata y Pourata)
-  const gRect = getGarrapataRect();
-  if (wx >= gRect.x && wx <= gRect.x + gRect.w && wy >= gRect.y && wy <= gRect.y + gRect.h) {
-    return {
-      id: "garrapata",
-      name: "Pirata Garrapata",
-      kind: "person",
-      walkTo: state.garrapataBribed ? GARRAPATA_NPC.idleWalkTo : GARRAPATA_NPC.scrubWalkTo,
-      rect: gRect
-    };
+  if (!(state.activeCrewId === "garrapata" && state.garrapataJoined)) {
+    const gRect = getGarrapataRect();
+    if (wx >= gRect.x && wx <= gRect.x + gRect.w && wy >= gRect.y && wy <= gRect.y + gRect.h) {
+      return {
+        id: "garrapata",
+        name: "Pirata Garrapata",
+        kind: "person",
+        walkTo: state.garrapataBribed ? GARRAPATA_NPC.idleWalkTo : GARRAPATA_NPC.scrubWalkTo,
+        rect: gRect
+      };
+    }
   }
 
   const pRect = getPourataRect();

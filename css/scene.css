@@ -592,3 +592,90 @@
   animation: slotPop 0.55s ease-out;
 }
 
+/* CÁMARA INTERIOR TRAS LA PUERTA DE LA CALAVERA (Bloque 1) */
+#camara-lechuck-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 41;
+  background: #0b0806;
+  display: none;
+  overflow: hidden;
+  cursor: crosshair;
+}
+
+#camara-lechuck-overlay.visible {
+  display: block;
+  animation: fadeOverlayIn 0.24s ease-out;
+}
+
+#camara-lechuck-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: auto;
+}
+
+#lechuck-back-btn {
+  left: 8px;
+  top: 50%;
+  z-index: 43;
+}
+
+#lechuck-room-speech {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  max-width: 82%;
+  padding: 6px 14px;
+  border-radius: 5px;
+  background: rgba(6, 13, 24, 0.9);
+  border: 2px solid #ffe066;
+  font-size: clamp(13px, 1.7vw, 18px);
+  font-weight: bold;
+  line-height: 1.25;
+  color: #ffffff;
+  text-align: center;
+  text-shadow: 2px 2px 0 #000;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.78);
+  pointer-events: none;
+  z-index: 44;
+  display: none;
+}
+
+/* VISTA AMPLIADA DEL CUADRO */
+#cuadro-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  background: rgba(5, 8, 14, 0.94);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+}
+
+#cuadro-overlay.visible {
+  display: flex;
+  animation: fadeOverlayIn 0.2s ease-out;
+}
+
+#cuadro-overlay-img {
+  max-width: 92%;
+  max-height: 82%;
+  object-fit: contain;
+  border: 6px solid #b5832e;
+  box-shadow: 0 0 0 2px #40260a, 0 12px 36px rgba(0, 0, 0, 0.88);
+  border-radius: 3px;
+}
+
+#cuadro-overlay-caption {
+  color: #ffe88a;
+  font-size: clamp(12px, 1.4vw, 15px);
+  font-weight: bold;
+  text-shadow: 1px 1px 0 #000;
+}
+
+

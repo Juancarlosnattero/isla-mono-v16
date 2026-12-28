@@ -106,7 +106,19 @@ function createInitialState() {
 
 let state = createInitialState();
 
-function getActiveChar() { return state.chars[state.activeId]; }
+function ensureGarrapataChar() {
+  if (!state.garrapataChar) {
+    state.garrapataChar = createChar("garrapata", "Pirata Garrapata", GARRAPATA_NPC.idleX, GARRAPATA_NPC.idleY, 1);
+  }
+  return state.garrapataChar;
+}
+
+function getActiveChar() {
+  if (state.activeCrewId === "garrapata" && state.garrapataJoined) {
+    return ensureGarrapataChar();
+  }
+  return state.chars[state.activeId];
+}
 function getFollowerChar() { return state.chars[state.activeId === "male" ? "female" : "male"]; }
 
 

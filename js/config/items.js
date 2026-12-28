@@ -172,6 +172,33 @@ const ITEM_ICONS = {
     <path d="M9.5 22.5l-4.2 4.2" stroke="#c92e2e" stroke-width="3.6" stroke-linecap="round"/>
     <path d="M9.5 22.5l-4.2 4.2" stroke="#520e0e" stroke-width="1.2" stroke-dasharray="1.6 1.6"/>
     <circle cx="5" cy="27" r="2.3" fill="#f5c84c" stroke="#543308" stroke-width="1.3"/>
+  </svg>`,
+  boina: `<svg viewBox="0 0 32 32" fill="none">
+    <ellipse cx="16" cy="18.5" rx="12" ry="6.8" fill="#1e2430" stroke="#0c0f14" stroke-width="1.8"/>
+    <path d="M5.5 17.5C6.5 12.2 11 9.5 16.8 9.5c5.8 0 10.2 2.8 10.2 7.5 0 3-4.6 5.2-11 5.2S5 20.5 5.5 17.5z" fill="#2d3648" stroke="#0c0f14" stroke-width="1.4"/>
+    <path d="M9.5 14c2.2-2.2 6.8-3 10.5-1.8" stroke="#5c6c8a" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M16 9.5l.6-3.2" stroke="#0c0f14" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="16.8" cy="5.8" r="1.5" fill="#1e2430" stroke="#0c0f14" stroke-width="1"/>
+  </svg>`,
+  cinta_temazos: `<svg viewBox="0 0 32 32" fill="none">
+    <rect x="3" y="7" width="26" height="18" rx="2.5" fill="#242936" stroke="#0c0e14" stroke-width="1.8"/>
+    <rect x="5" y="9" width="22" height="9.5" rx="1.2" fill="#f5c84c" stroke="#6b4b08" stroke-width="1.2"/>
+    <rect x="7.5" y="11.2" width="17" height="5.2" rx="1" fill="#1e2430"/>
+    <circle cx="11.2" cy="13.8" r="1.8" fill="#f0f4f8"/>
+    <circle cx="20.8" cy="13.8" r="1.8" fill="#f0f4f8"/>
+    <path d="M13 13.8h6" stroke="#8aa0b8" stroke-width="1.2"/>
+    <path d="M8 25l1.5-3.5h13L24 25H8z" fill="#3a4358" stroke="#0c0e14" stroke-width="1.2"/>
+    <circle cx="11" cy="23.2" r="0.9" fill="#ffe87a"/>
+    <circle cx="21" cy="23.2" r="0.9" fill="#ffe87a"/>
+  </svg>`,
+  abrelatas_garfios: `<svg viewBox="0 0 32 32" fill="none">
+    <path d="M7 24l11-11" stroke="#b8c6d4" stroke-width="4" stroke-linecap="round"/>
+    <path d="M7 24l11-11" stroke="#3c4959" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M16 12l6.5-6.5c1.5-1.5 4.2-.8 4.8 1.2l-3.5 1.2 1.2 3.5c-1.8 1-4 .8-5.5-.5L16 12z" fill="#dce8f5" stroke="#2c3a4a" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="20.5" cy="12.5" r="2.2" fill="#f5c84c" stroke="#543308" stroke-width="1.2"/>
+    <path d="M5 26l4-4" stroke="#d43528" stroke-width="5.2" stroke-linecap="round"/>
+    <path d="M5 26l4-4" stroke="#ff7a66" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="4.8" cy="26.2" r="1.2" fill="#590c0c"/>
   </svg>`
 };
 

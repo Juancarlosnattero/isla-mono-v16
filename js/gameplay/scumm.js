@@ -4,10 +4,138 @@
 
 const selectRings = [];
 
+function isGarrapataActive() {
+  return Boolean(state.activeCrewId === "garrapata" && state.garrapataJoined);
+}
+
+let garrapataComplainIdx = 0;
+let garrapataInsultIdx = 0;
+let crewGarrapataBtnBound = false;
+let garrapataVerbBound = false;
+
+function nextGarrapataComplaint() {
+  const line = GARRAPATA_COMPLAINTS[garrapataComplainIdx % GARRAPATA_COMPLAINTS.length];
+  garrapataComplainIdx++;
+  return line;
+}
+
+function nextGarrapataInsult() {
+  const line = GARRAPATA_INSULTS[garrapataInsultIdx % GARRAPATA_INSULTS.length];
+  garrapataInsultIdx++;
+  return line;
+}
+
+function ensureCrewSwitcherButton() {
+  const switcher = document.getElementById("char-switcher");
+  if (!switcher) return null;
+  let btn = document.getElementById("btn-char-garrapata");
+  if (!btn && state.garrapataJoined) {
+    btn = document.createElement("button");
+    btn.id = "btn-char-garrapata";
+    btn.className = "char-card";
+    btn.type = "button";
+    btn.title = "Controlar a Pirata Garrapata (Insultar y Quejarse)";
+    btn.innerHTML = `<img src="${GARRAPATA_NPC.portraitSrc}" alt="Cara de Pirata Garrapata" /><span class="char-star" aria-hidden="true">★</span><span class="char-tag">Garrapata</span>`;
+    switcher.appendChild(btn);
+  }
+  if (btn && !crewGarrapataBtnBound) {
+    crewGarrapataBtnBound = true;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      switchToGarrapata();
+    });
+  }
+  if (!garrapataVerbBound && btnSpecialVerb) {
+    garrapataVerbBound = true;
+    btnSpecialVerb.addEventListener("click", (e) => {
+      if (isGarrapataActive()) {
+        e.stopPropagation();
+        SFX.click();
+        performGarrapataComplain();
+      }
+    }, true);
+  }
+  return btn;
+}
+
+function performGarrapataComplain() {
+  if (!isGarrapataActive()) return;
+  state.verbLocked = false;
+  clearSelectedItem();
+  SFX.speakGarrapata();
+  const line = nextGarrapataComplaint();
+  runSequence([{ who: "garrapata", text: line, duration: 2900 }]);
+}
+
+function switchToGarrapata() {
+  if (!state.garrapataJoined) return;
+  if (state.activeCrewId === "garrapata") return;
+  cancelSequence();
+  if (typeof closeSwordDuel === "function" && duelActive) closeSwordDuel();
+  closeDialogue();
+  clearSelectedItem();
+
+  // Posicionar al Pirata Garrapata de pie justo al lado del Capitán
+  const g = ensureGarrapataChar();
+  const m = state.chars.male;
+  const f = state.chars.female;
+  const side = m.x > WORLD_W - 220 ? -1 : 1;
+  const spawn = clampToDeck(m.x + side * 86, m.y + 4);
+  g.x = spawn.x;
+  g.y = spawn.y;
+  g.tx = spawn.x;
+  g.ty = spawn.y;
+  g.facing = m.facing;
+  g.moving = false;
+  g.speedCur = 0;
+  g.onArrive = null;
+  m.moving = false; m.speedCur = 0; m.followDelay = 0;
+  f.moving = false; f.speedCur = 0; f.followDelay = 0;
+  state.leaderTrail = [];
+
+  state.activeCrewId = "garrapata";
+  syncCharacterUI();
+  setVerb("Moverse", false);
+  SFX.switchChar(false);
+  selectRings.push({ x: g.x, y: g.y, life: 28, maxLife: 28 });
+  showToast("★ Ahora controlas a Pirata Garrapata (acciones: Insultar y Quejarse · sin inventario) ★");
+}
+
 function syncCharacterUI() {
+  const gBtn = ensureCrewSwitcherButton();
+  const gActive = isGarrapataActive();
   const isFemale = state.activeId === "female";
-  btnCharMale.classList.toggle("active", !isFemale);
-  btnCharFemale.classList.toggle("active", isFemale);
+  btnCharMale.classList.toggle("active", !gActive && !isFemale);
+  btnCharFemale.classList.toggle("active", !gActive && isFemale);
+  if (gBtn) {
+    gBtn.style.display = state.garrapataJoined ? "" : "none";
+    gBtn.classList.toggle("active", gActive);
+  }
+
+  const invPanel = document.getElementById("inventory-panel");
+  if (invPanel) {
+    invPanel.style.display = gActive ? "none" : "";
+  }
+
+  if (gActive) {
+    verbsOwnerEl.textContent = "Acciones · Pirata Garrapata";
+    verbBtns.forEach((b) => {
+      const keep = b === btnTalkVerb || b === btnSpecialVerb;
+      b.style.display = keep ? "" : "none";
+    });
+    btnTalkVerb.dataset.verb = "Insultar";
+    talkVerbLabel.textContent = "Insultar";
+    talkVerbIcon.innerHTML = SPECIAL_ICONS.Insultar;
+
+    btnSpecialVerb.dataset.verb = "Quejarse";
+    specialVerbLabel.textContent = "Quejarse";
+    specialVerbIcon.innerHTML = SPECIAL_ICONS.Llorar;
+    return;
+  }
+
+  verbBtns.forEach((b) => {
+    b.style.display = "";
+  });
   verbsOwnerEl.textContent = `Acciones · ${state.chars[state.activeId].name}`;
 
   const talkVerb = isFemale ? "Insultar" : "Hablar";
@@ -22,7 +150,22 @@ function syncCharacterUI() {
 }
 
 function switchActiveCharacter(newId) {
-  if (state.activeId === newId) return;
+  const wasGarrapata = isGarrapataActive();
+  if (state.activeId === newId && !wasGarrapata) return;
+  if (wasGarrapata) {
+    state.activeCrewId = null;
+    const g = ensureGarrapataChar();
+    g.moving = false;
+    g.speedCur = 0;
+    g.onArrive = null;
+    g.x = GARRAPATA_NPC.idleX;
+    g.y = GARRAPATA_NPC.idleY;
+    g.tx = g.x;
+    g.ty = g.y;
+    if (state.scene === "deck") {
+      showToast("★ Pirata Garrapata vuelve a su puesto en cubierta ★");
+    }
+  }
   // Si el chico está caído llorando en el suelo, deja terminar la escena o levántalo limpio
   if (state.chars.male.fallenTimer > 0) {
     state.chars.male.fallenTimer = 0;
@@ -71,6 +214,7 @@ function formatActionSentence(verb, targetName = "") {
   if (verb === "Moverse") return `<span class="verb-word">Moverse</span> hacia ${targetName}`;
   if (verb === "Hablar") return `<span class="verb-word">Hablar</span> con ${targetName}`;
   if (verb === "Insultar") return `<span class="verb-word">Insultar</span> a ${targetName}`;
+  if (verb === "Quejarse") return `<span class="verb-word">Quejarse</span> ante ${targetName}`;
   if (verb === "Llorar") return `<span class="verb-word">Llorar</span> ante ${targetName}`;
   if (verb === "Patear") return `<span class="verb-word">Patear</span> a ${targetName}`;
   return `<span class="verb-word">${verb}</span> ${targetName}`;
@@ -107,6 +251,10 @@ function setVerb(verb, locked = true) {
 // Modo contextual automático cuando el usuario no ha bloqueado otro verbo manual
 function applySmartHoverVerb(hit) {
   if (state.verbLocked) return;
+  if (isGarrapataActive()) {
+    highlightVerbButton(hit && (hit.kind === "person" || hit.id === "loro") ? "Insultar" : "Moverse");
+    return;
+  }
   if (hit && (hit.kind === "person" || hit.id === "loro")) {
     highlightVerbButton(state.activeId === "female" ? "Insultar" : "Hablar");
   } else if (hit && (hit.id === "barril" || hit.id === "grifo_grog" || hit.id === "puerta_bodega" || hit.id === "volver_bodega" || hit.id === "puerta_calavera")) {

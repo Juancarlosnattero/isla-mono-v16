@@ -311,6 +311,23 @@ function interactWithTarget(target, wx, wy) {
             { who: activeId, text: "¿Quieres un trago de grog del garfio, Pirata Garrapata?" },
             { who: "garrapata", text: "Yo no bebo ese veneno", duration: 2200 }
           ]);
+        } else if (givenItem.id === "boina") {
+          removeItem("boina");
+          state.garrapataBribed = true;
+          state.garrapataJoined = true;
+          SFX.treasureFanfare();
+          const finishJoin = () => {
+            syncCharacterUI();
+            showToast("El pirata garrapata se ha unido a tu tripulación");
+            runSequence([
+              { who: "garrapata", text: "¡Mi boina! ¡Ahora sí parezco un capitán de verdad! El pirata garrapata se ha unido a tu tripulación.", duration: 3600 }
+            ]);
+          };
+          if (typeof playCinematicVideo === "function") {
+            playCinematicVideo(GARRAPATA_NPC.joinVideoSrc, finishJoin);
+          } else {
+            finishJoin();
+          }
         } else if (givenItem.id === "moneda" && !state.garrapataBribed) {
           removeItem("moneda");
           state.garrapataBribed = true;
@@ -697,8 +714,8 @@ function interactWithTarget(target, wx, wy) {
         runSequence([{ who: activeId, text: "Esta cinta de Gigatron seguro que suena brutal si la meto en el radiocassette antiguo que hay junto al timón." }]);
         return;
       }
-      if (usedItem.id === "moneda" && id === "garrapata") {
-        // Por comodidad, usar la moneda en Garrapata equivale a dársela
+      if ((usedItem.id === "moneda" || usedItem.id === "boina") && id === "garrapata") {
+        // Por comodidad, usar la moneda o la boina en Garrapata equivale a dárselas
         state.selectedItem = usedItem;
         state.currentVerb = "Dar";
         interactWithTarget(target, wx, wy);
@@ -803,8 +820,30 @@ function interactWithTarget(target, wx, wy) {
     return;
   }
 
+  // ===== VERBO: QUEJARSE (Pirata Garrapata) =====
+  if (v === "Quejarse" && typeof isGarrapataActive === "function" && isGarrapataActive()) {
+    performGarrapataComplain();
+    return;
+  }
+
   // ===== VERBO: HABLAR / INSULTAR =====
   if (v === "Hablar" || v === "Insultar") {
+    if (typeof isGarrapataActive === "function" && isGarrapataActive()) {
+      state.verbLocked = false;
+      clearSelectedItem();
+      if (id === "female") {
+        SFX.nope();
+        runSequence([
+          { who: "garrapata", text: "¡Ni loco me atrevo a insultar a la capitana pirata! ¡Con una patada me manda al fondo del mar!", duration: 3100 }
+        ]);
+      } else {
+        SFX.speakGarrapata();
+        runSequence([
+          { who: "garrapata", text: `¡Eh, ${name}! ${nextGarrapataInsult()}`, duration: 3000 }
+        ]);
+      }
+      return;
+    }
     const isInsult = v === "Insultar" || activeId === "female";
     state.verbLocked = false;
     clearSelectedItem();
@@ -1416,10 +1455,47 @@ function handleInventoryClick(item) {
     marioneta_chica: "Marioneta de tavernera pelirroja con vestido verde, delantal y jarra de cerveza. ¡Lleva un enlace pegado!",
     doblon: "Un flamante doblón oxidado. ¡Riqueza pura!",
     panuelo: "Pesa dos kilos de pura lágrima salada.",
-    espada_madera: "Una auténtica espada de madera de entrenamiento pirata. ¡Ideal para duelos de insultos!"
+    espada_madera: "Una auténtica espada de madera de entrenamiento pirata. ¡Ideal para duelos de insultos!",
+    boina: "Una elegante boina de paño negro. ¡Tiene pinta de quedarle de lujo a Pirata Garrapata!",
+    cinta_temazos: "Una cinta de radiocassette con la etiqueta «Temazos piratas» escrita a rotulador. ¡Hora de subir el volumen!",
+    abrelatas_garfios: "Un abrelatas especial diseñado para garfios oxidados. Muy útil para cualquier pirata manco."
   };
   state.verbLocked = false;
   clearSelectedItem();
   runSequence([{ who, text: desc[item.id] || "Ya lo llevamos encima." }]);
 }
+
+// ===== BLOQUE 2: ABRIR EL ARMARIO DE LA CÁMARA DE LECHUCK =====
+if (typeof handleLechuckRoomClick === "function") {
+  const _origHandleLechuckRoomClick = handleLechuckRoomClick;
+  handleLechuckRoomClick = function (hs) {
+    if (hs && hs.id === "armario_lechuck") {
+      const verb = state.verbLocked ? state.currentVerb : "Abrir";
+      if (verb === "Mirar") {
+        showLechuckRoomSpeech(
+          state.lechuckWardrobeOpen
+            ? "El armario grande ya está abierto y vacío."
+            : "Un armario muy grande de madera maciza. ¡Pruébalo a abrir!"
+        );
+        return;
+      }
+      if (state.lechuckWardrobeOpen) {
+        SFX.click();
+        showLechuckRoomSpeech("El armario ya está vacío. ¡Ya nos llevamos la boina, la cinta «Temazos piratas» y el abrelatas para garfios!");
+        return;
+      }
+      state.lechuckWardrobeOpen = true;
+      state.temazosUnlocked = true;
+      SFX.unlockChest();
+      addItem("boina", "Boina");
+      addItem("cinta_temazos", "Cinta Temazos piratas");
+      addItem("abrelatas_garfios", "Abrelatas para garfios");
+      showToast("★ ¡Encontraste: Boina, Cinta Temazos piratas y Abrelatas para garfios! ★");
+      showLechuckRoomSpeech("¡Menudo botín! Dentro había una boina, la cinta «Temazos piratas» y un abrelatas para garfios.", 5200);
+      return;
+    }
+    return _origHandleLechuckRoomClick(hs);
+  };
+}
+
 

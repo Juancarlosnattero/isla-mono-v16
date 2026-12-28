@@ -25,8 +25,28 @@ const GARRAPATA_NPC = {
   idleY: 392,
   idleW: 94,
   idleH: 198,
-  idleWalkTo: { x: 545, y: 422 }
+  idleWalkTo: { x: 545, y: 422 },
+  joinVideoSrc: "./assets/media/garrapata_boina.mp4",
+  portraitSrc: "./assets/images/ui/portrait_garrapata.jpg"
 };
+
+const GARRAPATA_COMPLAINTS = [
+  "¡Ay, mi espalda! Fregar esta cubierta me va a dejar hecho un ocho.",
+  "¡Qué calor hace, qué humedad, qué todo! ¡Ni un mal aire acondicionado!",
+  "¡Otra vez pescado salado para comer! ¡Un día me voy a quejar al sindicato pirata!",
+  "¡Siempre me toca hacer el trabajo sucio mientras los demás se pasean con pollos de goma!",
+  "¡Esta boina me da calor, pero quitármela me da frío! ¡No hay quien se aclare!",
+  "¡Los tablones crujen, las gaviotas gritan y nadie barre los confetis del motín!"
+];
+
+const GARRAPATA_INSULTS = [
+  "¡Tienes menos estilo que un percebe con calcetines!",
+  "¡Tu aliento podría tumbar un mástil en calma chicha!",
+  "¡Hasta mi cubo de fregona tiene más personalidad que tú!",
+  "¡Me recuerdas a un bacalao seco mirando al horizonte!",
+  "¡Eres más lento que un caracol marinero con resaca!",
+  "¡Con esa cara podrías espantar hasta al Kraken!"
+];
 
 const HAMMOCK_NPC = {
   id: "hamaca",
@@ -135,4 +155,14 @@ const CALAVERA_HOTSPOTS = [
   { id: "volver_bodega",    name: "Volver a la Bodega",     x: 82,  y: 142, w: 138, h: 268, walkTo: { x: 184, y: 432 } },
   { id: "puerta_calavera",  name: "Puerta de la Calavera",  x: 730, y: 172, w: 146, h: 196, walkTo: { x: 742, y: 424 } }
 ];
+
+// Hotspots en la Cámara interior tras la Puerta de la Calavera (0..960)
+const CUADRO_CINTURON_URL = "https://youtu.be/ti6iwMrIV78?si=xbW9-v_qiSw61OEo";
+const LECHUCK_ROOM_HOTSPOTS = [
+  { id: "salir_camara_lechuck", name: "Salir al pasillo",          x: 24,  y: 224, w: 68,  h: 190 },
+  { id: "armario_lechuck",      name: "Armario grande",            x: 118, y: 116, w: 206, h: 318 },
+  { id: "cuadro_cinturon",      name: "Cuadro «Cinturón de Castidad»", x: 368, y: 146, w: 226, h: 132 },
+  { id: "puerta_lechuck",       name: "Puerta de LeChuck",         x: 642, y: 118, w: 198, h: 312 }
+];
+
 

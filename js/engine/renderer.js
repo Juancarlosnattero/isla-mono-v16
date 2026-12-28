@@ -1014,7 +1014,33 @@ function drawOpenChestAndCoin() {
   ctx.restore();
 }
 
+function drawActiveGarrapataCrewSprite(c) {
+  const img = images.garrapataIdle;
+  if (!img || !img.complete || img.naturalWidth === 0) return;
+  const sc = scaleForY(c.y);
+  const w = GARRAPATA_NPC.idleW * sc;
+  const h = GARRAPATA_NPC.idleH * sc;
+  const isWalking = c.moving && c.speedCur > 14;
+  const bob = isWalking ? -Math.abs(Math.sin(c.strideDist * 0.14)) * 5.5 * sc : Math.sin(tick * 0.06 + 1.2) * 0.9;
+  const tilt = isWalking ? Math.sin(c.strideDist * 0.14) * 0.055 : 0;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(25, 12, 5, 0.42)";
+  ctx.beginPath();
+  ctx.ellipse(c.x, c.y - 2, 26 * sc, 8 * sc, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.translate(Math.round(c.x), Math.round(c.y + bob));
+  if (tilt) ctx.rotate(tilt);
+  if (c.facing === -1) ctx.scale(-1, 1);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, -w * 0.5, -h, w, h);
+  ctx.restore();
+}
+
 function drawGarrapataSprite() {
+  if (state.activeCrewId === "garrapata" && state.garrapataJoined) return;
   if (!state.garrapataBribed) {
     const img = images.garrapataScrub;
     if (!img || !img.complete || img.naturalWidth === 0) return;
@@ -1986,6 +2012,12 @@ function gameLoop(now) {
     { y: state.chars.female.y, draw: () => drawPirateSprite(state.chars.female) },
     { y: state.chars.male.y,   draw: () => drawPirateSprite(state.chars.male) }
   ];
+  if (state.activeCrewId === "garrapata" && state.garrapataJoined && state.garrapataChar) {
+    drawEntities.push({
+      y: state.garrapataChar.y,
+      draw: () => drawActiveGarrapataCrewSprite(state.garrapataChar)
+    });
+  }
   if (state.scene === "popa") {
     drawEntities.push({ y: 290, draw: drawHammockPirate });
   } else if (state.scene === "calavera") {

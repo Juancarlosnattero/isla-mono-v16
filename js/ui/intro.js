@@ -13,8 +13,19 @@ function fmtTimeSec(sec) {
   return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
 }
 
+function getAvailableMusicTracks() {
+  return MUSIC_TRACKS.filter((t) => {
+    if (!t.unlockable) return true;
+    if (typeof state === "undefined") return false;
+    if (t.unlockGroup === "temazos") return Boolean(state.temazosUnlocked);
+    return Boolean(state.gigatronTrackUnlocked);
+  });
+}
+
 function renderJukeboxPlaylist() {
   if (!jukeboxPlaylist) return;
+  jukeboxPlaylist.style.maxHeight = "190px";
+  jukeboxPlaylist.style.overflowY = "auto";
   const tracks = getAvailableMusicTracks();
   const activeTrack = getCurrentTrack();
   const playing = customMusicLoaded && !customMusic.paused && !customMusic.ended;
