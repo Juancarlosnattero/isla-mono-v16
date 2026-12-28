@@ -1348,10 +1348,10 @@ function handleLechuckRoomClick(hs) {
   }
   if (hs.id === "armario_lechuck") {
     if (verb === "Mirar") {
-      showLechuckRoomSpeech("Un armario muy grande de madera maciza. Está cerrado.");
+      showLechuckRoomSpeech("Un armario muy grande de madera maciza. Está cerrado con llave.");
     } else {
       SFX.nope();
-      showLechuckRoomSpeech("El armario está cerrado por ahora.");
+      showLechuckRoomSpeech("El armario está cerrado con llave. Necesito conseguir la llave para abrirlo.");
     }
   }
 }

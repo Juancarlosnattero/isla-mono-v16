@@ -454,6 +454,9 @@ function playCinematicVideo(videoSrc, onComplete = null) {
   }
   try { cinematicVideo.currentTime = 0; } catch (_) {}
   cinematicVideo.muted = false;
+  cinematicVideo.onerror = () => {
+    closeCinematicVideo();
+  };
 
   const p = cinematicVideo.play();
   if (p && typeof p.catch === "function") {
