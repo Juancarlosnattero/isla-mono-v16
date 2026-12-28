@@ -130,6 +130,8 @@ const EXTRA_ASSETS = {
   swordMaster: "./assets/images/sprites/sword_master.png",
   duelMaleSwordMaster: "./assets/images/duels/duel_male_swordmaster.jpg",
   duelFemaleSwordMaster: "./assets/images/duels/duel_female_swordmaster.jpg",
+  camaraTronoLechuck: "./assets/images/scenes/camara_trono_lechuck.jpg",
+  cofaMastil: "./assets/images/scenes/cofa_mastil.jpg",
 };
 
 const images = {};

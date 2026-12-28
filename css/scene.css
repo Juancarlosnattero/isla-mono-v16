@@ -643,6 +643,138 @@
   display: none;
 }
 
+/* CAMAROTE DEL CAPITÁN LECHUCK */
+#trono-lechuck-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 42;
+  background: #0b0705;
+  display: none;
+  overflow: hidden;
+  cursor: crosshair;
+}
+
+#trono-lechuck-overlay.visible {
+  display: block;
+  animation: fadeOverlayIn 0.28s ease-out;
+}
+
+#trono-lechuck-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: auto;
+}
+
+#trono-back-btn {
+  left: 8px;
+  top: 50%;
+  z-index: 44;
+}
+
+#trono-lechuck-speech {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  max-width: 82%;
+  padding: 6px 14px;
+  border-radius: 5px;
+  background: rgba(6, 13, 24, 0.92);
+  border: 2px solid #ff7b54;
+  font-size: clamp(13px, 1.7vw, 18px);
+  font-weight: bold;
+  line-height: 1.25;
+  color: #ffffff;
+  text-align: center;
+  text-shadow: 2px 2px 0 #000;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+  z-index: 45;
+  display: none;
+}
+
+/* COFA DEL MÁSTIL */
+#cofa-mastil-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 41;
+  background: #14192b;
+  display: none;
+  overflow: hidden;
+  cursor: crosshair;
+}
+
+#cofa-mastil-overlay.visible {
+  display: block;
+  animation: fadeOverlayIn 0.26s ease-out;
+}
+
+#cofa-mastil-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: auto;
+}
+
+#cofa-back-btn {
+  left: 8px;
+  top: 50%;
+  z-index: 43;
+}
+
+#cofa-mastil-speech {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  max-width: 82%;
+  padding: 6px 14px;
+  border-radius: 5px;
+  background: rgba(6, 13, 24, 0.9);
+  border: 2px solid #ffe066;
+  font-size: clamp(13px, 1.7vw, 18px);
+  font-weight: bold;
+  line-height: 1.25;
+  color: #ffffff;
+  text-align: center;
+  text-shadow: 2px 2px 0 #000;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.78);
+  pointer-events: none;
+  z-index: 44;
+  display: none;
+}
+
+/* CONTADOR DE EASTER EGGS EN EL MENÚ SUPERIOR */
+.easter-egg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(180deg, rgba(64, 42, 10, 0.92), rgba(34, 22, 6, 0.95));
+  border-color: #f5c84c;
+  color: #ffe99e;
+  cursor: default;
+  user-select: none;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.easter-egg-pill strong {
+  color: #ffffff;
+  font-size: 12px;
+}
+
+@keyframes eggPop {
+  0% { transform: scale(1); box-shadow: 0 0 0 rgba(255, 224, 102, 0); }
+  40% { transform: scale(1.16); box-shadow: 0 0 14px rgba(255, 224, 102, 0.85); }
+  100% { transform: scale(1); box-shadow: 0 0 0 rgba(255, 224, 102, 0); }
+}
+
+.easter-egg-pill.just-found {
+  animation: eggPop 0.65s ease-out;
+}
+
+
 /* VISTA AMPLIADA DEL CUADRO */
 #cuadro-overlay {
   position: absolute;

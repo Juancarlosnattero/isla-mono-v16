@@ -15,6 +15,12 @@ function interactWithTarget(target, wx, wy) {
       tryEnterCabinStairs();
       return;
     }
+    if (id === "mastil") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (typeof enterCofaMastil === "function") enterCofaMastil();
+      }, true, true);
+      return;
+    }
     if (id === "escaleras_subir") {
       commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
         getActiveChar().facing = -1;
@@ -88,7 +94,12 @@ function interactWithTarget(target, wx, wy) {
       return;
     }
     if (id === "espada_madera") {
-      runSequence([{ who: activeId, text: "Una espada de madera tallada apoyada junto a la hamaca de Pirata Paco. ¡Parece lista para un buen duelo pirata!" }]);
+      runSequence([{
+        who: activeId,
+        text: !state.espadaIceMelted
+          ? "Una espada de madera clavada en un enorme bloque de hielo macizo junto a la hamaca de Pirata Paco. ¡Está congelada a conciencia y no se puede sacar a mano!"
+          : "Una espada de madera tallada apoyada junto a la hamaca de Pirata Paco. ¡Ya está libre del hielo y lista para un buen duelo pirata!"
+      }]);
       return;
     }
     if (id === "volver_bodega") {
@@ -783,6 +794,26 @@ function interactWithTarget(target, wx, wy) {
         interactWithTarget(target, wx, wy);
         return;
       }
+      if (usedItem.id === "botella_ron" && id === "espada_madera") {
+        commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+          getActiveChar().facing = 1;
+          if (state.espadaIceMelted) {
+            runSequence([{ who: activeId, text: "El hielo ya está derretido. ¡Ahora solo tengo que coger la espada de madera!" }]);
+            return;
+          }
+          state.espadaIceMelted = true;
+          SFX.treasureFanfare();
+          spawnPickupSparkles(424, 246, false);
+          spawnPickupSparkles(412, 272, false);
+          showToast("🔥 ¡El Ron Almirante ha derretido el bloque de hielo!");
+          runSequence([{
+            who: activeId,
+            text: "¡Chsssss! ¡Este Ron Almirante es peor que el anticongelante y ha derretido el bloque de hielo al instante! Ahora ya puedo coger la espada de madera.",
+            duration: 4200
+          }]);
+        }, false, true);
+        return;
+      }
       if (usedItem.id === "llave" && id === "cofre") {
         openChestWithKeyAction();
         return;
@@ -834,7 +865,12 @@ function interactWithTarget(target, wx, wy) {
     }
 
     if (id === "espada_madera" && !state.taken.espada_madera) {
-      runSequence([{ who: activeId, text: "Primero tengo que coger la espada de madera." }]);
+      if (!state.espadaIceMelted) {
+        SFX.nope();
+        runSequence([{ who: activeId, text: "¡Está clavada en un bloque de hielo macizo y no se puede sacar! Necesito algo muy fuerte para derretirlo..." }]);
+      } else {
+        runSequence([{ who: activeId, text: "El hielo ya se ha derretido. ¡Ahora solo tengo que coger la espada de madera!" }]);
+      }
       return;
     }
     if (id === "puerta_bodega") {
@@ -872,6 +908,12 @@ function interactWithTarget(target, wx, wy) {
     }
     if (id === "escaleras") {
       tryEnterCabinStairs();
+      return;
+    }
+    if (id === "mastil") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (typeof enterCofaMastil === "function") enterCofaMastil();
+      }, true, true);
       return;
     }
     if (id === "escaleras_subir") {
@@ -1195,6 +1237,16 @@ function interactWithTarget(target, wx, wy) {
     if (id === "espada_madera") {
       commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
         if (state.taken.espada_madera) return;
+        if (!state.espadaIceMelted) {
+          getActiveChar().facing = 1;
+          SFX.nope();
+          runSequence([{
+            who: activeId,
+            text: "¡Buf! ¡Por más que tiro no hay forma de sacarla! Está clavada en un bloque de hielo macizo. Necesitaría algo muy fuerte para derretirlo...",
+            duration: 3800
+          }]);
+          return;
+        }
         state.taken.espada_madera = true;
         getActiveChar().facing = 1;
         addItem("espada_madera", "Espada de madera", [424, 246]);

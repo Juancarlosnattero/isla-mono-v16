@@ -1993,29 +1993,85 @@ function drawPopaProps() {
     }
   }
 
-  // Espada de madera muy visible apoyada junto a la hamaca de Pirata Paco (x=382..466, y=176..308)
+  // Espada de madera muy visible junto a la hamaca de Pirata Paco (x=382..466, y=176..308)
+  // Inicialmente clavada en un bloque de hielo macizo hasta derretirlo con Ron Almirante
   if (!state.taken.espada_madera) {
-    // Halo dorado muy sutil en el suelo para destacar el objeto recogible
+    const isFrozen = !state.espadaIceMelted;
+
+    // Halo frío cian (congelada) o dorado (liberada)
     const halo = 0.24 + 0.14 * Math.sin(tick * 0.08);
-    const swordGlow = ctx.createRadialGradient(424, 246, 6, 424, 246, 56);
-    swordGlow.addColorStop(0, `rgba(255, 224, 110, ${halo.toFixed(2)})`);
-    swordGlow.addColorStop(1, "rgba(255, 210, 80, 0)");
+    const swordGlow = ctx.createRadialGradient(424, 246, 8, 424, 246, isFrozen ? 68 : 56);
+    if (isFrozen) {
+      swordGlow.addColorStop(0, `rgba(128, 232, 255, ${(halo + 0.12).toFixed(2)})`);
+      swordGlow.addColorStop(0.55, `rgba(60, 170, 230, ${(halo * 0.5).toFixed(2)})`);
+      swordGlow.addColorStop(1, "rgba(60, 170, 230, 0)");
+    } else {
+      swordGlow.addColorStop(0, `rgba(255, 224, 110, ${halo.toFixed(2)})`);
+      swordGlow.addColorStop(1, "rgba(255, 210, 80, 0)");
+    }
     ctx.fillStyle = swordGlow;
     ctx.beginPath();
-    ctx.arc(424, 246, 56, 0, Math.PI * 2);
+    ctx.arc(424, 246, isFrozen ? 68 : 56, 0, Math.PI * 2);
     ctx.fill();
+
+    // Charco de agua brillante si el hielo ya se ha derretido
+    if (!isFrozen) {
+      ctx.save();
+      const puddleGrad = ctx.createRadialGradient(420, 298, 6, 420, 298, 48);
+      puddleGrad.addColorStop(0, "rgba(110, 200, 235, 0.56)");
+      puddleGrad.addColorStop(0.65, "rgba(60, 145, 185, 0.36)");
+      puddleGrad.addColorStop(1, "rgba(40, 100, 140, 0)");
+      ctx.fillStyle = puddleGrad;
+      ctx.beginPath();
+      ctx.ellipse(420, 298, 48, 12, -0.04, 0, Math.PI * 2);
+      ctx.fill();
+      // Pequeño reflejo en el charco
+      ctx.strokeStyle = "rgba(220, 248, 255, 0.48)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(416, 296, 22, 4.2, -0.05, 0, Math.PI);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Sombra de contacto marcada sobre las tablas de popa
-    ctx.fillStyle = "rgba(14, 7, 3, 0.56)";
+    ctx.fillStyle = isFrozen ? "rgba(12, 26, 40, 0.55)" : "rgba(14, 7, 3, 0.56)";
     ctx.beginPath();
-    ctx.ellipse(416, 298, 26, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(418, 299, isFrozen ? 42 : 26, isFrozen ? 11 : 7, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.save();
-    ctx.translate(425, 242);
-    ctx.rotate(0.26);
+    // Fondo escarchado/facetado del bloque de hielo (detrás de la hoja de la espada)
+    if (isFrozen) {
+      ctx.save();
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      const backIce = ctx.createLinearGradient(384, 212, 462, 304);
+      backIce.addColorStop(0, "#1c6f9c");
+      backIce.addColorStop(0.45, "#2d9dc7");
+      backIce.addColorStop(1, "#0f4364");
+      ctx.fillStyle = backIce;
+      ctx.strokeStyle = "#08283d";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(392, 298);
+      ctx.lineTo(382, 252);
+      ctx.lineTo(394, 218);
+      ctx.lineTo(418, 206);
+      ctx.lineTo(448, 216);
+      ctx.lineTo(464, 254);
+      ctx.lineTo(454, 299);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
 
-    // Contorno oscuro grueso de la espada de madera (escala grande y súper legible)
+    // === ESPADA DE MADERA ===
+    ctx.save();
+    ctx.translate(425, isFrozen ? 236 : 242);
+    ctx.rotate(isFrozen ? 0.14 : 0.26);
+
+    // Contorno oscuro grueso de la espada de madera
     ctx.fillStyle = "#1c0e05";
     ctx.fillRect(-8, -22, 16, 76);
     ctx.beginPath();
@@ -2025,7 +2081,7 @@ function drawPopaProps() {
     ctx.closePath();
     ctx.fill();
 
-    // Hoja ancha de madera clara de roble (destaca muchísimo sobre las tablas oscuras)
+    // Hoja ancha de madera clara de roble
     ctx.fillStyle = "#dfa358";
     ctx.fillRect(-5.5, -20, 11, 73);
     ctx.beginPath();
@@ -2035,7 +2091,7 @@ function drawPopaProps() {
     ctx.closePath();
     ctx.fill();
 
-    // Bisel iluminado muy claro en el filo izquierdo
+    // Bisel iluminado en el filo izquierdo
     ctx.fillStyle = "#ffe0a6";
     ctx.fillRect(-5, -19, 4.5, 71);
     ctx.beginPath();
@@ -2062,7 +2118,7 @@ function drawPopaProps() {
     ctx.fillStyle = "#ffe066";
     ctx.fillRect(-2.5, -26, 5, 4);
 
-    // Empuñadura envuelta en tela roja pirata (altísimo contraste junto al poste)
+    // Empuñadura envuelta en tela roja pirata
     ctx.fillStyle = "#1c0e05";
     ctx.fillRect(-6.5, -52, 13, 23);
     ctx.fillStyle = "#b82424";
@@ -2086,12 +2142,171 @@ function drawPopaProps() {
 
     ctx.restore();
 
-    // Destello estelar animado sobre la hoja para llamar la atención del jugador
+    // === CARAS FRONTALES TRANSLÚCIDAS DEL BLOQUE DE HIELO ===
+    if (isFrozen) {
+      ctx.save();
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      // Cuerpo translúcido facetado del bloque cubriendo la hoja de la espada
+      const frontGrad = ctx.createLinearGradient(384, 214, 460, 302);
+      frontGrad.addColorStop(0, "rgba(218, 250, 255, 0.52)");
+      frontGrad.addColorStop(0.28, "rgba(126, 224, 252, 0.42)");
+      frontGrad.addColorStop(0.65, "rgba(56, 168, 218, 0.50)");
+      frontGrad.addColorStop(1, "rgba(22, 92, 140, 0.62)");
+      ctx.fillStyle = frontGrad;
+      ctx.strokeStyle = "rgba(225, 250, 255, 0.9)";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(392, 298);
+      ctx.lineTo(382, 252);
+      ctx.lineTo(394, 218);
+      ctx.lineTo(418, 206);
+      ctx.lineTo(448, 216);
+      ctx.lineTo(464, 254);
+      ctx.lineTo(454, 299);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Faceta superior iluminada (da volumen 3D de cristal)
+      ctx.fillStyle = "rgba(235, 253, 255, 0.42)";
+      ctx.beginPath();
+      ctx.moveTo(394, 218);
+      ctx.lineTo(418, 206);
+      ctx.lineTo(448, 216);
+      ctx.lineTo(432, 232);
+      ctx.lineTo(404, 230);
+      ctx.closePath();
+      ctx.fill();
+
+      // Faceta izquierda brillante y faceta derecha sombreada
+      ctx.fillStyle = "rgba(205, 248, 255, 0.28)";
+      ctx.beginPath();
+      ctx.moveTo(382, 252);
+      ctx.lineTo(394, 218);
+      ctx.lineTo(404, 230);
+      ctx.lineTo(401, 297);
+      ctx.lineTo(392, 298);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(18, 80, 125, 0.28)";
+      ctx.beginPath();
+      ctx.moveTo(448, 216);
+      ctx.lineTo(464, 254);
+      ctx.lineTo(454, 299);
+      ctx.lineTo(438, 297);
+      ctx.lineTo(442, 236);
+      ctx.closePath();
+      ctx.fill();
+
+      // Grietas internas cristalinas
+      ctx.strokeStyle = "rgba(230, 252, 255, 0.72)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(404, 230);
+      ctx.lineTo(418, 256);
+      ctx.lineTo(406, 286);
+      ctx.moveTo(418, 256);
+      ctx.lineTo(444, 266);
+      ctx.moveTo(432, 232);
+      ctx.lineTo(426, 248);
+      ctx.stroke();
+
+      // Bandas diagonales de reflejo especular tipo vidrio
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(392, 298);
+      ctx.lineTo(382, 252);
+      ctx.lineTo(394, 218);
+      ctx.lineTo(418, 206);
+      ctx.lineTo(448, 216);
+      ctx.lineTo(464, 254);
+      ctx.lineTo(454, 299);
+      ctx.closePath();
+      ctx.clip();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.34)";
+      ctx.beginPath();
+      ctx.moveTo(388, 260);
+      ctx.lineTo(428, 204);
+      ctx.lineTo(440, 204);
+      ctx.lineTo(398, 274);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+      ctx.beginPath();
+      ctx.moveTo(418, 304);
+      ctx.lineTo(458, 240);
+      ctx.lineTo(465, 244);
+      ctx.lineTo(428, 304);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Burbujas de aire atrapadas en el hielo
+      ctx.fillStyle = "rgba(235, 253, 255, 0.72)";
+      [[400, 252, 2.2], [446, 246, 1.8], [412, 282, 2.5], [442, 286, 1.6], [398, 274, 1.4]].forEach(([bx, by, br]) => {
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Anillo de escarcha dentado en la base sobre las tablas
+      ctx.fillStyle = "rgba(220, 248, 255, 0.85)";
+      ctx.strokeStyle = "#1d6e96";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(384, 299);
+      ctx.lineTo(395, 290);
+      ctx.lineTo(408, 296);
+      ctx.lineTo(422, 288);
+      ctx.lineTo(436, 296);
+      ctx.lineTo(450, 289);
+      ctx.lineTo(463, 299);
+      ctx.lineTo(446, 306);
+      ctx.lineTo(400, 306);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Borde exterior oscuro nítido para máximo contraste
+      ctx.strokeStyle = "#092a3f";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(392, 298);
+      ctx.lineTo(382, 252);
+      ctx.lineTo(394, 218);
+      ctx.lineTo(418, 206);
+      ctx.lineTo(448, 216);
+      ctx.lineTo(464, 254);
+      ctx.lineTo(454, 299);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Partículas de escarcha/vaho helado flotando alrededor
+      for (let i = 0; i < 4; i++) {
+        const p = (tick * 0.02 + i * 0.25) % 1;
+        const fx = 392 + (i * 21) + Math.sin(tick * 0.06 + i * 2) * 5;
+        const fy = 224 + (i % 2) * 26 - p * 18;
+        ctx.fillStyle = `rgba(210, 248, 255, ${(0.82 * (1 - p)).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(fx, fy, 1.5 + (1 - p) * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Destello estelar animado (cian hielo si congelada, dorado si libre)
     const glint = 0.45 + 0.55 * Math.max(0, Math.sin(tick * 0.11));
-    ctx.fillStyle = `rgba(255, 250, 205, ${glint.toFixed(2)})`;
-    ctx.fillRect(419, 224, 4, 4);
-    ctx.fillRect(420.5, 218, 1.5, 16);
-    ctx.fillRect(413, 225.5, 16, 1.5);
+    ctx.fillStyle = isFrozen
+      ? `rgba(215, 252, 255, ${glint.toFixed(2)})`
+      : `rgba(255, 250, 205, ${glint.toFixed(2)})`;
+    const gx = isFrozen ? 404 : 419;
+    const gy = isFrozen ? 216 : 224;
+    ctx.fillRect(gx, gy, 4, 4);
+    ctx.fillRect(gx + 1.5, gy - 6, 1.5, 16);
+    ctx.fillRect(gx - 6, gy + 1.5, 16, 1.5);
   }
   ctx.restore();
 }

@@ -901,7 +901,31 @@ function closeCuadroOverlay() {
   if (cuadroOverlay) cuadroOverlay.classList.remove("visible");
 }
 
+function registerEasterEgg(id, label) {
+  if (!Array.isArray(state.easterEggsFound)) state.easterEggsFound = [];
+  const total = typeof TOTAL_EASTER_EGGS === "number" ? TOTAL_EASTER_EGGS : 4;
+  const isNew = !state.easterEggsFound.includes(id);
+  if (isNew) {
+    state.easterEggsFound.push(id);
+  }
+  const countEl = document.getElementById("easter-egg-count");
+  const totalEl = document.getElementById("easter-egg-total");
+  const pillEl = document.getElementById("easter-egg-counter");
+  if (countEl) countEl.textContent = String(state.easterEggsFound.length);
+  if (totalEl) totalEl.textContent = String(total);
+  if (isNew) {
+    if (pillEl) {
+      pillEl.classList.remove("just-found");
+      void pillEl.offsetWidth;
+      pillEl.classList.add("just-found");
+    }
+    if (typeof SFX !== "undefined" && typeof SFX.treasureFanfare === "function") SFX.treasureFanfare();
+    showToast(`🥚 ¡Nuevo Easter egg descubierto${label ? `: ${label}` : ""}! (${state.easterEggsFound.length}/${total})`);
+  }
+}
+
 function openCuadroCinturonMenu() {
+  registerEasterEgg("cuadro_cinturon", "Cuadro «Cinturón de Castidad»");
   const { cuadroOverlay } = getLechuckRoomEls();
   if (cuadroOverlay) cuadroOverlay.classList.add("visible");
   hideLechuckRoomSpeech();
@@ -1475,6 +1499,15 @@ function openSwordMasterDialogue() {
       showLechuckRoomSpeech("¡Ni siquiera traes una espada de madera! Consigue una si te atreves a desafiarme.", 4200);
       return;
     }
+    const facedCount = typeof getDistinctPiratesFacedCount === "function" ? getDistinctPiratesFacedCount() : 0;
+    if (!state.swordMasterDefeated && facedCount < 2) {
+      SFX.nope();
+      showLechuckRoomSpeech(
+        `No voy a malgastar mi tiempo contigo. Primero enfréntate al menos a dos piratas distintos en duelo de insultos (llevas ${facedCount}/2).`,
+        5000
+      );
+      return;
+    }
     startSwordDuel("swordmaster");
   });
 
@@ -1614,11 +1647,8 @@ function handleLechuckRoomClick(hs) {
       }
       return;
     }
-    SFX.click();
-    showLechuckRoomSpeech(
-      "¡La puerta de LeChuck está abierta para vosotros! ¡Toda la tripulación está lista para el motín!",
-      4600
-    );
+    SFX.stairsStep();
+    enterTronoLechuck();
     return;
   }
   if (hs.id === "armario_lechuck") {
@@ -1735,5 +1765,1141 @@ function exitLechuckRoom() {
   if (chapterTagEl) chapterTagEl.textContent = "Pasillo · Puerta de la Calavera";
   updateStatus("");
 }
+
+/* =====================================================================
+ * CAMAROTE DEL CAPITÁN LECHUCK (estancia tras la puerta de Sword Master)
+ * ===================================================================== */
+let tronoLechuckOpen = false;
+let tronoLechuckRaf = null;
+let tronoLechuckEventsReady = false;
+let tronoLechuckSpeechTimer = null;
+let tronoLechuckHoverId = null;
+let tronoLechuckActors = [];
+let tronoLechuckLastTs = 0;
+
+function getTronoLechuckEls() {
+  return {
+    overlay: document.getElementById("trono-lechuck-overlay"),
+    canvas: document.getElementById("trono-lechuck-canvas"),
+    backBtn: document.getElementById("trono-back-btn"),
+    speech: document.getElementById("trono-lechuck-speech")
+  };
+}
+
+function showTronoLechuckSpeech(text, ms = 4200) {
+  const { speech } = getTronoLechuckEls();
+  if (!speech) return;
+  clearTimeout(tronoLechuckSpeechTimer);
+  speech.textContent = text;
+  speech.style.display = "block";
+  tronoLechuckSpeechTimer = setTimeout(() => {
+    speech.style.display = "none";
+  }, ms);
+}
+
+function hideTronoLechuckSpeech() {
+  const { speech } = getTronoLechuckEls();
+  clearTimeout(tronoLechuckSpeechTimer);
+  if (speech) speech.style.display = "none";
+}
+
+function isTronoBlocked(x, y) {
+  const pad = 16;
+  const obs = typeof LECHUCK_THRONE_OBSTACLES !== "undefined" ? LECHUCK_THRONE_OBSTACLES : [];
+  for (let i = 0; i < obs.length; i++) {
+    const o = obs[i];
+    if (x >= o.x - pad && x <= o.x + o.w + pad && y >= o.y - 6 && y <= o.y + o.h + 6) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function clampToTronoWalkable(rawX, rawY) {
+  let x = Math.max(168, Math.min(758, rawX));
+  let y = Math.max(368, Math.min(504, rawY));
+  if (!isTronoBlocked(x, y)) return { x, y };
+
+  // Empujar suavemente fuera del mueble/obstáculo más cercano
+  const candidates = [];
+  for (let r = 14; r <= 240; r += 16) {
+    for (let a = 0; a < 16; a++) {
+      const ang = (a / 16) * Math.PI * 2;
+      const cx = Math.max(168, Math.min(758, x + Math.cos(ang) * r));
+      const cy = Math.max(368, Math.min(504, y + Math.sin(ang) * r * 0.72));
+      if (!isTronoBlocked(cx, cy)) {
+        const d = Math.hypot(cx - x, cy - y);
+        candidates.push({ x: cx, y: cy, d });
+      }
+    }
+    if (candidates.length > 0) break;
+  }
+  if (candidates.length === 0) return { x: 356, y: 428 };
+  candidates.sort((a, b) => a.d - b.d);
+  return { x: candidates[0].x, y: candidates[0].y };
+}
+
+function initTronoLechuckActors() {
+  const roster = typeof getLechuckRoomRoster === "function" ? getLechuckRoomRoster() : ["male", "female"];
+  tronoLechuckActors = roster.map((id, idx) => {
+    const startX = idx === 0 ? 318 : idx === 1 ? 256 : 212;
+    const startY = idx === 0 ? 416 : idx === 1 ? 412 : 408;
+    const p = clampToTronoWalkable(startX, startY);
+    return {
+      id,
+      x: p.x,
+      y: p.y,
+      tx: p.x,
+      ty: p.y,
+      facing: 1,
+      moving: false,
+      stride: 0,
+      onArrive: null
+    };
+  });
+  tronoLechuckLastTs = performance.now();
+}
+
+function commandTronoLechuckWalk(tx, ty, onArrive = null) {
+  const roster = typeof getLechuckRoomRoster === "function" ? getLechuckRoomRoster() : ["male", "female"];
+  if (tronoLechuckActors.length === 0 || tronoLechuckActors[0].id !== roster[0]) {
+    initTronoLechuckActors();
+  }
+  const dest = clampToTronoWalkable(tx, ty);
+  const leader = tronoLechuckActors[0];
+  leader.tx = dest.x;
+  leader.ty = dest.y;
+  leader.onArrive = onArrive;
+  const dist = Math.hypot(dest.x - leader.x, dest.y - leader.y);
+  if (dist < 10) {
+    leader.moving = false;
+    if (typeof onArrive === "function") {
+      leader.onArrive = null;
+      onArrive();
+    }
+    return;
+  }
+  leader.moving = true;
+  leader.facing = dest.x >= leader.x ? 1 : -1;
+
+  for (let i = 1; i < tronoLechuckActors.length; i++) {
+    const f = tronoLechuckActors[i];
+    const dir = leader.facing || 1;
+    const fPos = clampToTronoWalkable(dest.x - dir * (58 * i), dest.y - 6 * (i % 2));
+    f.tx = fPos.x;
+    f.ty = fPos.y;
+    f.moving = true;
+    f.onArrive = null;
+  }
+}
+
+function updateTronoLechuckActors(now) {
+  const roster = typeof getLechuckRoomRoster === "function" ? getLechuckRoomRoster() : ["male", "female"];
+  if (tronoLechuckActors.length === 0 || tronoLechuckActors[0].id !== roster[0]) {
+    initTronoLechuckActors();
+  }
+  const dt = Math.min(0.05, Math.max(0.001, (now - (tronoLechuckLastTs || now)) / 1000));
+  tronoLechuckLastTs = now;
+
+  tronoLechuckActors.forEach((a, idx) => {
+    if (!a.moving) return;
+    const dx = a.tx - a.x;
+    const dy = a.ty - a.y;
+    const dist = Math.hypot(dx, dy);
+    const speed = idx === 0 ? 158 : 142;
+    if (dist <= speed * dt + 2) {
+      const snapped = clampToTronoWalkable(a.tx, a.ty);
+      a.x = snapped.x;
+      a.y = snapped.y;
+      a.moving = false;
+      if (idx === 0 && typeof a.onArrive === "function") {
+        const cb = a.onArrive;
+        a.onArrive = null;
+        cb();
+      }
+      return;
+    }
+    const nx = a.x + (dx / dist) * speed * dt;
+    const ny = a.y + (dy / dist) * speed * dt;
+
+    // Deslizamiento natural si el siguiente paso toca un mueble
+    if (!isTronoBlocked(nx, ny)) {
+      a.x = nx;
+      a.y = ny;
+    } else if (!isTronoBlocked(nx, a.y)) {
+      a.x = nx;
+    } else if (!isTronoBlocked(a.x, ny)) {
+      a.y = ny;
+    } else {
+      a.moving = false;
+      if (idx === 0 && typeof a.onArrive === "function") {
+        const cb = a.onArrive;
+        a.onArrive = null;
+        cb();
+      }
+      return;
+    }
+    a.facing = dx >= 0 ? 1 : -1;
+    a.stride += speed * dt;
+  });
+}
+
+function drawTronoLechuckActors(rctx, t) {
+  const sorted = [...tronoLechuckActors].sort((a, b) => a.y - b.y);
+  sorted.forEach((a) => {
+    // Escala en perspectiva acorde al camarote de LeChuck
+    const sc = 0.68 + ((a.y - 368) / 136) * 0.24;
+    let img = null;
+    let dw = 84;
+    let dh = 192;
+    let anchorX = 0.5;
+    let sx = 0, sy = 0, sw = 0, sh = 0;
+    let useSlice = false;
+
+    if (a.id === "male" || a.id === "female") {
+      const meta = SPRITE_META[a.id];
+      const walkImg = a.id === "male" ? images.maleWalk : images.femaleWalk;
+      const idleImg = a.id === "male" ? images.maleIdle : images.femaleIdle;
+      if (a.moving && walkImg && walkImg.complete && walkImg.naturalWidth > 0) {
+        const frameIdx = Math.floor(a.stride * 0.055) % 4;
+        const cellW = walkImg.naturalWidth / 4;
+        sx = Math.floor(frameIdx * cellW);
+        sy = 0;
+        sw = Math.floor(cellW);
+        sh = walkImg.naturalHeight;
+        img = walkImg;
+        dw = meta.walkCellW;
+        dh = meta.walkCellH;
+        anchorX = meta.walkAnchorX;
+        useSlice = true;
+      } else if (idleImg && idleImg.complete && idleImg.naturalWidth > 0) {
+        img = idleImg;
+        dw = meta.idleW;
+        dh = meta.idleH;
+        anchorX = meta.idleAnchorX;
+      }
+    } else if (a.id === "garrapata") {
+      img = images.garrapataIdle;
+      dw = GARRAPATA_NPC.idleW;
+      dh = GARRAPATA_NPC.idleH;
+    } else if (a.id === "paco") {
+      img = images.pacoIdle;
+      dw = HAMMOCK_NPC.idleW;
+      dh = HAMMOCK_NPC.idleH;
+    } else if (a.id === "pourata") {
+      img = images.pourata;
+      dw = POURATA_NPC.w;
+      dh = POURATA_NPC.h;
+    } else if (a.id === "pirarti") {
+      img = (images.pirartiIdle && images.pirartiIdle.complete && images.pirartiIdle.naturalWidth > 0)
+        ? images.pirartiIdle
+        : images.bodegaLechuga;
+      dw = BODEGA_NPCS.lechuga.idleW;
+      dh = BODEGA_NPCS.lechuga.idleH;
+    } else if (a.id === "cesar") {
+      img = (images.cesarIdle && images.cesarIdle.complete && images.cesarIdle.naturalWidth > 0)
+        ? images.cesarIdle
+        : images.bodegaCerveza;
+      dw = BODEGA_NPCS.cerveza.idleW;
+      dh = BODEGA_NPCS.cerveza.idleH;
+    } else if (a.id === "swordmaster") {
+      img = images.swordMaster;
+      dw = SWORD_MASTER_NPC.idleW;
+      dh = SWORD_MASTER_NPC.idleH;
+    }
+    if (!img || !img.complete || img.naturalWidth === 0) return;
+
+    const w = dw * sc;
+    const h = dh * sc;
+    let bob = 0, sway = 0, tilt = 0, sxScale = 1, syScale = 1, shScale = 1;
+    if (a.moving) {
+      const phase = a.stride * 0.135;
+      const s = Math.sin(phase);
+      const arc = Math.abs(s);
+      bob = -arc * 6.0 * sc;
+      sway = Math.cos(phase) * 1.2 * sc;
+      tilt = !useSlice ? s * 0.056 : 0;
+      if (!useSlice) {
+        sxScale = 1 + (0.5 - arc) * 0.05;
+        syScale = 1 - (0.5 - arc) * 0.05;
+      }
+      shScale = 1 - arc * 0.14;
+    } else {
+      const breath = Math.sin(t * 2.4 + (a.id === "female" ? 1.2 : 0));
+      bob = breath * 0.7;
+      syScale = 1 + breath * 0.011;
+      sxScale = 1 - breath * 0.007;
+    }
+
+    rctx.save();
+    rctx.fillStyle = "rgba(18, 8, 3, 0.48)";
+    rctx.beginPath();
+    rctx.ellipse(a.x + sway * 0.3, a.y - 2, 26 * sc * shScale, 7.5 * sc * shScale, 0, 0, Math.PI * 2);
+    rctx.fill();
+
+    rctx.translate(Math.round(a.x + sway), Math.round(a.y + bob));
+    if (tilt) rctx.rotate(tilt);
+    rctx.scale((a.facing === -1 ? -1 : 1) * sxScale, syScale);
+    rctx.imageSmoothingEnabled = true;
+    rctx.imageSmoothingQuality = "high";
+    if (useSlice) {
+      rctx.drawImage(img, sx, sy, sw, sh, -w * anchorX, -h, w, h);
+    } else if (
+      a.id === "male" &&
+      !a.moving &&
+      typeof maleIdleMode !== "undefined" &&
+      maleIdleMode === "rum" &&
+      state.taken.botella_ron &&
+      typeof drawMaleIdleRum === "function"
+    ) {
+      drawMaleIdleRum(rctx, img, w, h, anchorX, sc, t, maleIdleElapsed, MALE_IDLE_DUR);
+    } else if (
+      a.id === "female" &&
+      !a.moving &&
+      typeof femaleIdleMode !== "undefined" &&
+      femaleIdleMode === "mirror" &&
+      typeof drawFemaleIdleMirror === "function"
+    ) {
+      drawFemaleIdleMirror(rctx, img, w, h, anchorX, sc, t, femaleIdleElapsed, FEMALE_IDLE_DUR);
+    } else {
+      rctx.drawImage(img, -w * anchorX, -h, w, h);
+    }
+    rctx.restore();
+  });
+}
+
+function drawTronoLechuck(now = performance.now()) {
+  const { canvas: tCanvas } = getTronoLechuckEls();
+  if (!tCanvas) return;
+  const rctx = tCanvas.getContext("2d");
+  const t = now * 0.001;
+
+  updateTronoLechuckActors(now);
+
+  rctx.clearRect(0, 0, 960, 540);
+  const bg = images.camaraTronoLechuck;
+  if (bg && bg.complete && bg.naturalWidth > 0) {
+    rctx.drawImage(bg, 0, 0, 960, 540);
+  } else {
+    rctx.fillStyle = "#180f0a";
+    rctx.fillRect(0, 0, 960, 540);
+  }
+
+  // Resplandor cálido parpadeante de la chimenea encendida
+  const flicker = 0.85 + Math.sin(t * 7.8) * 0.1 + Math.sin(t * 14.2) * 0.06;
+  rctx.save();
+  rctx.globalCompositeOperation = "screen";
+  const fireGrad = rctx.createRadialGradient(880, 345, 16, 860, 355, 195 * flicker);
+  fireGrad.addColorStop(0, "rgba(255, 190, 82, 0.28)");
+  fireGrad.addColorStop(0.45, "rgba(255, 108, 28, 0.14)");
+  fireGrad.addColorStop(1, "rgba(255, 70, 10, 0)");
+  rctx.fillStyle = fireGrad;
+  rctx.fillRect(640, 160, 320, 380);
+
+  // Halo suave en la lámpara de araña central
+  const chandGrad = rctx.createRadialGradient(508, 128, 14, 508, 128, 185 * (0.94 + Math.sin(t * 4.5) * 0.05));
+  chandGrad.addColorStop(0, "rgba(255, 224, 140, 0.18)");
+  chandGrad.addColorStop(1, "rgba(255, 190, 80, 0)");
+  rctx.fillStyle = chandGrad;
+  rctx.fillRect(300, 0, 420, 290);
+  rctx.restore();
+
+  // Humo esmeralda fantasmagórico saliendo del puro de LeChuck
+  rctx.save();
+  for (let i = 0; i < 4; i++) {
+    const p = (t * 0.34 + i * 0.25) % 1;
+    const sx = 552 + Math.sin(t * 2.2 + i * 1.9) * (6 + p * 12);
+    const sy = 285 - p * 54;
+    rctx.fillStyle = `rgba(116, 238, 192, ${(0.24 * (1 - p)).toFixed(3)})`;
+    rctx.beginPath();
+    rctx.arc(sx, sy, 4 + p * 10, 0, Math.PI * 2);
+    rctx.fill();
+  }
+  rctx.restore();
+
+  // Personajes caminando con naturalidad por la madera (sin pisar muebles ni sillón)
+  drawTronoLechuckActors(rctx, t);
+
+  // Resaltado sutil de hotspots al pasar el ratón o con pistas
+  if (tronoLechuckHoverId || state.showHints) {
+    const list = typeof LECHUCK_THRONE_HOTSPOTS !== "undefined" ? LECHUCK_THRONE_HOTSPOTS : [];
+    list.forEach((hs) => {
+      if (state.showHints || hs.id === tronoLechuckHoverId) {
+        rctx.save();
+        rctx.strokeStyle = hs.id === tronoLechuckHoverId ? "#ff9f66" : "rgba(125,226,255,0.65)";
+        rctx.lineWidth = hs.id === tronoLechuckHoverId ? 3 : 2;
+        rctx.strokeRect(hs.x, hs.y, hs.w, hs.h);
+        rctx.restore();
+      }
+    });
+  }
+}
+
+function stepTronoLechuckLoop(now) {
+  if (!tronoLechuckOpen) {
+    tronoLechuckRaf = null;
+    return;
+  }
+  drawTronoLechuck(now);
+  tronoLechuckRaf = requestAnimationFrame(stepTronoLechuckLoop);
+}
+
+function getTronoLechuckCoords(e) {
+  const { canvas: tCanvas } = getTronoLechuckEls();
+  if (!tCanvas) return null;
+  const rect = tCanvas.getBoundingClientRect();
+  return {
+    x: ((e.clientX - rect.left) / rect.width) * 960,
+    y: ((e.clientY - rect.top) / rect.height) * 540
+  };
+}
+
+function hitTestTronoLechuck(e) {
+  const pt = getTronoLechuckCoords(e);
+  if (!pt) return null;
+  const list = typeof LECHUCK_THRONE_HOTSPOTS !== "undefined" ? LECHUCK_THRONE_HOTSPOTS : [];
+  return list.find((hs) => pt.x >= hs.x && pt.x <= hs.x + hs.w && pt.y >= hs.y && pt.y <= hs.y + hs.h) || null;
+}
+
+function openLechuckDialogue() {
+  SFX.click();
+  state.dialogueOpen = true;
+  dialogueMenu.innerHTML = "";
+  let num = 1;
+
+  const addOption = (label, onClick) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dlg-option";
+    btn.dataset.num = String(num);
+    btn.innerHTML = `<span class="dlg-num">${num}.</span>${label}`;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.click();
+      closeDialogue();
+      onClick();
+    });
+    dialogueMenu.appendChild(btn);
+    num++;
+  };
+
+  addOption("¿No te parece peligroso tener una chimenea encendida en un barco de madera?", () => {
+    showTronoLechuckSpeech("LeChuck: ¡Bah! ¡El fuego me tiene miedo! Además, los ladrillos son ignífugos... creo.", 4800);
+  });
+  addOption("¿Fumas puros fantasmales o es solo olor a barba quemada?", () => {
+    showTronoLechuckSpeech("LeChuck: ¡Es tabaco de las profundidades del infierno! Y mi barba lleva siglos ardiendo con estilo.", 4800);
+  });
+  addOption("¿Ese sillón rojo lo robaste o te lo montaste en un IKEA pirata?", () => {
+    showTronoLechuckSpeech("LeChuck: ¡Es terciopelo maldito de primera! Aunque venía sin instrucciones y me sobró un tornillo...", 4800);
+  });
+  addOption("¿Qué bebes en esa jarra? ¿Grog sin alcohol?", () => {
+    showTronoLechuckSpeech("LeChuck: ¡Grog triple maldito con canela! Un sorbo y te disuelve hasta los calcetines.", 4600);
+  });
+  addOption("¡Te desafío, pirata malnacido!", () => {
+    startSwordDuel("lechuck");
+  });
+  addOption("Ahora vuelvo... (disimuladamente)", () => {
+    showTronoLechuckSpeech("LeChuck: ¡Más te vale, mequetrefe! De mi camarote nadie escapa sin mi permiso.", 4200);
+  });
+
+  dialogueMenu.style.display = "flex";
+  statusLine.innerHTML = `<span class="verb-word">Hablar</span> con Capitán LeChuck`;
+}
+
+function handleTronoLechuckClick(hs) {
+  if (!hs) return;
+  const verb = state.verbLocked ? state.currentVerb : (
+    hs.id === "lechuck_boss" ? "Hablar" :
+    hs.id === "salir_trono_lechuck" ? "Moverse" : "Mirar"
+  );
+  if (hs.id === "salir_trono_lechuck") {
+    SFX.stairsStep();
+    exitTronoLechuck();
+    return;
+  }
+  if (hs.id === "chimenea_lechuck") {
+    showTronoLechuckSpeech("Una chimenea de ladrillo encendida en pleno barco de madera. ¡El sentido común murió aquí hace siglos!", 4600);
+    return;
+  }
+  if (hs.id === "cofres_lechuck") {
+    showTronoLechuckSpeech("Cofres repletos de botín maldito y un barril sospechosamente cerca del sillón de LeChuck.", 4000);
+    return;
+  }
+  if (hs.id === "lechuck_boss") {
+    if (verb === "Mirar") {
+      showTronoLechuckSpeech("¡El temido Capitán LeChuck! Tan tranquilo en su sillón rojo con puro humeante, jarra de grog y chimenea encendida.", 4800);
+      return;
+    }
+    openLechuckDialogue();
+  }
+}
+
+function initTronoLechuckEvents() {
+  if (tronoLechuckEventsReady) return;
+  const { canvas: tCanvas, backBtn } = getTronoLechuckEls();
+  if (!tCanvas) return;
+  tronoLechuckEventsReady = true;
+
+  tCanvas.addEventListener("mousemove", (e) => {
+    if (!tronoLechuckOpen) return;
+    const hit = hitTestTronoLechuck(e);
+    tronoLechuckHoverId = hit ? hit.id : null;
+    tCanvas.style.cursor = hit ? "pointer" : "crosshair";
+    updateStatus(hit ? hit.name : "");
+  });
+
+  tCanvas.addEventListener("click", (e) => {
+    if (!tronoLechuckOpen) return;
+    e.stopPropagation();
+    const pt = getTronoLechuckCoords(e);
+    const hit = hitTestTronoLechuck(e);
+    if (!hit) {
+      if (pt) commandTronoLechuckWalk(pt.x, pt.y);
+      return;
+    }
+    const walkTargets = {
+      salir_trono_lechuck: { x: 245, y: 414 },
+      lechuck_boss: { x: 422, y: 432 },
+      chimenea_lechuck: { x: 726, y: 412 },
+      cofres_lechuck: { x: 382, y: 404 }
+    };
+    const dest = walkTargets[hit.id] || { x: 388, y: 428 };
+    commandTronoLechuckWalk(dest.x, dest.y, () => {
+      handleTronoLechuckClick(hit);
+    });
+  });
+
+  if (backBtn) {
+    backBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.stairsStep();
+      exitTronoLechuck();
+    });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (!tronoLechuckOpen) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      if (state.dialogueOpen) {
+        closeDialogue();
+      } else {
+        exitTronoLechuck();
+      }
+    }
+  });
+}
+
+function enterTronoLechuck() {
+  initTronoLechuckEvents();
+  cancelSequence();
+  closeDialogue();
+  closeSpyglassOverlay();
+  closeCuadroOverlay();
+  hideLechuckRoomSpeech();
+  hideTronoLechuckSpeech();
+  initTronoLechuckActors();
+  const { overlay } = getTronoLechuckEls();
+  if (!overlay) return;
+  tronoLechuckOpen = true;
+  overlay.classList.add("visible");
+  if (chapterTagEl) chapterTagEl.textContent = "Camarote · Capitán LeChuck";
+  showToast("🔥 Camarote del temido Capitán LeChuck");
+  if (tronoLechuckRaf) cancelAnimationFrame(tronoLechuckRaf);
+  tronoLechuckRaf = requestAnimationFrame(stepTronoLechuckLoop);
+}
+
+function exitTronoLechuck() {
+  tronoLechuckOpen = false;
+  tronoLechuckHoverId = null;
+  if (tronoLechuckRaf) {
+    cancelAnimationFrame(tronoLechuckRaf);
+    tronoLechuckRaf = null;
+  }
+  closeDialogue();
+  hideTronoLechuckSpeech();
+  const { overlay } = getTronoLechuckEls();
+  if (overlay) overlay.classList.remove("visible");
+  if (chapterTagEl) chapterTagEl.textContent = "Cámara · Puerta de LeChuck";
+  updateStatus("");
+}
+
+/* =====================================================================
+ * COFA DEL MÁSTIL (subir por el mástil en la primera escena / cubierta)
+ * ===================================================================== */
+let cofaMastilOpen = false;
+let cofaMastilRaf = null;
+let cofaMastilEventsReady = false;
+let cofaMastilSpeechTimer = null;
+let cofaMastilHoverId = null;
+let cofaMastilActors = [];
+let cofaMastilLastTs = 0;
+let cofaProudTimer = 0;
+
+function getCofaMastilEls() {
+  return {
+    overlay: document.getElementById("cofa-mastil-overlay"),
+    canvas: document.getElementById("cofa-mastil-canvas"),
+    backBtn: document.getElementById("cofa-back-btn"),
+    speech: document.getElementById("cofa-mastil-speech")
+  };
+}
+
+function showCofaMastilSpeech(text, ms = 4200) {
+  const { speech } = getCofaMastilEls();
+  if (!speech) return;
+  clearTimeout(cofaMastilSpeechTimer);
+  speech.textContent = text;
+  speech.style.display = "block";
+  cofaMastilSpeechTimer = setTimeout(() => {
+    speech.style.display = "none";
+  }, ms);
+}
+
+function hideCofaMastilSpeech() {
+  const { speech } = getCofaMastilEls();
+  clearTimeout(cofaMastilSpeechTimer);
+  if (speech) speech.style.display = "none";
+}
+
+function isCofaBlocked(x, y) {
+  // Poste central del mástil
+  if (x >= 446 && x <= 512 && y >= 332 && y <= 386) return true;
+  // Barril, caja y cubo en el borde derecho-fondo de la cofa
+  if (x >= 540 && x <= 676 && y >= 324 && y <= 372) return true;
+  return false;
+}
+
+function clampToCofaWalkable(rawX, rawY) {
+  // Plataforma elíptica interior de madera de la cofa
+  const cx = 480;
+  const cy = 398;
+  const rx = 186;
+  const ry = 44;
+  let x = Math.max(294, Math.min(664, rawX));
+  let y = Math.max(352, Math.min(436, rawY));
+
+  const dx = (x - cx) / rx;
+  const dy = (y - cy) / ry;
+  const d = Math.hypot(dx, dy);
+  if (d > 1) {
+    x = cx + (dx / d) * rx;
+    y = cy + (dy / d) * ry;
+  }
+
+  if (isCofaBlocked(x, y)) {
+    // Deslizar suavemente delante del poste/barril
+    if (x >= 446 && x <= 512) y = 396;
+    else y = 382;
+  }
+  return { x, y };
+}
+
+function initCofaMastilActors() {
+  const roster = typeof getLechuckRoomRoster === "function" ? getLechuckRoomRoster() : ["male", "female"];
+  cofaMastilActors = roster.map((id, idx) => {
+    const startX = idx === 0 ? 416 : idx === 1 ? 356 : 316;
+    const startY = idx === 0 ? 408 : idx === 1 ? 404 : 398;
+    const p = clampToCofaWalkable(startX, startY);
+    return {
+      id,
+      x: p.x,
+      y: p.y,
+      tx: p.x,
+      ty: p.y,
+      facing: 1,
+      moving: false,
+      stride: 0,
+      onArrive: null
+    };
+  });
+  cofaMastilLastTs = performance.now();
+  cofaProudTimer = 0;
+}
+
+function commandCofaMastilWalk(tx, ty, onArrive = null) {
+  const roster = typeof getLechuckRoomRoster === "function" ? getLechuckRoomRoster() : ["male", "female"];
+  if (cofaMastilActors.length === 0 || cofaMastilActors[0].id !== roster[0]) {
+    initCofaMastilActors();
+  }
+  const dest = clampToCofaWalkable(tx, ty);
+  const leader = cofaMastilActors[0];
+  leader.tx = dest.x;
+  leader.ty = dest.y;
+  leader.onArrive = onArrive;
+  const dist = Math.hypot(dest.x - leader.x, dest.y - leader.y);
+  if (dist < 10) {
+    leader.moving = false;
+    if (typeof onArrive === "function") {
+      leader.onArrive = null;
+      onArrive();
+    }
+    return;
+  }
+  leader.moving = true;
+  leader.facing = dest.x >= leader.x ? 1 : -1;
+
+  for (let i = 1; i < cofaMastilActors.length; i++) {
+    const f = cofaMastilActors[i];
+    const dir = leader.facing || 1;
+    const fPos = clampToCofaWalkable(dest.x - dir * (56 * i), dest.y - 4 * (i % 2));
+    f.tx = fPos.x;
+    f.ty = fPos.y;
+    f.moving = true;
+    f.onArrive = null;
+  }
+}
+
+function updateCofaMastilActors(now) {
+  const roster = typeof getLechuckRoomRoster === "function" ? getLechuckRoomRoster() : ["male", "female"];
+  if (cofaMastilActors.length === 0 || cofaMastilActors[0].id !== roster[0]) {
+    initCofaMastilActors();
+  }
+  const dt = Math.min(0.05, Math.max(0.001, (now - (cofaMastilLastTs || now)) / 1000));
+  cofaMastilLastTs = now;
+  if (cofaProudTimer > 0) cofaProudTimer = Math.max(0, cofaProudTimer - dt);
+
+  cofaMastilActors.forEach((a, idx) => {
+    if (!a.moving) return;
+    const dx = a.tx - a.x;
+    const dy = a.ty - a.y;
+    const dist = Math.hypot(dx, dy);
+    const speed = idx === 0 ? 150 : 135;
+    if (dist <= speed * dt + 2) {
+      const snapped = clampToCofaWalkable(a.tx, a.ty);
+      a.x = snapped.x;
+      a.y = snapped.y;
+      a.moving = false;
+      if (idx === 0 && typeof a.onArrive === "function") {
+        const cb = a.onArrive;
+        a.onArrive = null;
+        cb();
+      }
+      return;
+    }
+    const nx = a.x + (dx / dist) * speed * dt;
+    const ny = a.y + (dy / dist) * speed * dt;
+    const clamped = clampToCofaWalkable(nx, ny);
+    a.x = clamped.x;
+    a.y = clamped.y;
+    a.facing = dx >= 0 ? 1 : -1;
+    a.stride += speed * dt;
+  });
+}
+
+function drawCofaMastilActors(rctx, t) {
+  const sorted = [...cofaMastilActors].sort((a, b) => a.y - b.y);
+  const isProud = cofaProudTimer > 0;
+  sorted.forEach((a) => {
+    const sc = 0.60 + ((a.y - 352) / 84) * 0.14;
+    let img = null;
+    let dw = 84;
+    let dh = 192;
+    let anchorX = 0.5;
+    let sx = 0, sy = 0, sw = 0, sh = 0;
+    let useSlice = false;
+
+    if (a.id === "male" || a.id === "female") {
+      const meta = SPRITE_META[a.id];
+      const walkImg = a.id === "male" ? images.maleWalk : images.femaleWalk;
+      const idleImg = a.id === "male" ? images.maleIdle : images.femaleIdle;
+      if (a.moving && walkImg && walkImg.complete && walkImg.naturalWidth > 0) {
+        const frameIdx = Math.floor(a.stride * 0.055) % 4;
+        const cellW = walkImg.naturalWidth / 4;
+        sx = Math.floor(frameIdx * cellW);
+        sy = 0;
+        sw = Math.floor(cellW);
+        sh = walkImg.naturalHeight;
+        img = walkImg;
+        dw = meta.walkCellW;
+        dh = meta.walkCellH;
+        anchorX = meta.walkAnchorX;
+        useSlice = true;
+      } else if (idleImg && idleImg.complete && idleImg.naturalWidth > 0) {
+        img = idleImg;
+        dw = meta.idleW;
+        dh = meta.idleH;
+        anchorX = meta.idleAnchorX;
+      }
+    } else if (a.id === "garrapata") {
+      img = images.garrapataIdle;
+      dw = GARRAPATA_NPC.idleW;
+      dh = GARRAPATA_NPC.idleH;
+    } else if (a.id === "paco") {
+      img = images.pacoIdle;
+      dw = HAMMOCK_NPC.idleW;
+      dh = HAMMOCK_NPC.idleH;
+    } else if (a.id === "pourata") {
+      img = images.pourata;
+      dw = POURATA_NPC.w;
+      dh = POURATA_NPC.h;
+    } else if (a.id === "pirarti") {
+      img = (images.pirartiIdle && images.pirartiIdle.complete && images.pirartiIdle.naturalWidth > 0)
+        ? images.pirartiIdle
+        : images.bodegaLechuga;
+      dw = BODEGA_NPCS.lechuga.idleW;
+      dh = BODEGA_NPCS.lechuga.idleH;
+    } else if (a.id === "cesar") {
+      img = (images.cesarIdle && images.cesarIdle.complete && images.cesarIdle.naturalWidth > 0)
+        ? images.cesarIdle
+        : images.bodegaCerveza;
+      dw = BODEGA_NPCS.cerveza.idleW;
+      dh = BODEGA_NPCS.cerveza.idleH;
+    } else if (a.id === "swordmaster") {
+      img = images.swordMaster;
+      dw = SWORD_MASTER_NPC.idleW;
+      dh = SWORD_MASTER_NPC.idleH;
+    }
+    if (!img || !img.complete || img.naturalWidth === 0) return;
+
+    const w = dw * sc;
+    const h = dh * sc;
+    let bob = 0, sway = 0, tilt = 0, sxScale = 1, syScale = 1, shScale = 1;
+    if (a.moving) {
+      const phase = a.stride * 0.135;
+      const s = Math.sin(phase);
+      const arc = Math.abs(s);
+      bob = -arc * 5.6 * sc;
+      sway = Math.cos(phase) * 1.1 * sc;
+      tilt = !useSlice ? s * 0.052 : 0;
+      shScale = 1 - arc * 0.14;
+    } else if (isProud) {
+      // Pose erguida y orgullosa mirando hacia la bandera pirata
+      bob = -Math.abs(Math.sin(t * 2.2)) * 1.8 * sc;
+      tilt = -0.045 * (a.facing || 1);
+      syScale = 1.035;
+      sxScale = 0.985;
+    } else {
+      const breath = Math.sin(t * 2.4 + (a.id === "female" ? 1.2 : 0));
+      bob = breath * 0.7;
+      syScale = 1 + breath * 0.011;
+      sxScale = 1 - breath * 0.007;
+    }
+
+    rctx.save();
+    // Halo dorado orgulloso mientras admiran la bandera pirata
+    if (isProud) {
+      const pg = rctx.createRadialGradient(a.x, a.y - h * 0.55, 4, a.x, a.y - h * 0.55, h * 0.58);
+      pg.addColorStop(0, "rgba(255, 230, 128, 0.28)");
+      pg.addColorStop(1, "rgba(255, 210, 80, 0)");
+      rctx.fillStyle = pg;
+      rctx.beginPath();
+      rctx.arc(a.x, a.y - h * 0.55, h * 0.58, 0, Math.PI * 2);
+      rctx.fill();
+    }
+
+    rctx.fillStyle = "rgba(18, 12, 8, 0.44)";
+    rctx.beginPath();
+    rctx.ellipse(a.x + sway * 0.3, a.y - 2, 24 * sc * shScale, 7 * sc * shScale, 0, 0, Math.PI * 2);
+    rctx.fill();
+
+    rctx.translate(Math.round(a.x + sway), Math.round(a.y + bob));
+    if (tilt) rctx.rotate(tilt);
+    rctx.scale((a.facing === -1 ? -1 : 1) * sxScale, syScale);
+    rctx.imageSmoothingEnabled = true;
+    rctx.imageSmoothingQuality = "high";
+    if (useSlice) {
+      rctx.drawImage(img, sx, sy, sw, sh, -w * anchorX, -h, w, h);
+    } else if (
+      a.id === "male" &&
+      !a.moving &&
+      !isProud &&
+      typeof maleIdleMode !== "undefined" &&
+      maleIdleMode === "rum" &&
+      state.taken.botella_ron &&
+      typeof drawMaleIdleRum === "function"
+    ) {
+      drawMaleIdleRum(rctx, img, w, h, anchorX, sc, t, maleIdleElapsed, MALE_IDLE_DUR);
+    } else if (
+      a.id === "female" &&
+      !a.moving &&
+      !isProud &&
+      typeof femaleIdleMode !== "undefined" &&
+      femaleIdleMode === "mirror" &&
+      typeof drawFemaleIdleMirror === "function"
+    ) {
+      drawFemaleIdleMirror(rctx, img, w, h, anchorX, sc, t, femaleIdleElapsed, FEMALE_IDLE_DUR);
+    } else {
+      rctx.drawImage(img, -w * anchorX, -h, w, h);
+    }
+    rctx.restore();
+
+    // Estrellitas de orgullo mirando hacia lo alto de la bandera
+    if (isProud) {
+      for (let i = 0; i < 2; i++) {
+        const p = (t * 0.9 + i * 0.5) % 1;
+        const sx = a.x + (a.facing || 1) * (10 + i * 14) * sc;
+        const sy = a.y - h - (4 + p * 18) * sc;
+        rctx.fillStyle = `rgba(255, 240, 148, ${(0.9 * (1 - p)).toFixed(2)})`;
+        rctx.fillRect(Math.round(sx - 3), Math.round(sy - 0.8), 6, 1.6);
+        rctx.fillRect(Math.round(sx - 0.8), Math.round(sy - 3), 1.6, 6);
+      }
+    }
+  });
+}
+
+function drawCofaMastil(now = performance.now()) {
+  const { canvas: cCanvas } = getCofaMastilEls();
+  if (!cCanvas) return;
+  const rctx = cCanvas.getContext("2d");
+  const t = now * 0.001;
+
+  updateCofaMastilActors(now);
+
+  rctx.clearRect(0, 0, 960, 540);
+  const bg = images.cofaMastil;
+  if (bg && bg.complete && bg.naturalWidth > 0) {
+    rctx.drawImage(bg, 0, 0, 960, 540);
+  } else {
+    rctx.fillStyle = "#1c2238";
+    rctx.fillRect(0, 0, 960, 540);
+  }
+
+  // Halo cálido parpadeante del farol de la cofa
+  const flicker = 0.9 + Math.sin(t * 6.5) * 0.07 + Math.sin(t * 13.0) * 0.04;
+  rctx.save();
+  rctx.globalCompositeOperation = "screen";
+  const lanternGrad = rctx.createRadialGradient(552, 224, 6, 552, 224, 120 * flicker);
+  lanternGrad.addColorStop(0, "rgba(255, 218, 128, 0.32)");
+  lanternGrad.addColorStop(0.5, "rgba(255, 168, 68, 0.14)");
+  lanternGrad.addColorStop(1, "rgba(255, 140, 40, 0)");
+  rctx.fillStyle = lanternGrad;
+  rctx.fillRect(420, 100, 260, 250);
+
+  // Destello suave sobre la bandera pirata cuando los personajes la admiran con orgullo
+  if (cofaProudTimer > 0) {
+    const flagGlow = rctx.createRadialGradient(596, 68, 14, 596, 68, 118);
+    flagGlow.addColorStop(0, "rgba(255, 232, 138, 0.28)");
+    flagGlow.addColorStop(1, "rgba(255, 210, 80, 0)");
+    rctx.fillStyle = flagGlow;
+    rctx.fillRect(470, 0, 255, 195);
+  }
+  rctx.restore();
+
+  drawCofaMastilActors(rctx, t);
+
+  if (cofaMastilHoverId || state.showHints) {
+    const list = typeof COFA_HOTSPOTS !== "undefined" ? COFA_HOTSPOTS : [];
+    list.forEach((hs) => {
+      if (state.showHints || hs.id === cofaMastilHoverId) {
+        rctx.save();
+        rctx.strokeStyle = hs.id === cofaMastilHoverId ? "#ffe066" : "rgba(125,226,255,0.65)";
+        rctx.lineWidth = hs.id === cofaMastilHoverId ? 3 : 2;
+        rctx.strokeRect(hs.x, hs.y, hs.w, hs.h);
+        rctx.restore();
+      }
+    });
+  }
+}
+
+function stepCofaMastilLoop(now) {
+  if (!cofaMastilOpen) {
+    cofaMastilRaf = null;
+    return;
+  }
+  drawCofaMastil(now);
+  cofaMastilRaf = requestAnimationFrame(stepCofaMastilLoop);
+}
+
+function getCofaMastilCoords(e) {
+  const { canvas: cCanvas } = getCofaMastilEls();
+  if (!cCanvas) return null;
+  const rect = cCanvas.getBoundingClientRect();
+  return {
+    x: ((e.clientX - rect.left) / rect.width) * 960,
+    y: ((e.clientY - rect.top) / rect.height) * 540
+  };
+}
+
+function hitTestCofaMastil(e) {
+  const pt = getCofaMastilCoords(e);
+  if (!pt) return null;
+  const list = typeof COFA_HOTSPOTS !== "undefined" ? COFA_HOTSPOTS : [];
+  return list.find((hs) => pt.x >= hs.x && pt.x <= hs.x + hs.w && pt.y >= hs.y && pt.y <= hs.y + hs.h) || null;
+}
+
+function admirePirateFlagInCofa() {
+  cofaProudTimer = 3.8;
+  cofaMastilActors.forEach((a) => {
+    a.facing = a.x <= 590 ? 1 : -1;
+  });
+  SFX.treasureFanfare();
+  const leaderId = cofaMastilActors[0] ? cofaMastilActors[0].id : state.activeId;
+  const lines = {
+    male: "¡Mira qué orgullosa ondea nuestra bandera pirata al atardecer! ¡Que tiemble todo el Caribe!",
+    female: "¡La bandera pirata más temida de los siete mares! Con esa calavera al viento no hay quien nos pare.",
+    garrapata: "¡Por una vez no me quejo! ¡Esa bandera impone de verdad!",
+    paco: "¡Esa calavera tiene un ritmazo ondeando con la brisa!",
+    pourata: "¡Jolly Roger en lo más alto! ¡Así da gusto navegar!",
+    pirarti: "¡Qué frescor da esa bandera allá arriba!",
+    cesar: "¡Símbolo indiscutible de soberanía marítima y geopolítica pirata!",
+    swordmaster: "¡Ni la mejor hoja brilla tanto como esa bandera pirata!"
+  };
+  showCofaMastilSpeech(lines[leaderId] || lines.male, 4400);
+}
+
+function openCofaCatalejoMenu() {
+  registerEasterEgg("cofa_catalejo", "Catalejo de la cofa");
+  hideCofaMastilSpeech();
+  state.dialogueOpen = true;
+  dialogueMenu.innerHTML = "";
+
+  const hdr = document.createElement("div");
+  hdr.style.cssText = "color:#ffe26a;font-weight:bold;font-size:clamp(12px,1.4vw,15px);padding:2px 8px 4px;border-bottom:1px solid #23466c;margin-bottom:2px;";
+  hdr.textContent = "Catalejo de la cofa — ¿Quieres clicar en el enlace secreto?";
+  dialogueMenu.appendChild(hdr);
+
+  const yesLink = document.createElement("a");
+  yesLink.className = "dlg-option";
+  yesLink.href = COFA_CATALEJO_URL;
+  yesLink.target = "_blank";
+  yesLink.rel = "noopener noreferrer";
+  yesLink.dataset.num = "1";
+  yesLink.style.textDecoration = "none";
+  yesLink.style.display = "block";
+  yesLink.innerHTML = `<span class="dlg-num">1.</span>Sí, abrir el enlace`;
+  yesLink.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    closeDialogue();
+    showToast("★ Abriendo el enlace del catalejo en el navegador... ★");
+  });
+  dialogueMenu.appendChild(yesLink);
+
+  const noBtn = document.createElement("button");
+  noBtn.type = "button";
+  noBtn.className = "dlg-option";
+  noBtn.dataset.num = "2";
+  noBtn.innerHTML = `<span class="dlg-num">2.</span>No, seguir en la cofa`;
+  noBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    closeDialogue();
+    showCofaMastilSpeech("¡Qué vistas tan épicas desde lo alto del mástil!");
+  });
+  dialogueMenu.appendChild(noBtn);
+
+  dialogueMenu.style.display = "flex";
+  statusLine.innerHTML = `<span class="verb-word">Usar</span> Catalejo de bronce — ¿Abrir el enlace?`;
+}
+
+function handleCofaMastilClick(hs) {
+  if (!hs) return;
+  if (hs.id === "bajar_mastil") {
+    SFX.stairsStep();
+    exitCofaMastil();
+    return;
+  }
+  if (hs.id === "bandera_pirata") {
+    admirePirateFlagInCofa();
+    return;
+  }
+  if (hs.id === "catalejo_cofa") {
+    if (typeof playCinematicVideo === "function" && typeof COFA_CATALEJO_VIDEO_SRC === "string") {
+      playCinematicVideo(COFA_CATALEJO_VIDEO_SRC, () => {
+        openCofaCatalejoMenu();
+      });
+    } else {
+      openCofaCatalejoMenu();
+    }
+    return;
+  }
+  if (hs.id === "farol_cofa") {
+    showCofaMastilSpeech("El farol de la cofa ilumina la plataforma con una luz cálida contra el viento salado.", 3800);
+  }
+}
+
+function initCofaMastilEvents() {
+  if (cofaMastilEventsReady) return;
+  const { canvas: cCanvas, backBtn } = getCofaMastilEls();
+  if (!cCanvas) return;
+  cofaMastilEventsReady = true;
+
+  cCanvas.addEventListener("mousemove", (e) => {
+    if (!cofaMastilOpen) return;
+    const hit = hitTestCofaMastil(e);
+    cofaMastilHoverId = hit ? hit.id : null;
+    cCanvas.style.cursor = hit ? "pointer" : "crosshair";
+    updateStatus(hit ? hit.name : "");
+  });
+
+  cCanvas.addEventListener("click", (e) => {
+    if (!cofaMastilOpen) return;
+    e.stopPropagation();
+    const pt = getCofaMastilCoords(e);
+    const hit = hitTestCofaMastil(e);
+    if (!hit) {
+      if (pt) commandCofaMastilWalk(pt.x, pt.y);
+      return;
+    }
+    if (hit.id === "bandera_pirata") {
+      commandCofaMastilWalk(416, 408, () => handleCofaMastilClick(hit));
+      return;
+    }
+    if (hit.id === "catalejo_cofa") {
+      commandCofaMastilWalk(342, 396, () => handleCofaMastilClick(hit));
+      return;
+    }
+    if (hit.id === "farol_cofa") {
+      commandCofaMastilWalk(522, 404, () => handleCofaMastilClick(hit));
+      return;
+    }
+    if (hit.id === "bajar_mastil") {
+      commandCofaMastilWalk(576, 412, () => handleCofaMastilClick(hit));
+    }
+  });
+
+  if (backBtn) {
+    backBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.stairsStep();
+      exitCofaMastil();
+    });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (!cofaMastilOpen) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      exitCofaMastil();
+    }
+  });
+}
+
+function enterCofaMastil() {
+  initCofaMastilEvents();
+  cancelSequence();
+  closeDialogue();
+  closeSpyglassOverlay();
+  hideCofaMastilSpeech();
+  initCofaMastilActors();
+  const { overlay } = getCofaMastilEls();
+  if (!overlay) return;
+  SFX.stairsStep();
+  cofaMastilOpen = true;
+  overlay.classList.add("visible");
+  if (chapterTagEl) chapterTagEl.textContent = "Cofa del mástil";
+  showToast("🏴‍☠️ Cofa del mástil · ¡Mira la bandera pirata!");
+  if (cofaMastilRaf) cancelAnimationFrame(cofaMastilRaf);
+  cofaMastilRaf = requestAnimationFrame(stepCofaMastilLoop);
+}
+
+function exitCofaMastil() {
+  cofaMastilOpen = false;
+  cofaMastilHoverId = null;
+  cofaProudTimer = 0;
+  if (cofaMastilRaf) {
+    cancelAnimationFrame(cofaMastilRaf);
+    cofaMastilRaf = null;
+  }
+  closeDialogue();
+  hideCofaMastilSpeech();
+  const { overlay } = getCofaMastilEls();
+  if (overlay) overlay.classList.remove("visible");
+  if (chapterTagEl) chapterTagEl.textContent = "Cubierta principal";
+  updateStatus("");
+}
+
+
 
 

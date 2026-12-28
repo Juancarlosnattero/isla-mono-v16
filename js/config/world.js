@@ -201,7 +201,7 @@ const STATIC_HOTSPOTS = [
   { id: "cofre",     name: "Cofre",                    x: 660,  y: 304, w: 112, h: 84,  walkTo: { x: 756, y: 432 } },
   { id: "cuerda",    name: "Cuerda",                   x: 584,  y: 374, w: 132, h: 52,  walkTo: { x: 728, y: 438 } },
   { id: "tablon",    name: "Tablón salido",            x: 1018, y: 380, w: 112, h: 46,  walkTo: { x: 1074, y: 434 } },
-  { id: "mastil",        name: "Mástil",                   x: 1064, y: 0,   w: 62,  h: 354, walkTo: { x: 1094, y: 368 } },
+  { id: "mastil",        name: "Mástil (subir a la cofa)", x: 1064, y: 0,   w: 62,  h: 354, walkTo: { x: 1094, y: 368 } },
   { id: "radiocassette", name: "Radiocassette antiguo",    x: 1296, y: 254, w: 78,  h: 68,  walkTo: { x: 1246, y: 368 } },
   { id: "timon",         name: "Timón",                    x: 1378, y: 188, w: 98,  h: 134, walkTo: { x: 1385, y: 356 } },
   { id: "catalejo",      name: "Catalejo",                 x: 1408, y: 412, w: 98,  h: 40,  walkTo: { x: 1320, y: 424 } },
@@ -256,5 +256,37 @@ const LECHUCK_ROOM_HOTSPOTS = [
   { id: "sword_master",         name: "Maestra de la Espada",          x: 752, y: 294, w: 118, h: 202 },
   { id: "puerta_lechuck",       name: "Puerta de LeChuck",             x: 800, y: 100, w: 135, h: 420 }
 ];
+
+// Hotspots y obstáculos de muebles en el Camarote del Capitán LeChuck (0..960)
+const LECHUCK_THRONE_HOTSPOTS = [
+  { id: "salir_trono_lechuck", name: "Volver a la cámara",           x: 92,  y: 118, w: 142, h: 278 },
+  { id: "lechuck_boss",        name: "Capitán LeChuck",              x: 492, y: 222, w: 196, h: 258 },
+  { id: "chimenea_lechuck",    name: "Chimenea encendida",           x: 790, y: 215, w: 162, h: 225 },
+  { id: "cofres_lechuck",      name: "Cofres y barril de grog",      x: 312, y: 250, w: 166, h: 118 }
+];
+
+const LECHUCK_THRONE_OBSTACLES = [
+  // Cofres y barril de la pared izquierda-fondo
+  { x: 280, y: 310, w: 206, h: 82 },
+  // Sillón rojo + Capitán LeChuck (para que nadie camine por encima)
+  { x: 472, y: 348, w: 244, h: 146 },
+  // Chimenea de ladrillo a la derecha
+  { x: 774, y: 300, w: 190, h: 205 },
+  // Cofre grande y velas en primer plano izquierda
+  { x: 0,   y: 432, w: 332, h: 110 },
+  // Barriles en primer plano derecha
+  { x: 688, y: 452, w: 275, h: 90 }
+];
+
+// Hotspots en la Cofa del Mástil (0..960)
+const COFA_HOTSPOTS = [
+  { id: "bandera_pirata", name: "Bandera pirata",        x: 516, y: 12,  w: 170, h: 112 },
+  { id: "catalejo_cofa",  name: "Catalejo de bronce",    x: 252, y: 215, w: 100, h: 72 },
+  { id: "farol_cofa",     name: "Farol de la cofa",      x: 522, y: 178, w: 60,  h: 86 },
+  { id: "bajar_mastil",   name: "Bajar a la cubierta",   x: 558, y: 374, w: 108, h: 112 }
+];
+const COFA_CATALEJO_VIDEO_SRC = "./assets/media/cofa_catalejo.mp4";
+const COFA_CATALEJO_URL = "https://youtu.be/XN7qX2ywSx0?is=2aQrNUnvd4nwU4Vk";
+const TOTAL_EASTER_EGGS = 4;
 
 

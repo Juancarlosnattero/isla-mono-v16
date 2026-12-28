@@ -241,7 +241,10 @@ function updateCharactersAndCamera(dt) {
   // Actualizar animaciones de inactividad cuando no se mueve el ratón ni hay diálogo/overlay abierto
   const fChar = state.chars.female;
   const mChar = state.chars.male;
-  const isRoomMoving = typeof lechuckRoomActors !== "undefined" && Array.isArray(lechuckRoomActors) && lechuckRoomActors.some((a) => a.moving);
+  const isRoomMoving =
+    (typeof lechuckRoomActors !== "undefined" && Array.isArray(lechuckRoomActors) && lechuckRoomActors.some((a) => a.moving)) ||
+    (typeof tronoLechuckActors !== "undefined" && Array.isArray(tronoLechuckActors) && tronoLechuckActors.some((a) => a.moving)) ||
+    (typeof cofaMastilActors !== "undefined" && Array.isArray(cofaMastilActors) && cofaMastilActors.some((a) => a.moving));
   const isGameCalm =
     !state.isBusy &&
     !state.dialogueOpen &&

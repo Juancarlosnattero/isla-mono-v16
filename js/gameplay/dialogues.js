@@ -1302,6 +1302,7 @@ function openBookshelfMenu() {
 
 function openBatmalBookMenu() {
   if (state.isBusy) return;
+  if (typeof registerEasterEgg === "function") registerEasterEgg("batmal", "Batmal y Bobin");
   const activeId = state.activeId;
   state.dialogueOpen = true;
   dialogueMenu.innerHTML = "";
@@ -1350,6 +1351,7 @@ function openBatmalBookMenu() {
 
 function openMarionetaLinkMenu(item) {
   if (state.isBusy) return;
+  if (typeof registerEasterEgg === "function") registerEasterEgg("marioneta", item.name);
   const activeId = state.activeId;
   state.dialogueOpen = true;
   dialogueMenu.innerHTML = "";
