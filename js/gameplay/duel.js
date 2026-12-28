@@ -76,6 +76,51 @@ const DUEL_PAIRS = [
     insult: "¿Has dejado ya de usar pañales?",
     comeback: "¿Por qué? ¿Acaso querías pedir uno prestado?",
   },
+  // Repertorio de Pirata Paco (3 insultos clásicos de Monkey Island)
+  {
+    id: "mi_mona",
+    teacher: "paco",
+    insult: "Eres tan repugnante como una mona marrana.",
+    comeback: "¿Es que TANTO me parezco a tu prometida?",
+  },
+  {
+    id: "mi_mendigo",
+    teacher: "paco",
+    insult: "Tienes los modales de un mendigo.",
+    comeback: "Quería asegurarme de que te sintieras a gusto conmigo.",
+  },
+  {
+    id: "mi_soplon",
+    teacher: "paco",
+    insult: "¡He oído que eres un soplón despreciable!",
+    comeback: "Qué pena que nadie haya oído hablar de ti.",
+  },
+  // Repertorio de Grumete Cesar (2 insultos movidos desde Paco)
+  {
+    id: "mi_lengua",
+    teacher: "cesar",
+    insult: "¡Mi lengua es más afilada que cualquier espada!",
+    comeback: "Primero deberías dejar de usarla como plumero.",
+  },
+  {
+    id: "mi_cerebro",
+    teacher: "cesar",
+    insult: "¡Ahora entiendo lo que significan basura y estupidez!",
+    comeback: "Me alegra que asistieras a tu reunión familiar.",
+  },
+  // Repertorio de PirArti (2 insultos nuevos)
+  {
+    id: "mi_aliento",
+    teacher: "pirarti",
+    insult: "¡La gente cae a mis pies al verme llegar!",
+    comeback: "¿Incluso antes de que huelan tu aliento?",
+  },
+  {
+    id: "mi_lechuga",
+    teacher: "pirarti",
+    insult: "¡Te haré picadillo como una lechuga iceberg!",
+    comeback: "Pues primero tendrás que aprender a sujetar el cuchillo.",
+  },
 ];
 
 const DUEL_FAIL_REPLIES = [
@@ -104,10 +149,22 @@ function ensureDuelState() {
       knownComebacks: ["starter_cola"],
       learnedFromPourata: 0,
       learnedFromGarrapata: 0,
+      learnedFromPaco: 0,
+      learnedFromPirarti: 0,
+      learnedFromCesar: 0,
       winsPourata: 0,
       winsGarrapata: 0,
+      winsPaco: 0,
+      winsPirarti: 0,
+      winsCesar: 0,
     };
   }
+  if (typeof state.duel.learnedFromPaco !== "number") state.duel.learnedFromPaco = 0;
+  if (typeof state.duel.winsPaco !== "number") state.duel.winsPaco = 0;
+  if (typeof state.duel.learnedFromPirarti !== "number") state.duel.learnedFromPirarti = 0;
+  if (typeof state.duel.winsPirarti !== "number") state.duel.winsPirarti = 0;
+  if (typeof state.duel.learnedFromCesar !== "number") state.duel.learnedFromCesar = 0;
+  if (typeof state.duel.winsCesar !== "number") state.duel.winsCesar = 0;
   return state.duel;
 }
 
@@ -130,6 +187,15 @@ function getDefenseLabel(id) {
 function getDuelBackgroundKey(playerId, opponentId) {
   if (opponentId === "pourata") {
     return playerId === "female" ? "duelFemalePourata" : "duelMalePourata";
+  }
+  if (opponentId === "paco") {
+    return playerId === "female" ? "duelFemalePaco" : "duelMalePaco";
+  }
+  if (opponentId === "pirarti") {
+    return playerId === "female" ? "duelFemalePirarti" : "duelMalePirarti";
+  }
+  if (opponentId === "cesar") {
+    return playerId === "female" ? "duelFemaleCesar" : "duelMaleCesar";
   }
   return playerId === "female" ? "duelFemaleGarrapata" : "duelMaleGarrapata";
 }
@@ -471,6 +537,12 @@ async function duelSay(side, text, minMs = 1750) {
     else SFX.speakMale();
   } else if (duelSession && duelSession.opponentId === "pourata") {
     SFX.speakPourata();
+  } else if (duelSession && duelSession.opponentId === "paco") {
+    SFX.speakPaco();
+  } else if (duelSession && duelSession.opponentId === "pirarti") {
+    SFX.speakLechuga();
+  } else if (duelSession && duelSession.opponentId === "cesar") {
+    SFX.speakCerveza();
   } else {
     SFX.speakGarrapata();
   }
@@ -768,13 +840,22 @@ async function finishSwordDuel(outcome) {
     SFX.duelWin();
     triggerDuelClashFX("¡VICTORIA!", "win");
     if (session.opponentId === "pourata") ds.winsPourata++;
+    else if (session.opponentId === "paco") ds.winsPaco++;
+    else if (session.opponentId === "pirarti") ds.winsPirarti++;
+    else if (session.opponentId === "cesar") ds.winsCesar++;
     else ds.winsGarrapata++;
     updateDuelHud("🏆 ¡VICTORIA PIRATA!");
     await duelSay(
       "enemy",
       session.opponentId === "pourata"
         ? "¡Me rindo! ¡Eres un auténtico maestro de los insultos! ¡Mi garfio se quita el sombrero!"
-        : "¡Vale, vale, tú ganas! ¡Tienes una lengua más afilada que mi cepillo de fregar!",
+        : session.opponentId === "paco"
+          ? "¡Me rindo! ¡Qué paliza! Ahora sí que me merezco una buena siesta en mi hamaca..."
+          : session.opponentId === "pirarti"
+            ? "¡Me rindo! ¡Con esa lengua afilada ni mi lechuga más fresca se salva!"
+            : session.opponentId === "cesar"
+              ? "¡Me rindo! ¡Brindo por ti con mi jarra de cerveza, vaya repaso!"
+              : "¡Vale, vale, tú ganas! ¡Tienes una lengua más afilada que mi cepillo de fregar!",
       2400
     );
   } else if (outcome === "lose") {
@@ -849,7 +930,15 @@ async function startSwordDuel(opponentId) {
   closeSpyglassOverlay();
 
   const playerId = state.activeId;
-  const opponentName = opponentId === "pourata" ? "Pourata" : "Pirata Garrapata";
+  const opponentName = opponentId === "pourata"
+    ? "Pourata"
+    : opponentId === "paco"
+      ? "Pirata Paco"
+      : opponentId === "pirarti"
+        ? "PirArti"
+        : opponentId === "cesar"
+          ? "Grumete Cesar"
+          : "Pirata Garrapata";
   const bgKey = getDuelBackgroundKey(playerId, opponentId);
   const bgSrc = EXTRA_ASSETS[bgKey];
 
@@ -887,7 +976,13 @@ async function startSwordDuel(opponentId) {
     "enemy",
     opponentId === "pourata"
       ? "¡Ja, ja, ja! ¡Saca esa espada de madera y demuéstrame lo que vales!"
-      : "¡Por fin acción en este barco! ¡En guardia, marinero de agua dulce!",
+      : opponentId === "paco"
+        ? "¡Acabo de despertar y ya tengo ganas de cruzar espadas! ¡En guardia!"
+        : opponentId === "pirarti"
+          ? "¡Deja que termine este bocado de lechuga y te doy una lección de esgrima!"
+          : opponentId === "cesar"
+            ? "¡Me basta una mano para el sable y la otra para la birra! ¡En guardia!"
+            : "¡Por fin acción en este barco! ¡En guardia, marinero de agua dulce!",
     1900
   );
   if (!duelActive) return;

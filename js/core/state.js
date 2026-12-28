@@ -90,8 +90,14 @@ function createInitialState() {
       knownComebacks: ["starter_cola"],
       learnedFromPourata: 0,
       learnedFromGarrapata: 0,
+      learnedFromPaco: 0,
+      learnedFromPirarti: 0,
+      learnedFromCesar: 0,
       winsPourata: 0,
-      winsGarrapata: 0
+      winsGarrapata: 0,
+      winsPaco: 0,
+      winsPirarti: 0,
+      winsCesar: 0
     },
     inventory: [
       { id: "pollo", name: "Pollo de goma" },

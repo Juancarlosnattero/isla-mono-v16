@@ -115,7 +115,14 @@ const EXTRA_ASSETS = {
   duelFemalePourata: "./assets/images/duels/duel_female_pourata.jpg",
   duelMaleGarrapata: "./assets/images/duels/duel_male_garrapata.jpg",
   duelFemaleGarrapata: "./assets/images/duels/duel_female_garrapata.jpg",
+  duelMalePaco: "./assets/images/duels/duel_male_paco.jpg",
+  duelFemalePaco: "./assets/images/duels/duel_female_paco.jpg",
+  duelMalePirarti: "./assets/images/duels/duel_male_pirarti.jpg",
+  duelFemalePirarti: "./assets/images/duels/duel_female_pirarti.jpg",
+  duelMaleCesar: "./assets/images/duels/duel_male_cesar.jpg",
+  duelFemaleCesar: "./assets/images/duels/duel_female_cesar.jpg",
   cuadroCinturon: "./assets/images/closeups/cuadro_cinturon.jpg",
+  camaraLechuck: "./assets/images/scenes/camara_lechuck.jpg",
   pacoIdle: "./assets/images/sprites/paco_idle.png",
 };
 

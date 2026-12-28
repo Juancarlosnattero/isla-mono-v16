@@ -1024,6 +1024,17 @@ function openPacoDialogue() {
     }
   ];
 
+  if (state.hammockAwake && (state.taken.espada_madera || hasItem("espada_madera"))) {
+    pacoOptions.splice(pacoOptions.length - 1, 0, {
+      label: "Te desafío a un duelo de espadas",
+      reply: "¡Me has pillado despierto! ¡Con mi camisa hawaiana y mi espada no me gana nadie!",
+      exit: true,
+      onExit: () => {
+        startSwordDuel("paco");
+      }
+    });
+  }
+
   dialogueMenu.innerHTML = "";
   pacoOptions.forEach((opt, idx) => {
     const btn = document.createElement("button");
@@ -1034,7 +1045,7 @@ function openPacoDialogue() {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       SFX.click();
-      runPourataExchange(opt.label, opt.reply, opt.exit);
+      runPourataExchange(opt.label, opt.reply, opt.exit, opt.onExit || null);
     });
     dialogueMenu.appendChild(btn);
   });
@@ -1197,6 +1208,26 @@ function openBodegaSailorDialogue(which) {
         }
       ];
 
+  if (isBeer && (state.taken.espada_madera || hasItem("espada_madera"))) {
+    sailorOptions.splice(sailorOptions.length - 1, 0, {
+      label: "Te desafío a un duelo de espadas",
+      reply: "¡Perfecto! Ni siquiera voy a soltar mi jarra de cerveza. ¡En guardia!",
+      exit: true,
+      onExit: () => {
+        startSwordDuel("cesar");
+      }
+    });
+  } else if (!isBeer && (state.taken.espada_madera || hasItem("espada_madera"))) {
+    sailorOptions.splice(sailorOptions.length - 1, 0, {
+      label: "Te desafío a un duelo de espadas",
+      reply: "¡Por fin un duelo saludable! ¡Deja que suelte el tenedor y en guardia!",
+      exit: true,
+      onExit: () => {
+        startSwordDuel("pirarti");
+      }
+    });
+  }
+
   dialogueMenu.innerHTML = "";
   sailorOptions.forEach((opt, idx) => {
     const btn = document.createElement("button");
@@ -1207,7 +1238,7 @@ function openBodegaSailorDialogue(which) {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       SFX.click();
-      runPourataExchange(opt.label, opt.reply, opt.exit);
+      runPourataExchange(opt.label, opt.reply, opt.exit, opt.onExit || null);
     });
     dialogueMenu.appendChild(btn);
   });

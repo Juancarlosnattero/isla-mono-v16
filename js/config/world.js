@@ -229,10 +229,10 @@ const CALAVERA_HOTSPOTS = [
 // Hotspots en la Cámara interior tras la Puerta de la Calavera (0..960)
 const CUADRO_CINTURON_URL = "https://youtu.be/ti6iwMrIV78?si=xbW9-v_qiSw61OEo";
 const LECHUCK_ROOM_HOTSPOTS = [
-  { id: "salir_camara_lechuck", name: "Salir al pasillo",          x: 24,  y: 224, w: 68,  h: 190 },
-  { id: "armario_lechuck",      name: "Armario grande",            x: 118, y: 116, w: 206, h: 318 },
-  { id: "cuadro_cinturon",      name: "Cuadro «Cinturón de Castidad»", x: 368, y: 146, w: 226, h: 132 },
-  { id: "puerta_lechuck",       name: "Puerta de LeChuck",         x: 642, y: 118, w: 198, h: 312 }
+  { id: "salir_camara_lechuck", name: "Salir al pasillo",              x: 38,  y: 120, w: 126, h: 375 },
+  { id: "armario_lechuck",      name: "Armario grande",                x: 242, y: 118, w: 210, h: 298 },
+  { id: "cuadro_cinturon",      name: "Cuadro «Cinturón de Castidad»", x: 492, y: 138, w: 158, h: 120 },
+  { id: "puerta_lechuck",       name: "Puerta de LeChuck",             x: 800, y: 100, w: 135, h: 420 }
 ];
 
 
