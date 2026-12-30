@@ -2110,11 +2110,173 @@ function drawTronoLechuckActors(rctx, t) {
       typeof drawFemaleIdleMirror === "function"
     ) {
       drawFemaleIdleMirror(rctx, img, w, h, anchorX, sc, t, femaleIdleElapsed, FEMALE_IDLE_DUR);
+    } else if (
+      a.id === "female" &&
+      tronoDuelPhase === "female_kick" &&
+      images.femaleKick && images.femaleKick.complete && images.femaleKick.naturalWidth > 0
+    ) {
+      const kw = SPRITE_META.female.kickW * sc;
+      const kh = SPRITE_META.female.kickH * sc;
+      rctx.drawImage(images.femaleKick, -kw * SPRITE_META.female.kickAnchorX, -kh, kw, kh);
     } else {
       rctx.drawImage(img, -w * anchorX, -h, w, h);
     }
+
+    // Espada de madera apuntando a LeChuck durante el duelo y la decisión final
+    if (
+      a.id === "male" &&
+      (tronoDuelPhase === "male_draw" ||
+       tronoDuelPhase === "lechuck_reply" ||
+       tronoDuelPhase === "male_reply" ||
+       tronoDuelPhase === "female_kick" ||
+       tronoDuelPhase === "lechuck_down" ||
+       tronoDuelPhase === "choice")
+    ) {
+      const pointDown = tronoDuelPhase === "lechuck_down" || tronoDuelPhase === "choice";
+      const shakeAng = tronoDuelPhase === "male_reply" ? Math.sin(t * 20) * 0.14 : Math.sin(t * 3.2) * 0.04;
+      rctx.save();
+      rctx.translate(22 * sc, -h * 0.56);
+      rctx.rotate((pointDown ? 0.42 : -0.14) + shakeAng);
+      drawTronoWoodenSword(rctx, sc);
+      rctx.restore();
+    }
     rctx.restore();
   });
+}
+
+let tronoDuelPhase = "none"; // "none" | "male_draw" | "lechuck_reply" | "male_reply" | "female_kick" | "lechuck_down" | "choice" | "ended"
+let tronoDuelTimers = [];
+let tronoShakeTimer = 0;
+
+function clearTronoDuelTimers() {
+  tronoDuelTimers.forEach((id) => clearTimeout(id));
+  tronoDuelTimers = [];
+}
+
+function drawTronoWoodenSword(rctx, sc) {
+  rctx.save();
+  rctx.lineJoin = "round";
+  rctx.lineCap = "round";
+  // Pomo y empuñadura roja
+  rctx.fillStyle = "#e2a936";
+  rctx.strokeStyle = "#1c0e05";
+  rctx.lineWidth = Math.max(1.1, 1.5 * sc);
+  rctx.beginPath();
+  rctx.arc(-8 * sc, 0, 4.2 * sc, 0, Math.PI * 2);
+  rctx.fill();
+  rctx.stroke();
+
+  rctx.fillStyle = "#b82424";
+  rctx.fillRect(-4 * sc, -3.5 * sc, 14 * sc, 7 * sc);
+  rctx.strokeRect(-4 * sc, -3.5 * sc, 14 * sc, 7 * sc);
+
+  // Guarda cruzada de madera oscura
+  rctx.fillStyle = "#6e3814";
+  rctx.fillRect(10 * sc, -13 * sc, 6.5 * sc, 26 * sc);
+  rctx.strokeRect(10 * sc, -13 * sc, 6.5 * sc, 26 * sc);
+
+  // Hoja de madera de roble clara con filo iluminado
+  rctx.fillStyle = "#dfa358";
+  rctx.beginPath();
+  rctx.moveTo(16.5 * sc, -4.8 * sc);
+  rctx.lineTo(62 * sc, -3.2 * sc);
+  rctx.lineTo(72 * sc, 0);
+  rctx.lineTo(62 * sc, 3.2 * sc);
+  rctx.lineTo(16.5 * sc, 4.8 * sc);
+  rctx.closePath();
+  rctx.fill();
+  rctx.stroke();
+
+  rctx.fillStyle = "#ffe0a6";
+  rctx.fillRect(17 * sc, -3.8 * sc, 44 * sc, 2.5 * sc);
+  rctx.restore();
+}
+
+function drawTronoLechuckFallen(rctx, t) {
+  const cx = 562;
+  const cy = 472;
+  const groanBob = Math.sin(t * 7.5) * 1.8;
+
+  // Sombra oscura del cuerpo caído en el suelo
+  rctx.save();
+  rctx.fillStyle = "rgba(10, 4, 2, 0.68)";
+  rctx.beginPath();
+  rctx.ellipse(cx, cy + 16, 72, 18, -0.05, 0, Math.PI * 2);
+  rctx.fill();
+
+  rctx.translate(cx, cy + groanBob);
+  rctx.rotate(-0.12);
+
+  // Casaca roja maldita tirada en el suelo
+  rctx.strokeStyle = "#120906";
+  rctx.lineWidth = 2.4;
+  rctx.fillStyle = "#9e231e";
+  rctx.beginPath();
+  rctx.roundRect(-22, -16, 56, 28, 10);
+  rctx.fill();
+  rctx.stroke();
+
+  // Botas piratas y piernas encogidas de dolor
+  rctx.fillStyle = "#2b1d14";
+  rctx.beginPath();
+  rctx.ellipse(42, 4, 15, 8.5, 0.45, 0, Math.PI * 2);
+  rctx.ellipse(38, -10, 14, 7.5, -0.35, 0, Math.PI * 2);
+  rctx.fill();
+  rctx.stroke();
+
+  // Manos verdosas cubriéndose la entrepierna
+  rctx.fillStyle = "#62b58e";
+  rctx.beginPath();
+  rctx.arc(16, 2, 8.5, 0, Math.PI * 2);
+  rctx.arc(12, -5, 7.5, 0, Math.PI * 2);
+  rctx.fill();
+  rctx.stroke();
+
+  // Cabeza fantasmagórica verde y barba oscura humeante
+  rctx.fillStyle = "#66c297";
+  rctx.beginPath();
+  rctx.arc(-32, -4, 17, 0, Math.PI * 2);
+  rctx.fill();
+  rctx.stroke();
+
+  // Barba oscura enmarañada
+  rctx.fillStyle = "#1b2024";
+  rctx.beginPath();
+  rctx.ellipse(-28, 10, 15, 9, 0.25, 0, Math.PI * 2);
+  rctx.fill();
+  rctx.stroke();
+
+  // Ojos de dolor apretados (><)
+  rctx.strokeStyle = "#ff4e32";
+  rctx.lineWidth = 2.2;
+  rctx.beginPath();
+  rctx.moveTo(-40, -9); rctx.lineTo(-34, -5); rctx.lineTo(-40, -1);
+  rctx.moveTo(-25, -9); rctx.lineTo(-31, -5); rctx.lineTo(-25, -1);
+  rctx.stroke();
+
+  // Sombrero pirata con calavera ladeado al caer
+  rctx.fillStyle = "#1a1f28";
+  rctx.strokeStyle = "#090b0f";
+  rctx.lineWidth = 2;
+  rctx.beginPath();
+  rctx.moveTo(-64, -2);
+  rctx.quadraticCurveTo(-48, -28, -24, -18);
+  rctx.lineTo(-48, 8);
+  rctx.closePath();
+  rctx.fill();
+  rctx.stroke();
+
+  // Estrellas de dolor girando sobre la cabeza
+  for (let i = 0; i < 3; i++) {
+    const a = t * 5.2 + i * ((Math.PI * 2) / 3);
+    const sx = -32 + Math.cos(a) * 26;
+    const sy = -30 + Math.sin(a) * 8;
+    rctx.fillStyle = i % 2 === 0 ? "#ffe066" : "#80ffbd";
+    rctx.beginPath();
+    rctx.arc(sx, sy, 4.2, 0, Math.PI * 2);
+    rctx.fill();
+  }
+  rctx.restore();
 }
 
 function drawTronoLechuck(now = performance.now()) {
@@ -2126,6 +2288,13 @@ function drawTronoLechuck(now = performance.now()) {
   updateTronoLechuckActors(now);
 
   rctx.clearRect(0, 0, 960, 540);
+  rctx.save();
+  if (tronoShakeTimer > 0) {
+    tronoShakeTimer = Math.max(0, tronoShakeTimer - 0.016);
+    const amp = tronoShakeTimer * 18;
+    rctx.translate(Math.sin(t * 90) * amp, Math.cos(t * 75) * amp * 0.6);
+  }
+
   const bg = images.camaraTronoLechuck;
   if (bg && bg.complete && bg.naturalWidth > 0) {
     rctx.drawImage(bg, 0, 0, 960, 540);
@@ -2153,18 +2322,31 @@ function drawTronoLechuck(now = performance.now()) {
   rctx.fillRect(300, 0, 420, 290);
   rctx.restore();
 
-  // Humo esmeralda fantasmagórico saliendo del puro de LeChuck
-  rctx.save();
-  for (let i = 0; i < 4; i++) {
-    const p = (t * 0.34 + i * 0.25) % 1;
-    const sx = 552 + Math.sin(t * 2.2 + i * 1.9) * (6 + p * 12);
-    const sy = 285 - p * 54;
-    rctx.fillStyle = `rgba(116, 238, 192, ${(0.24 * (1 - p)).toFixed(3)})`;
+  const lechuckKnockedDown = tronoDuelPhase === "lechuck_down" || tronoDuelPhase === "choice" || tronoDuelPhase === "ended";
+
+  // Si LeChuck está en el suelo dolido, oscurecer ligeramente su asiento vacío y dibujarlo tumbado
+  if (lechuckKnockedDown) {
+    rctx.save();
+    rctx.fillStyle = "rgba(42, 12, 14, 0.42)";
     rctx.beginPath();
-    rctx.arc(sx, sy, 4 + p * 10, 0, Math.PI * 2);
+    rctx.ellipse(580, 342, 58, 72, -0.08, 0, Math.PI * 2);
     rctx.fill();
+    rctx.restore();
+    drawTronoLechuckFallen(rctx, t);
+  } else {
+    // Humo esmeralda fantasmagórico saliendo del puro de LeChuck
+    rctx.save();
+    for (let i = 0; i < 4; i++) {
+      const p = (t * 0.34 + i * 0.25) % 1;
+      const sx = 552 + Math.sin(t * 2.2 + i * 1.9) * (6 + p * 12);
+      const sy = 285 - p * 54;
+      rctx.fillStyle = `rgba(116, 238, 192, ${(0.24 * (1 - p)).toFixed(3)})`;
+      rctx.beginPath();
+      rctx.arc(sx, sy, 4 + p * 10, 0, Math.PI * 2);
+      rctx.fill();
+    }
+    rctx.restore();
   }
-  rctx.restore();
 
   // Pelota de fútbol de cuero cosido a mano junto al sillón rojo de LeChuck (Easter egg)
   if (!state.taken.pelota_futbol) {
@@ -2174,8 +2356,47 @@ function drawTronoLechuck(now = performance.now()) {
   // Personajes caminando con naturalidad por la madera (sin pisar muebles ni sillón)
   drawTronoLechuckActors(rctx, t);
 
+  // Explosión cómica de impacto durante la patada en la entrepierna
+  if (tronoDuelPhase === "female_kick") {
+    rctx.save();
+    rctx.translate(542, 376);
+    const pulse = 1 + Math.sin(t * 26) * 0.12;
+    rctx.scale(pulse, pulse);
+    rctx.fillStyle = "#ffe066";
+    rctx.strokeStyle = "#b81d24";
+    rctx.lineWidth = 3;
+    rctx.beginPath();
+    for (let i = 0; i < 12; i++) {
+      const r = i % 2 === 0 ? 44 : 20;
+      const a = (i / 12) * Math.PI * 2;
+      if (i === 0) rctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else rctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    rctx.closePath();
+    rctx.fill();
+    rctx.stroke();
+    rctx.font = "bold 20px 'Courier New', monospace";
+    rctx.textAlign = "center";
+    rctx.textBaseline = "middle";
+    rctx.fillStyle = "#b81d24";
+    rctx.fillText("¡PUM!", 0, 2);
+    rctx.restore();
+  }
+
+  // Confeti dorado si se elige el FINAL REAL
+  if (tronoDuelPhase === "ended") {
+    for (let i = 0; i < 18; i++) {
+      const x = ((i * 63 + t * 50) % 940) + 10;
+      const y = ((i * 41 + t * 75) % 520) + 10;
+      rctx.fillStyle = i % 3 === 0 ? "#ffe066" : i % 3 === 1 ? "#7dffb3" : "#ff85a2";
+      rctx.fillRect(x, y, 7, 7);
+    }
+  }
+
+  rctx.restore();
+
   // Resaltado sutil de hotspots al pasar el ratón o con pistas
-  if (tronoLechuckHoverId || state.showHints) {
+  if (tronoDuelPhase === "none" && (tronoLechuckHoverId || state.showHints)) {
     const list = typeof LECHUCK_THRONE_HOTSPOTS !== "undefined" ? LECHUCK_THRONE_HOTSPOTS : [];
     list.forEach((hs) => {
       if (hs.id === "pelota_futbol" && state.taken.pelota_futbol) return;
@@ -2384,7 +2605,7 @@ function openLechuckDialogue() {
     showTronoLechuckSpeech("LeChuck: ¡Grog triple maldito con canela! Un sorbo y te disuelve hasta los calcetines.", 4600);
   });
   addOption("¡Te desafío, pirata malnacido!", () => {
-    startSwordDuel("lechuck");
+    startLechuckScriptedDuel();
   });
   addOption("Ahora vuelvo... (disimuladamente)", () => {
     showTronoLechuckSpeech("LeChuck: ¡Más te vale, mequetrefe! De mi camarote nadie escapa sin mi permiso.", 4200);
@@ -2392,6 +2613,138 @@ function openLechuckDialogue() {
 
   dialogueMenu.style.display = "flex";
   statusLine.innerHTML = `<span class="verb-word">Hablar</span> con Capitán LeChuck`;
+}
+
+function positionActorsForLechuckDuel(maleX, maleY, femaleX, femaleY) {
+  let male = tronoLechuckActors.find((a) => a.id === "male");
+  let female = tronoLechuckActors.find((a) => a.id === "female");
+  if (!male) {
+    male = { id: "male", x: maleX, y: maleY, tx: maleX, ty: maleY, facing: 1, moving: false, stride: 0, onArrive: null };
+    tronoLechuckActors.push(male);
+  }
+  if (!female) {
+    female = { id: "female", x: femaleX, y: femaleY, tx: femaleX, ty: femaleY, facing: 1, moving: false, stride: 0, onArrive: null };
+    tronoLechuckActors.push(female);
+  }
+  male.x = maleX; male.y = maleY; male.tx = maleX; male.ty = maleY; male.moving = false; male.facing = 1; male.onArrive = null;
+  female.x = femaleX; female.y = femaleY; female.tx = femaleX; female.ty = femaleY; female.moving = false; female.facing = 1; female.onArrive = null;
+  tronoLechuckActors.forEach((a) => {
+    if (a.id !== "male" && a.id !== "female") {
+      a.moving = false;
+      a.facing = 1;
+      a.onArrive = null;
+    }
+  });
+}
+
+function startLechuckScriptedDuel() {
+  clearTronoDuelTimers();
+  closeDialogue();
+  tronoDuelPhase = "male_draw";
+  positionActorsForLechuckDuel(418, 428, 344, 438);
+  SFX.click();
+  showTronoLechuckSpeech("Capitán: «Eres feo»", 2200);
+
+  tronoDuelTimers.push(setTimeout(() => {
+    if (!tronoLechuckOpen) return;
+    tronoDuelPhase = "lechuck_reply";
+    SFX.speakGarrapata();
+    showTronoLechuckSpeech("LeChuck: «Tú más»", 2100);
+  }, 2250));
+
+  tronoDuelTimers.push(setTimeout(() => {
+    if (!tronoLechuckOpen) return;
+    tronoDuelPhase = "male_reply";
+    SFX.speakMale();
+    showTronoLechuckSpeech("Capitán: «No, tú más»", 2100);
+  }, 4450));
+
+  tronoDuelTimers.push(setTimeout(() => {
+    if (!tronoLechuckOpen) return;
+    tronoDuelPhase = "female_kick";
+    positionActorsForLechuckDuel(416, 428, 486, 426);
+    tronoShakeTimer = 0.48;
+    SFX.nope();
+    showTronoLechuckSpeech("Capitana: «¡Basta!»", 1800);
+  }, 6650));
+
+  tronoDuelTimers.push(setTimeout(() => {
+    if (!tronoLechuckOpen) return;
+    tronoDuelPhase = "lechuck_down";
+    positionActorsForLechuckDuel(422, 432, 346, 438);
+    showTronoLechuckSpeech("LeChuck: «¡Ay, ay, ay...! ¡Mis doblones fantasma...!»", 2400);
+  }, 8550));
+
+  tronoDuelTimers.push(setTimeout(() => {
+    if (!tronoLechuckOpen) return;
+    tronoDuelPhase = "choice";
+    openLechuckEndingChoiceMenu();
+  }, 10950));
+}
+
+function openLechuckEndingChoiceMenu() {
+  state.dialogueOpen = true;
+  dialogueMenu.innerHTML = "";
+  const totalEggs = typeof TOTAL_EASTER_EGGS === "number" ? TOTAL_EASTER_EGGS : 6;
+  const foundEggs = Array.isArray(state.easterEggsFound) ? state.easterEggsFound.length : 0;
+  const allEggsCompleted = foundEggs >= totalEggs;
+
+  const hdr = document.createElement("div");
+  hdr.style.cssText = "color:#ffe26a;font-weight:bold;font-size:clamp(12px,1.4vw,15px);padding:2px 8px 4px;border-bottom:1px solid #23466c;margin-bottom:2px;";
+  hdr.textContent = "El Capitán apunta a LeChuck con su espada de madera. ¿Qué haces?";
+  dialogueMenu.appendChild(hdr);
+
+  let num = 1;
+  const addChoice = (label, onClick, isSpecial = false) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dlg-option";
+    btn.dataset.num = String(num);
+    if (isSpecial) {
+      btn.style.color = "#ffe26a";
+      btn.style.fontWeight = "bold";
+    }
+    btn.innerHTML = `<span class="dlg-num">${num}.</span>${label}`;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.click();
+      closeDialogue();
+      onClick();
+    });
+    dialogueMenu.appendChild(btn);
+    num++;
+  };
+
+  addChoice("Acabar con LeChuck", () => {
+    state.lechuckDefeated = true;
+    tronoDuelPhase = "ended";
+    tronoShakeTimer = 0.35;
+    SFX.treasureFanfare();
+    showToast("⚔ ¡Has acabado con LeChuck! El barco es vuestro.");
+    showTronoLechuckSpeech("Capitán: «¡Toma espadazo de madera! ¡*BOING*! ¡Se acabó el reinado de LeChuck! ¡El motín ha triunfado!»", 6200);
+  });
+
+  addChoice("Perdonar a LeChuck", () => {
+    state.lechuckDefeated = true;
+    tronoDuelPhase = "ended";
+    SFX.treasureFanfare();
+    showToast("🕊 ¡Has perdonado a LeChuck! Fin de la aventura.");
+    showTronoLechuckSpeech("LeChuck: «¡Gracias! Os prometo que apagaré la chimenea... ¡y os nombro capitanes honorarios!»", 6200);
+  });
+
+  if (allEggsCompleted) {
+    addChoice("Final real", () => {
+      state.lechuckDefeated = true;
+      tronoDuelPhase = "ended";
+      tronoShakeTimer = 0.25;
+      SFX.treasureFanfare();
+      showToast(`🏆 ¡FINAL REAL DESBLOQUEADO! (${foundEggs}/${totalEggs} Easter eggs)`);
+      showTronoLechuckSpeech("¡ENHORABUENA! Has encontrado todos los Easter eggs y vencido a LeChuck. ¡La verdadera leyenda pirata de Isla Mono eres tú!", 7600);
+    }, true);
+  }
+
+  dialogueMenu.style.display = "flex";
+  statusLine.innerHTML = `<span class="verb-word">Decidir</span> el destino de LeChuck`;
 }
 
 function openPelotaFutbolMenu() {
@@ -2538,6 +2891,9 @@ function initTronoLechuckEvents() {
 
 function enterTronoLechuck() {
   initTronoLechuckEvents();
+  clearTronoDuelTimers();
+  tronoDuelPhase = state.lechuckDefeated ? "ended" : "none";
+  tronoShakeTimer = 0;
   cancelSequence();
   closeDialogue();
   closeSpyglassOverlay();
@@ -2556,6 +2912,9 @@ function enterTronoLechuck() {
 }
 
 function exitTronoLechuck() {
+  clearTronoDuelTimers();
+  tronoDuelPhase = "none";
+  tronoShakeTimer = 0;
   tronoLechuckOpen = false;
   tronoLechuckHoverId = null;
   if (tronoLechuckRaf) {

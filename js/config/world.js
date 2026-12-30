@@ -287,7 +287,7 @@ const COFA_HOTSPOTS = [
   { id: "bajar_mastil",   name: "Bajar a la cubierta",   x: 558, y: 374, w: 108, h: 112 }
 ];
 const COFA_CATALEJO_VIDEO_SRC = "./assets/media/cofa_catalejo.mp4";
-const COFA_CATALEJO_URL = "https://youtu.be/XN7qX2ywSx0?is=2aQrNUnvd4nwU4Vk";
+const COFA_CATALEJO_URL = "https://youtu.be/XN7qX2ywSx0?si=QAwhRGqdPFDYxzik";
 const SWORD_MASTER_NARUTO_URL = "https://youtu.be/JMDJWDBKCzg?is=z1yGQRq8ZnpBsBXX";
 const PELOTA_FUTBOL_URL = "https://youtu.be/fr0UgeIuB0E?is=idBXCAQ8AAz9CgXF";
 const TOTAL_EASTER_EGGS = 6;
