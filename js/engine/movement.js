@@ -417,11 +417,13 @@ function updateCharactersAndCamera(dt) {
     state.cameraX = 0;
     panLeftBtn.style.display = "none";
     panRightBtn.style.display = "none";
+    if (panUpBtn) panUpBtn.style.display = "none";
   } else if (state.scene === "popa") {
     state.cameraX = 0;
     panLeftBtn.style.display = "none";
     panRightBtn.textContent = "Cubierta ▸";
     panRightBtn.style.display = "flex";
+    if (panUpBtn) panUpBtn.style.display = "none";
   } else if (state.scene === "cabin") {
     const desiredCamX = Math.max(0, Math.min(MAX_CAM_X, leader.x - VIEW_W * 0.5));
     const camDiff = desiredCamX - state.cameraX;
@@ -432,6 +434,7 @@ function updateCharactersAndCamera(dt) {
     panLeftBtn.style.display = state.cameraX > 42 ? "flex" : "none";
     panRightBtn.textContent = "Cama ▸";
     panRightBtn.style.display = state.cameraX < MAX_CAM_X - 42 ? "flex" : "none";
+    if (panUpBtn) panUpBtn.style.display = "none";
   } else {
     const desiredCamX = Math.max(0, Math.min(MAX_CAM_X, leader.x - VIEW_W * 0.5));
     const camDiff = desiredCamX - state.cameraX;
@@ -447,6 +450,10 @@ function updateCharactersAndCamera(dt) {
     }
     panRightBtn.textContent = "Timón ▸";
     panRightBtn.style.display = state.cameraX < MAX_CAM_X - 36 ? "flex" : "none";
+    if (panUpBtn) {
+      panUpBtn.textContent = "▴ Subir a la cofa";
+      panUpBtn.style.display = "flex";
+    }
   }
 
   // Globos de diálogo sincronizados

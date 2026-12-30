@@ -18,6 +18,7 @@ const btnCharMale = document.getElementById("btn-char-male");
 const btnCharFemale = document.getElementById("btn-char-female");
 const panLeftBtn = document.getElementById("pan-left-btn");
 const panRightBtn = document.getElementById("pan-right-btn");
+const panUpBtn = document.getElementById("pan-up-btn");
 const inventoryEl = document.getElementById("inventory");
 const invCounterEl = document.getElementById("inv-counter");
 const dialogueMenu = document.getElementById("dialogue-menu");

@@ -65,6 +65,15 @@
 
 #pan-left-btn { left: 8px; }
 #pan-right-btn { right: 8px; display: none; }
+#pan-up-btn {
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+}
+#pan-up-btn:hover {
+  transform: translateX(-50%) scale(1.04);
+}
 
 /* Diálogos flotantes dinámicos estilo LucasArts SCUMM */
 .speech {

@@ -49,6 +49,21 @@ function initInputEvents() {
     }
   });
 
+  if (panUpBtn) {
+    panUpBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (state.isBusy) advanceSpeechNow();
+      closeDialogue();
+      state.verbLocked = false;
+      highlightVerbButton("Moverse");
+      if (state.scene === "deck") {
+        commandLeaderWalk(1094, 368, () => {
+          if (typeof enterCofaMastil === "function") enterCofaMastil();
+        }, true, true);
+      }
+    });
+  }
+
   canvas.addEventListener("mousemove", (e) => {
     if (state.dialogueOpen) return;
     const { wx, wy } = eventToWorldCoords(e);
