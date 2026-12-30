@@ -260,6 +260,7 @@ const LECHUCK_ROOM_HOTSPOTS = [
 // Hotspots y obstáculos de muebles en el Camarote del Capitán LeChuck (0..960)
 const LECHUCK_THRONE_HOTSPOTS = [
   { id: "salir_trono_lechuck", name: "Volver a la cámara",           x: 92,  y: 118, w: 142, h: 278 },
+  { id: "pelota_futbol",       name: "Pelota de fútbol",             x: 422, y: 424, w: 62,  h: 62 },
   { id: "lechuck_boss",        name: "Capitán LeChuck",              x: 492, y: 222, w: 196, h: 258 },
   { id: "chimenea_lechuck",    name: "Chimenea encendida",           x: 790, y: 215, w: 162, h: 225 },
   { id: "cofres_lechuck",      name: "Cofres y barril de grog",      x: 312, y: 250, w: 166, h: 118 }
@@ -287,6 +288,8 @@ const COFA_HOTSPOTS = [
 ];
 const COFA_CATALEJO_VIDEO_SRC = "./assets/media/cofa_catalejo.mp4";
 const COFA_CATALEJO_URL = "https://youtu.be/XN7qX2ywSx0?is=2aQrNUnvd4nwU4Vk";
-const TOTAL_EASTER_EGGS = 4;
+const SWORD_MASTER_NARUTO_URL = "https://youtu.be/JMDJWDBKCzg?is=z1yGQRq8ZnpBsBXX";
+const PELOTA_FUTBOL_URL = "https://youtu.be/fr0UgeIuB0E?is=idBXCAQ8AAz9CgXF";
+const TOTAL_EASTER_EGGS = 6;
 
 

@@ -1554,6 +1554,18 @@ function handleInventoryClick(item) {
     return;
   }
 
+  // 4b-bis. MIRAR / OBSERVAR PELOTA DE FÚTBOL -> Easter egg con enlace a YouTube
+  if (
+    item.id === "pelota_futbol" &&
+    (v === "Mirar" || v === "Usar" || !state.verbLocked)
+  ) {
+    SFX.click();
+    state.verbLocked = false;
+    clearSelectedItem();
+    if (typeof openPelotaFutbolMenu === "function") openPelotaFutbolMenu();
+    return;
+  }
+
   // 4c. USAR BOTELLA DE RON ALMIRANTE
   if (item.id === "botella_ron" && (v === "Usar" || !state.verbLocked)) {
     state.verbLocked = false;
@@ -1706,7 +1718,8 @@ function handleInventoryClick(item) {
     sazonador_lechugas: "Un frasco de sazonador especial para lechugas. ¡Ideal para conquistar el estómago de PirArti!",
     birrete_estudiante: "Un birrete de estudiante con borla dorada. ¡Seguro que al Grumete Cesar le viene de perlas para sus charlas!",
     llave_armario: "La llave que me dio la Maestra de la Espada. ¡Abre el armario grande de la cámara de LeChuck!",
-    botella_ron: "Ron almirante. Vaya, esto es peor que anticongelante"
+    botella_ron: "Ron almirante. Vaya, esto es peor que anticongelante",
+    pelota_futbol: "Una pelota de fútbol clásica de cuero cosido a mano. ¡Parece esconder un enlace secreto!"
   };
   state.verbLocked = false;
   clearSelectedItem();

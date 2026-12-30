@@ -1540,6 +1540,10 @@ function openSwordMasterDialogue() {
     }
   }
 
+  addOption("¿Qué puedes decirme de Naruto?", () => {
+    openSwordMasterNarutoMenu();
+  });
+
   addOption("Ahora vuelvo...", () => {
     showLechuckRoomSpeech(
       state.swordMasterJoined ? "¡Cuando quieras practicamos un duelo o jugamos una partida!" : "¡Aquí te espero, grumete!"
@@ -1548,6 +1552,51 @@ function openSwordMasterDialogue() {
 
   dialogueMenu.style.display = "flex";
   statusLine.innerHTML = `<span class="verb-word">Hablar</span> con Maestra de la Espada`;
+}
+
+function openSwordMasterNarutoMenu() {
+  registerEasterEgg("swordmaster_naruto", "Naruto (Maestra de la Espada)");
+  hideLechuckRoomSpeech();
+  state.dialogueOpen = true;
+  dialogueMenu.innerHTML = "";
+
+  const hdr = document.createElement("div");
+  hdr.style.cssText = "color:#ffe26a;font-weight:bold;font-size:clamp(12px,1.4vw,15px);padding:2px 8px 4px;border-bottom:1px solid #23466c;margin-bottom:2px;";
+  hdr.textContent = "Maestra de la Espada: «¿Quieres ir al enlace sobre Naruto?»";
+  dialogueMenu.appendChild(hdr);
+
+  const yesLink = document.createElement("a");
+  yesLink.className = "dlg-option";
+  yesLink.href = SWORD_MASTER_NARUTO_URL;
+  yesLink.target = "_blank";
+  yesLink.rel = "noopener noreferrer";
+  yesLink.dataset.num = "1";
+  yesLink.style.textDecoration = "none";
+  yesLink.style.display = "block";
+  yesLink.innerHTML = `<span class="dlg-num">1.</span>Sí, ir al enlace`;
+  yesLink.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    closeDialogue();
+    showToast("★ Abriendo el enlace de Naruto en el navegador... ★");
+  });
+  dialogueMenu.appendChild(yesLink);
+
+  const noBtn = document.createElement("button");
+  noBtn.type = "button";
+  noBtn.className = "dlg-option";
+  noBtn.dataset.num = "2";
+  noBtn.innerHTML = `<span class="dlg-num">2.</span>No, mejor volvemos`;
+  noBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    closeDialogue();
+    showLechuckRoomSpeech("¡Tú te lo pierdes! ¡Deberas verlo algún día!");
+  });
+  dialogueMenu.appendChild(noBtn);
+
+  dialogueMenu.style.display = "flex";
+  statusLine.innerHTML = `<span class="verb-word">Hablar</span> con Maestra de la Espada — Naruto`;
 }
 
 function handleLechuckRoomClick(hs) {
@@ -2117,6 +2166,11 @@ function drawTronoLechuck(now = performance.now()) {
   }
   rctx.restore();
 
+  // Pelota de fútbol de cuero cosido a mano junto al sillón rojo de LeChuck (Easter egg)
+  if (!state.taken.pelota_futbol) {
+    drawTronoSoccerBall(rctx, 453, 455, 22, t);
+  }
+
   // Personajes caminando con naturalidad por la madera (sin pisar muebles ni sillón)
   drawTronoLechuckActors(rctx, t);
 
@@ -2124,6 +2178,7 @@ function drawTronoLechuck(now = performance.now()) {
   if (tronoLechuckHoverId || state.showHints) {
     const list = typeof LECHUCK_THRONE_HOTSPOTS !== "undefined" ? LECHUCK_THRONE_HOTSPOTS : [];
     list.forEach((hs) => {
+      if (hs.id === "pelota_futbol" && state.taken.pelota_futbol) return;
       if (state.showHints || hs.id === tronoLechuckHoverId) {
         rctx.save();
         rctx.strokeStyle = hs.id === tronoLechuckHoverId ? "#ff9f66" : "rgba(125,226,255,0.65)";
@@ -2133,6 +2188,136 @@ function drawTronoLechuck(now = performance.now()) {
       }
     });
   }
+}
+
+function drawTronoSoccerBall(rctx, cx, cy, r, t) {
+  rctx.save();
+  rctx.lineJoin = "round";
+  rctx.lineCap = "round";
+
+  // Halo sutil dorado para llamar ligeramente la atención sin romper la estética
+  const glowA = 0.14 + 0.08 * Math.sin(t * 2.6);
+  const aura = rctx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 1.9);
+  aura.addColorStop(0, `rgba(255, 232, 168, ${glowA.toFixed(3)})`);
+  aura.addColorStop(1, "rgba(255, 210, 120, 0)");
+  rctx.fillStyle = aura;
+  rctx.beginPath();
+  rctx.arc(cx, cy, r * 1.9, 0, Math.PI * 2);
+  rctx.fill();
+
+  // Sombra de contacto realista sobre las tablas (proyectada hacia la izquierda lejos de la chimenea)
+  rctx.fillStyle = "rgba(10, 5, 2, 0.62)";
+  rctx.beginPath();
+  rctx.ellipse(cx - 5, cy + r * 0.88, r * 1.08, r * 0.30, -0.06, 0, Math.PI * 2);
+  rctx.fill();
+
+  // Esfera base con sombreado 3D (luz superior izquierda + rebote cálido de la chimenea a la derecha)
+  rctx.save();
+  rctx.beginPath();
+  rctx.arc(cx, cy, r, 0, Math.PI * 2);
+  rctx.clip();
+
+  const baseGrad = rctx.createRadialGradient(cx - r * 0.35, cy - r * 0.38, r * 0.1, cx, cy, r * 1.08);
+  baseGrad.addColorStop(0, "#ffffff");
+  baseGrad.addColorStop(0.42, "#eef0f2");
+  baseGrad.addColorStop(0.76, "#b7bec9");
+  baseGrad.addColorStop(1, "#5c6472");
+  rctx.fillStyle = baseGrad;
+  rctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+  // Reflejo cálido anaranjado muy suave de la chimenea encendida en el lado derecho
+  const rimGrad = rctx.createRadialGradient(cx + r * 0.85, cy + r * 0.15, 2, cx + r * 0.72, cy + r * 0.15, r * 0.95);
+  rimGrad.addColorStop(0, "rgba(255, 165, 78, 0.38)");
+  rimGrad.addColorStop(1, "rgba(255, 140, 40, 0)");
+  rctx.fillStyle = rimGrad;
+  rctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+  // Costuras y paneles clásicos de cuero (pentágono central + 5 paneles perimetrales curvos)
+  const pentPts = [];
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI / 2 + i * ((Math.PI * 2) / 5) + 0.18;
+    pentPts.push([cx + Math.cos(a) * r * 0.41, cy + Math.sin(a) * r * 0.41, a]);
+  }
+
+  // Costuras oscuras radiales desde cada vértice hacia el borde
+  rctx.strokeStyle = "#2b303a";
+  rctx.lineWidth = 1.65;
+  pentPts.forEach(([px, py, a]) => {
+    const ex = cx + Math.cos(a) * r * 1.06;
+    const ey = cy + Math.sin(a) * r * 1.06;
+    rctx.beginPath();
+    rctx.moveTo(px, py);
+    rctx.quadraticCurveTo(
+      cx + Math.cos(a) * r * 0.72,
+      cy + Math.sin(a) * r * 0.72,
+      ex,
+      ey
+    );
+    rctx.stroke();
+
+    // Panel oscuro exterior en la curvatura de la esfera
+    const oA = a - 0.31;
+    const oB = a + 0.31;
+    const innerR = r * 0.78;
+    const outerR = r * 1.12;
+    rctx.fillStyle = "#1d222c";
+    rctx.beginPath();
+    rctx.moveTo(cx + Math.cos(a) * innerR, cy + Math.sin(a) * innerR);
+    rctx.lineTo(cx + Math.cos(oA) * r * 0.88, cy + Math.sin(oA) * r * 0.88);
+    rctx.lineTo(cx + Math.cos(oA) * outerR, cy + Math.sin(oA) * outerR);
+    rctx.lineTo(cx + Math.cos(oB) * outerR, cy + Math.sin(oB) * outerR);
+    rctx.lineTo(cx + Math.cos(oB) * r * 0.88, cy + Math.sin(oB) * r * 0.88);
+    rctx.closePath();
+    rctx.fill();
+  });
+
+  // Pentágono negro central con leve volumen
+  const pGrad = rctx.createRadialGradient(cx - 2, cy - 3, 1, cx, cy, r * 0.48);
+  pGrad.addColorStop(0, "#3a4252");
+  pGrad.addColorStop(0.65, "#1b2029");
+  pGrad.addColorStop(1, "#0e1117");
+  rctx.fillStyle = pGrad;
+  rctx.strokeStyle = "#0e1117";
+  rctx.lineWidth = 1.4;
+  rctx.beginPath();
+  pentPts.forEach(([px, py], idx) => {
+    if (idx === 0) rctx.moveTo(px, py);
+    else rctx.lineTo(px, py);
+  });
+  rctx.closePath();
+  rctx.fill();
+  rctx.stroke();
+
+  // Brillo especular de cuero pulido en la parte superior izquierda
+  rctx.fillStyle = "rgba(255, 255, 255, 0.56)";
+  rctx.beginPath();
+  rctx.ellipse(cx - r * 0.30, cy - r * 0.44, r * 0.28, r * 0.14, -0.52, 0, Math.PI * 2);
+  rctx.fill();
+
+  // Sombra sutil inferior para asentarla sobre la madera
+  const botGrad = rctx.createLinearGradient(cx, cy + r * 0.2, cx, cy + r);
+  botGrad.addColorStop(0, "rgba(0,0,0,0)");
+  botGrad.addColorStop(1, "rgba(12, 8, 6, 0.34)");
+  rctx.fillStyle = botGrad;
+  rctx.fillRect(cx - r, cy + r * 0.2, r * 2, r * 0.8);
+  rctx.restore();
+
+  // Contorno exterior nítido
+  rctx.strokeStyle = "#161214";
+  rctx.lineWidth = 1.85;
+  rctx.beginPath();
+  rctx.arc(cx, cy, r, 0, Math.PI * 2);
+  rctx.stroke();
+
+  // Pequeño destello estelar intermitente
+  const gl = Math.max(0, Math.sin(t * 3.1));
+  if (gl > 0.45) {
+    rctx.fillStyle = `rgba(255, 248, 210, ${((gl - 0.45) * 1.6).toFixed(2)})`;
+    const gx = cx - r * 0.38, gy = cy - r * 0.46;
+    rctx.fillRect(gx - 4, gy - 0.9, 8, 1.8);
+    rctx.fillRect(gx - 0.9, gy - 4, 1.8, 8);
+  }
+  rctx.restore();
 }
 
 function stepTronoLechuckLoop(now) {
@@ -2158,7 +2343,10 @@ function hitTestTronoLechuck(e) {
   const pt = getTronoLechuckCoords(e);
   if (!pt) return null;
   const list = typeof LECHUCK_THRONE_HOTSPOTS !== "undefined" ? LECHUCK_THRONE_HOTSPOTS : [];
-  return list.find((hs) => pt.x >= hs.x && pt.x <= hs.x + hs.w && pt.y >= hs.y && pt.y <= hs.y + hs.h) || null;
+  return list.find((hs) => {
+    if (hs.id === "pelota_futbol" && state.taken.pelota_futbol) return false;
+    return pt.x >= hs.x && pt.x <= hs.x + hs.w && pt.y >= hs.y && pt.y <= hs.y + hs.h;
+  }) || null;
 }
 
 function openLechuckDialogue() {
@@ -2206,15 +2394,72 @@ function openLechuckDialogue() {
   statusLine.innerHTML = `<span class="verb-word">Hablar</span> con Capitán LeChuck`;
 }
 
+function openPelotaFutbolMenu() {
+  registerEasterEgg("pelota_futbol", "Pelota de fútbol");
+  hideTronoLechuckSpeech();
+  state.dialogueOpen = true;
+  dialogueMenu.innerHTML = "";
+
+  const hdr = document.createElement("div");
+  hdr.style.cssText = "color:#ffe26a;font-weight:bold;font-size:clamp(12px,1.4vw,15px);padding:2px 8px 4px;border-bottom:1px solid #23466c;margin-bottom:2px;";
+  hdr.textContent = "Pelota de fútbol — ¿Quieres ir al enlace secreto?";
+  dialogueMenu.appendChild(hdr);
+
+  const yesLink = document.createElement("a");
+  yesLink.className = "dlg-option";
+  yesLink.href = PELOTA_FUTBOL_URL;
+  yesLink.target = "_blank";
+  yesLink.rel = "noopener noreferrer";
+  yesLink.dataset.num = "1";
+  yesLink.style.textDecoration = "none";
+  yesLink.style.display = "block";
+  yesLink.innerHTML = `<span class="dlg-num">1.</span>Sí, ir al enlace`;
+  yesLink.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    closeDialogue();
+    showToast("★ Abriendo el enlace de la pelota de fútbol... ★");
+  });
+  dialogueMenu.appendChild(yesLink);
+
+  const noBtn = document.createElement("button");
+  noBtn.type = "button";
+  noBtn.className = "dlg-option";
+  noBtn.dataset.num = "2";
+  noBtn.innerHTML = `<span class="dlg-num">2.</span>No, mejor sigo jugando`;
+  noBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    closeDialogue();
+  });
+  dialogueMenu.appendChild(noBtn);
+
+  dialogueMenu.style.display = "flex";
+  statusLine.innerHTML = `<span class="verb-word">Mirar</span> Pelota de fútbol — ¿Abrir el enlace?`;
+}
+
 function handleTronoLechuckClick(hs) {
   if (!hs) return;
   const verb = state.verbLocked ? state.currentVerb : (
+    hs.id === "pelota_futbol" ? "Coger" :
     hs.id === "lechuck_boss" ? "Hablar" :
     hs.id === "salir_trono_lechuck" ? "Moverse" : "Mirar"
   );
   if (hs.id === "salir_trono_lechuck") {
     SFX.stairsStep();
     exitTronoLechuck();
+    return;
+  }
+  if (hs.id === "pelota_futbol") {
+    if (state.taken.pelota_futbol) return;
+    if (verb === "Mirar") {
+      showTronoLechuckSpeech("Una pelota de fútbol de cuero cosido a mano, tirada junto al sillón de LeChuck. ¡Si la cojo y la observo en el inventario seguro que esconde algo!", 4400);
+      return;
+    }
+    state.taken.pelota_futbol = true;
+    addItem("pelota_futbol", "Pelota de fútbol");
+    SFX.treasureFanfare();
+    showTronoLechuckSpeech("¡Me llevo esta pelota de fútbol! Qué rara se ve junto al sillón de LeChuck... ¡voy a observarla en el inventario!", 4200);
     return;
   }
   if (hs.id === "chimenea_lechuck") {
@@ -2259,6 +2504,7 @@ function initTronoLechuckEvents() {
     }
     const walkTargets = {
       salir_trono_lechuck: { x: 245, y: 414 },
+      pelota_futbol: { x: 404, y: 452 },
       lechuck_boss: { x: 422, y: 432 },
       chimenea_lechuck: { x: 726, y: 412 },
       cofres_lechuck: { x: 382, y: 404 }

@@ -228,6 +228,24 @@ const ITEM_ICONS = {
     <path d="M12.5 21.5h7M13.5 23.8h5" stroke="#b81d24" stroke-width="1.3" stroke-linecap="round"/>
     <path d="M11 16.5l2.5-3.2V9" stroke="#85e0a3" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
     <rect x="12.5" y="7" width="7" height="2" fill="#b81d24"/>
+  </svg>`,
+  pelota_futbol: `<svg viewBox="0 0 32 32" fill="none">
+    <defs>
+      <radialGradient id="ballGrad" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="68%" stop-color="#e4e8ef"/>
+        <stop offset="100%" stop-color="#9ca6b8"/>
+      </radialGradient>
+    </defs>
+    <circle cx="16" cy="16" r="12.5" fill="url(#ballGrad)" stroke="#1b2230" stroke-width="1.6"/>
+    <polygon points="16,10.8 20.8,14.3 19,19.9 13,19.9 11.2,14.3" fill="#1d2430"/>
+    <path d="M16 10.8V4.2M20.8 14.3l5.7-2.4M19 19.9l3.6 4.9M13 19.9l-3.6 4.9M11.2 14.3l-5.7-2.4" stroke="#1d2430" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M12.5 5.2L16 3.5l3.5 1.7-1.2 2.4h-4.6z" fill="#1d2430"/>
+    <path d="M25.2 9.4l2.2 3.3-1.6 3.2-2.2-1.8z" fill="#1d2430"/>
+    <path d="M6.8 9.4L4.6 12.7l1.6 3.2 2.2-1.8z" fill="#1d2430"/>
+    <path d="M21 26.8l3.2-2-1.4-2.5-2.6 1.5z" fill="#1d2430"/>
+    <path d="M11 26.8l-3.2-2 1.4-2.5 2.6 1.5z" fill="#1d2430"/>
+    <ellipse cx="12.2" cy="10.2" rx="3.1" ry="1.8" transform="rotate(-28 12.2 10.2)" fill="#ffffff" opacity="0.72"/>
   </svg>`
 };
 
