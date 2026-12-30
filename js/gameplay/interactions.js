@@ -1568,9 +1568,20 @@ function handleInventoryClick(item) {
     return;
   }
 
-  // 2. USAR CATALEJO (vista redonda real animada)
+  // 2. USAR CATALEJO (en la cofa del mástil lanza la cinemática del Easter egg; fuera, la vista animada normal)
   if (item.id === "catalejo" && (v === "Usar" || !state.verbLocked)) {
+    state.verbLocked = false;
     clearSelectedItem();
+    if (typeof cofaMastilOpen !== "undefined" && cofaMastilOpen) {
+      if (typeof playCinematicVideo === "function" && typeof COFA_CATALEJO_VIDEO_SRC === "string") {
+        playCinematicVideo(COFA_CATALEJO_VIDEO_SRC, () => {
+          if (typeof openCofaCatalejoMenu === "function") openCofaCatalejoMenu();
+        });
+      } else if (typeof openCofaCatalejoMenu === "function") {
+        openCofaCatalejoMenu();
+      }
+      return;
+    }
     useSpyglassSequence();
     return;
   }

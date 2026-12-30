@@ -241,6 +241,19 @@ function closeSpyglassOverlay() {
 
 async function useSpyglassSequence() {
   if (state.isBusy || spyglassActive) return;
+  if (typeof cofaMastilOpen !== "undefined" && cofaMastilOpen) {
+    closeDialogue();
+    state.verbLocked = false;
+    highlightVerbButton("Moverse");
+    if (typeof playCinematicVideo === "function" && typeof COFA_CATALEJO_VIDEO_SRC === "string") {
+      playCinematicVideo(COFA_CATALEJO_VIDEO_SRC, () => {
+        if (typeof openCofaCatalejoMenu === "function") openCofaCatalejoMenu();
+      });
+    } else if (typeof openCofaCatalejoMenu === "function") {
+      openCofaCatalejoMenu();
+    }
+    return;
+  }
   cancelSequence();
   closeDialogue();
   state.verbLocked = false;
