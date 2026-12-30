@@ -282,7 +282,7 @@ const LECHUCK_THRONE_OBSTACLES = [
 // Hotspots en la Cofa del Mástil (0..960)
 const COFA_HOTSPOTS = [
   { id: "bandera_pirata", name: "Bandera pirata",        x: 516, y: 12,  w: 170, h: 112 },
-  { id: "catalejo_cofa",  name: "Catalejo de bronce",    x: 252, y: 215, w: 100, h: 72 },
+  { id: "catalejo_cofa",  name: "Catalejo de bronce",    x: 244, y: 205, w: 118, h: 90 },
   { id: "farol_cofa",     name: "Farol de la cofa",      x: 522, y: 178, w: 60,  h: 86 },
   { id: "bajar_mastil",   name: "Bajar a la cubierta",   x: 558, y: 374, w: 108, h: 112 }
 ];

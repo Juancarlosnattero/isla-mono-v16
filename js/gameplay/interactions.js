@@ -312,6 +312,13 @@ function interactWithTarget(target, wx, wy) {
       return;
     }
 
+    if (givenItem.id === "botella_ron" && (id === "male" || id === "female" || id === "self" || id === "espada_madera")) {
+      state.selectedItem = givenItem;
+      state.currentVerb = "Usar";
+      interactWithTarget(target, wx, wy);
+      return;
+    }
+
     if (id === "garrapata") {
       const walkSpot = state.garrapataBribed ? GARRAPATA_NPC.idleWalkTo : GARRAPATA_NPC.scrubWalkTo;
       commandLeaderWalk(walkSpot.x, walkSpot.y, () => {
@@ -792,6 +799,11 @@ function interactWithTarget(target, wx, wy) {
         state.selectedItem = usedItem;
         state.currentVerb = "Dar";
         interactWithTarget(target, wx, wy);
+        return;
+      }
+      if (usedItem.id === "botella_ron" && (id === "male" || id === "female" || id === "self")) {
+        const targetCharId = id === "self" ? activeId : id;
+        useRumOnCharacter(targetCharId);
         return;
       }
       if (usedItem.id === "botella_ron" && id === "espada_madera") {
@@ -1489,6 +1501,50 @@ function interactWithTarget(target, wx, wy) {
 /* =========================================================
    16. INTERACCIONES CON EL INVENTARIO
    ========================================================= */
+function useRumOnCharacter(targetCharId) {
+  if (targetCharId === "female") {
+    SFX.nope();
+    if (typeof lechuckRoomOpen !== "undefined" && lechuckRoomOpen) {
+      showLechuckRoomSpeech("No me bebo eso ni de coña", 2600);
+    } else {
+      runSequence([{ who: "female", text: "No me bebo eso ni de coña", duration: 2400 }]);
+    }
+    return;
+  }
+  const m = state.chars.male;
+  if (m.fallenTimer > 0 || m.rumDrinkTimer > 0) return;
+  m.moving = false;
+  m.speedCur = 0;
+  m.onArrive = null;
+  m.rumDrinkTimer = 2.1;
+  SFX.pickup();
+  if (typeof lechuckRoomOpen !== "undefined" && lechuckRoomOpen) {
+    showLechuckRoomSpeech("Glug, glug, glug... ¡Uf, esto sabe a anticongelante puro!", 2400);
+    setTimeout(() => {
+      m.rumDrinkTimer = 0;
+      m.rumFaintActive = true;
+      m.fallenTimer = 4.0;
+      SFX.nope();
+      showLechuckRoomSpeech("¡Ugh...! *Hic* ... ¡Me mareo...!", 3200);
+    }, 2150);
+  } else {
+    runSequence([
+      { who: "male", text: "Glug, glug, glug... ¡Uf, esto sabe a anticongelante puro!", duration: 2100 },
+      {
+        who: "male",
+        text: "¡Ugh...! *Hic* ... ¡Todo me da vueltas...!",
+        duration: 3200,
+        onStart: () => {
+          m.rumDrinkTimer = 0;
+          m.rumFaintActive = true;
+          m.fallenTimer = 4.0;
+          SFX.nope();
+        }
+      }
+    ]);
+  }
+}
+
 function handleInventoryClick(item) {
   if (spyglassActive || pourataTalking) {
     advanceOverlayStepNow();
@@ -1519,9 +1575,9 @@ function handleInventoryClick(item) {
     return;
   }
 
-  // 3. USAR LLAVE, LLAVE CALAVERA, PLUMA, VASO, GARFIO, GARFIO CON GROG O CASSETTE GIGATRON (seleccionar para combinar con la escena)
+  // 3. USAR LLAVE, LLAVE CALAVERA, PLUMA, VASO, GARFIO, GARFIO CON GROG, CASSETTE GIGATRON O RON ALMIRANTE (seleccionar para combinar con la escena)
   if (
-    (item.id === "llave" || item.id === "llave_calavera" || item.id === "pluma" || item.id === "vaso" || item.id === "garfio" || item.id === "garfio_grog" || item.id === "radiocassete") &&
+    (item.id === "llave" || item.id === "llave_calavera" || item.id === "pluma" || item.id === "vaso" || item.id === "garfio" || item.id === "garfio_grog" || item.id === "radiocassete" || item.id === "botella_ron") &&
     (v === "Usar" || !state.verbLocked)
   ) {
     SFX.click();
@@ -1563,50 +1619,6 @@ function handleInventoryClick(item) {
     state.verbLocked = false;
     clearSelectedItem();
     if (typeof openPelotaFutbolMenu === "function") openPelotaFutbolMenu();
-    return;
-  }
-
-  // 4c. USAR BOTELLA DE RON ALMIRANTE
-  if (item.id === "botella_ron" && (v === "Usar" || !state.verbLocked)) {
-    state.verbLocked = false;
-    clearSelectedItem();
-    if (who === "female") {
-      SFX.nope();
-      runSequence([{ who: "female", text: "¡Ni de coña!", duration: 2200 }]);
-      return;
-    }
-    const m = state.chars.male;
-    if (m.fallenTimer > 0 || m.rumDrinkTimer > 0) return;
-    m.moving = false;
-    m.speedCur = 0;
-    m.onArrive = null;
-    m.rumDrinkTimer = 2.1;
-    SFX.pickup();
-    if (typeof lechuckRoomOpen !== "undefined" && lechuckRoomOpen) {
-      showLechuckRoomSpeech("Glug, glug, glug... ¡Uf, esto sabe a anticongelante puro!", 2400);
-      setTimeout(() => {
-        m.rumDrinkTimer = 0;
-        m.rumFaintActive = true;
-        m.fallenTimer = 4.0;
-        SFX.nope();
-        showLechuckRoomSpeech("¡Ugh...! *Hic* ... ¡Me mareo...!", 3200);
-      }, 2150);
-    } else {
-      runSequence([
-        { who: "male", text: "Glug, glug, glug... ¡Uf, esto sabe a anticongelante puro!", duration: 2100 },
-        {
-          who: "male",
-          text: "¡Ugh...! *Hic* ... ¡Todo me da vueltas...!",
-          duration: 3200,
-          onStart: () => {
-            m.rumDrinkTimer = 0;
-            m.rumFaintActive = true;
-            m.fallenTimer = 4.0;
-            SFX.nope();
-          }
-        }
-      ]);
-    }
     return;
   }
 
