@@ -649,6 +649,20 @@ function interactWithTarget(target, wx, wy) {
       tryInteractSkullDoor(false);
       return;
     }
+    if (id === "puerta_batcueva") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (state.batcuevaUnlocked) {
+          SFX.click();
+          if (typeof openBatcuevaScene === "function") openBatcuevaScene();
+          return;
+        }
+        SFX.click();
+        runSequence([{ who: activeId, text: "Vaya, es un código numérico" }], () => {
+          openBatcuevaKeypadModal(activeId);
+        });
+      }, false, true);
+      return;
+    }
     if (id === "ojo_buey") {
       lookThroughPortholeSequence();
       return;
