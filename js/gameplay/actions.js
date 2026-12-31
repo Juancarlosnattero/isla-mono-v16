@@ -2034,6 +2034,159 @@ let tronoLechuckStandStart = 0;
 let tronoLechuckFadeStart = 0;
 let tronoRealSmRunStart = 0;
 let tronoRealCrewStart = 0;
+let tronoRealConfetti = [];
+let tronoRealConfettiStart = 0;
+
+// Orden exacto de las 8 cinemáticas descargadas del Final Real
+const FINAL_REAL_VIDEOS = [
+  { id: "final_juancalimocho", title: "Juancalimocho",      src: "./assets/media/final_juancalimocho.mp4" },
+  { id: "final_sword_master",  title: "Sword Master",       src: "./assets/media/final_sword_master.mp4" },
+  { id: "final_garrapata",     title: "Pirata Garrapata",   src: "./assets/media/final_garrapata.mp4" },
+  { id: "final_pou",           title: "Pourata",            src: "./assets/media/final_pou.mp4" },
+  { id: "final_cesar",         title: "Grumete César",      src: "./assets/media/final_cesar.mp4" },
+  { id: "final_arti",          title: "PirArti",            src: "./assets/media/final_arti.mp4" },
+  { id: "final_paco",          title: "Pirata Paco",        src: "./assets/media/final_paco.mp4" },
+  { id: "final_tux",           title: "PiraTux",            src: "./assets/media/final_tux.mp4" }
+];
+
+function spawnRealEndingConfetti() {
+  const palette = ["#ffe26a", "#ff4d6d", "#4cc9f0", "#52e58c", "#ff9f1c", "#c77dff", "#ffffff", "#ff6ee7"];
+  tronoRealConfetti = [];
+  for (let i = 0; i < 165; i++) {
+    tronoRealConfetti.push({
+      x: Math.random() * 960,
+      y: -20 - Math.random() * 520,
+      vx: (Math.random() - 0.5) * 44,
+      vy: 68 + Math.random() * 110,
+      w: 5 + Math.random() * 7,
+      h: 7 + Math.random() * 9,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 8,
+      sway: 1.5 + Math.random() * 2.5,
+      phase: Math.random() * Math.PI * 2,
+      color: palette[i % palette.length],
+      round: i % 5 === 0
+    });
+  }
+  tronoRealConfettiStart = performance.now();
+}
+
+function playRealEndingVideoSequence(onDone) {
+  const existing = document.getElementById("final-real-cinema-overlay");
+  if (existing) existing.remove();
+
+  let idx = 0;
+  let autoSkipTimer = null;
+  const clearSkip = () => {
+    if (autoSkipTimer) { clearTimeout(autoSkipTimer); autoSkipTimer = null; }
+  };
+
+  const overlay = document.createElement("div");
+  overlay.id = "final-real-cinema-overlay";
+  overlay.style.cssText = [
+    "position:fixed",
+    "inset:0",
+    "background:radial-gradient(circle at 50% 40%, #17120c, #040302)",
+    "display:flex",
+    "flex-direction:column",
+    "align-items:center",
+    "justify-content:center",
+    "z-index:10000",
+    "padding:20px",
+    "gap:14px"
+  ].join(";");
+
+  overlay.innerHTML = `
+    <div id="final-real-cinema-header" style="color:#ffe26a;font-family:Georgia,serif;font-size:clamp(16px,2.4vw,24px);font-weight:bold;text-align:center;text-shadow:0 2px 10px rgba(255,190,40,0.4);"></div>
+    <div style="position:relative;max-width:92vw;max-height:72vh;width:min(960px,92vw);aspect-ratio:16/9;background:#000;border:2px solid #d4a644;border-radius:10px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;">
+      <video id="final-real-cinema-video" playsinline controls style="width:100%;height:100%;object-fit:contain;background:#000;"></video>
+      <div id="final-real-cinema-fallback" style="display:none;position:absolute;inset:0;padding:24px;color:#f3e6c8;font-family:Georgia,serif;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;background:rgba(12,8,5,0.94);">
+        <div style="font-size:22px;color:#ffe26a;">🎬 Cinemática pendiente de archivo</div>
+        <div id="final-real-cinema-fb-name" style="font-size:15px;color:#e6d5b2;"></div>
+        <div style="font-size:12px;color:#a89578;">Coloca el vídeo correspondiente en assets/media/ para reproducirlo automáticamente.</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+      <button id="btn-final-real-next" type="button" style="cursor:pointer;background:linear-gradient(180deg,#f2c85b,#c99024);color:#1d1106;border:2px solid #fff0b0;border-radius:8px;padding:10px 22px;font-size:15px;font-weight:bold;">Siguiente ›</button>
+      <button id="btn-final-real-skip" type="button" style="cursor:pointer;background:rgba(40,28,18,0.9);color:#f3e6c8;border:1px solid #8a6c3a;border-radius:8px;padding:10px 20px;font-size:14px;">Ir al final</button>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+  const hdr = overlay.querySelector("#final-real-cinema-header");
+  const vid = overlay.querySelector("#final-real-cinema-video");
+  const fb = overlay.querySelector("#final-real-cinema-fallback");
+  const fbName = overlay.querySelector("#final-real-cinema-fb-name");
+  const nextBtn = overlay.querySelector("#btn-final-real-next");
+  const skipBtn = overlay.querySelector("#btn-final-real-skip");
+
+  function finish() {
+    clearSkip();
+    try { vid.pause(); } catch (_) {}
+    overlay.remove();
+    if (typeof onDone === "function") onDone();
+  }
+
+  function loadCurrent() {
+    clearSkip();
+    if (idx >= FINAL_REAL_VIDEOS.length) {
+      finish();
+      return;
+    }
+    const item = FINAL_REAL_VIDEOS[idx];
+    const displayName = item.id === "final_juancalimocho"
+      ? ((state.chars && state.chars.male && state.chars.male.name) || item.title)
+      : item.title;
+    if (hdr) hdr.textContent = `Final Real · ${idx + 1}/${FINAL_REAL_VIDEOS.length} — ${displayName}`;
+    if (nextBtn) nextBtn.textContent = idx === FINAL_REAL_VIDEOS.length - 1 ? "Finalizar ›" : "Siguiente ›";
+    if (fb) fb.style.display = "none";
+    if (vid) {
+      vid.style.display = "block";
+      vid.src = item.src;
+      vid.currentTime = 0;
+      vid.load();
+      const p = vid.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    }
+  }
+
+  function showFallback() {
+    clearSkip();
+    const item = FINAL_REAL_VIDEOS[idx];
+    if (vid) vid.style.display = "none";
+    if (fb) fb.style.display = "flex";
+    if (fbName && item) fbName.textContent = `${item.title} (${item.src})`;
+    autoSkipTimer = setTimeout(() => {
+      idx++;
+      loadCurrent();
+    }, 1800);
+  }
+
+  if (vid) {
+    vid.addEventListener("ended", () => {
+      idx++;
+      loadCurrent();
+    });
+    vid.addEventListener("error", () => showFallback());
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.click();
+      idx++;
+      loadCurrent();
+    });
+  }
+  if (skipBtn) {
+    skipBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.click();
+      finish();
+    });
+  }
+
+  loadCurrent();
+}
 
 function getTronoLechuckEls() {
   return {
@@ -2558,11 +2711,19 @@ function drawTronoLechuckFallen(rctx, t) {
 }
 
 function drawTronoLechuckCharacter(rctx, t, now) {
+  if (tronoDuelPhase === "real_confetti") return;
   const seatedImg = images.lechuckSeated;
   const standingImg = images.lechuckStanding;
   const hasSeated = seatedImg && seatedImg.complete && seatedImg.naturalWidth > 0;
   const hasStanding = standingImg && standingImg.complete && standingImg.naturalWidth > 0;
   if (!hasSeated && !hasStanding) return;
+
+  // Desaparición fantasmagórica en el Final Real
+  let vanishP = 0;
+  if (tronoDuelPhase === "real_lechuck_vanish" && tronoLechuckFadeStart > 0) {
+    vanishP = Math.max(0, Math.min(1, (now - tronoLechuckFadeStart) / 2100));
+  }
+  const vanishAlpha = Math.max(0, 1 - Math.pow(vanishP, 1.35));
 
   // Progreso suave de levantarse del sillón (0 = sentado, 1 = de pie)
   const standDur = 1150;
@@ -2591,16 +2752,52 @@ function drawTronoLechuckCharacter(rctx, t, now) {
   const standX = 556;
   const standY = 448;
   const curX = seatX + (standX - seatX) * ease;
-  const curY = seatY + (standY - seatY) * ease;
+  const curY = seatY + (standY - seatY) * ease - vanishP * 28;
 
   // Sombra suave bajo las botas
   rctx.save();
+  rctx.globalAlpha = vanishAlpha;
   const shadowAlpha = 0.34 + ease * 0.16;
   rctx.fillStyle = `rgba(12, 5, 2, ${shadowAlpha.toFixed(3)})`;
   rctx.beginPath();
-  rctx.ellipse(curX - 6 * ease, curY - 2, 34 + ease * 14, 9 + ease * 2.5, 0, 0, Math.PI * 2);
+  rctx.ellipse(curX - 6 * ease, 446, (34 + ease * 14) * (1 - vanishP * 0.45), 9 + ease * 2.5, 0, 0, Math.PI * 2);
   rctx.fill();
   rctx.restore();
+
+  // Remolino de ectoplasma y humo esmeralda al desaparecer LeChuck
+  if (vanishP > 0) {
+    rctx.save();
+    rctx.globalCompositeOperation = "screen";
+    const auraR = 76 + vanishP * 70;
+    const vg = rctx.createRadialGradient(curX, curY - 102, 10, curX, curY - 102, auraR);
+    vg.addColorStop(0, `rgba(130, 255, 195, ${(0.58 * (1 - vanishP * 0.35)).toFixed(3)})`);
+    vg.addColorStop(0.5, `rgba(40, 210, 130, ${(0.34 * (1 - vanishP * 0.55)).toFixed(3)})`);
+    vg.addColorStop(1, "rgba(20, 120, 80, 0)");
+    rctx.fillStyle = vg;
+    rctx.beginPath();
+    rctx.arc(curX, curY - 102, auraR, 0, Math.PI * 2);
+    rctx.fill();
+
+    for (let i = 0; i < 3; i++) {
+      const ry = curY - 26 - ((vanishP * 180 + i * 54) % 196);
+      const rx = 28 + Math.sin(t * 9 + i * 2) * 14 + vanishP * 24;
+      rctx.strokeStyle = `rgba(145, 255, 200, ${(0.68 * (1 - vanishP)).toFixed(3)})`;
+      rctx.lineWidth = 3.2;
+      rctx.beginPath();
+      rctx.ellipse(curX, ry, rx, 9, 0, 0, Math.PI * 2);
+      rctx.stroke();
+    }
+    for (let s = 0; s < 10; s++) {
+      const a = t * 5 + s * 0.63;
+      const sx = curX + Math.cos(a) * (24 + vanishP * 58);
+      const sy = curY - 50 - vanishP * 140 - (s % 4) * 26;
+      rctx.fillStyle = `rgba(120, 255, 185, ${(0.44 * (1 - vanishP)).toFixed(3)})`;
+      rctx.beginPath();
+      rctx.arc(sx, sy, 8 + (s % 3) * 5, 0, Math.PI * 2);
+      rctx.fill();
+    }
+    rctx.restore();
+  }
 
   // Resplandor fantasmagórico verde cuando se levanta
   if (rawP > 0.08 && rawP < 0.96) {
@@ -2666,10 +2863,10 @@ function drawTronoLechuckCharacter(rctx, t, now) {
     const breath = Math.sin(t * 2.6) * 2.0;
 
     rctx.save();
-    rctx.globalAlpha = standAlpha;
+    rctx.globalAlpha = standAlpha * vanishAlpha;
     rctx.translate(curX, curY);
-    rctx.rotate(tilt);
-    rctx.scale(scaleX, scaleY);
+    rctx.rotate(tilt + vanishP * 0.14);
+    rctx.scale(scaleX * (1 - vanishP * 0.34), scaleY * (1 + vanishP * 0.12));
     rctx.imageSmoothingEnabled = true;
     rctx.imageSmoothingQuality = "high";
     rctx.drawImage(standingImg, -standW * 0.5, -standH + breath, standW, standH);
@@ -2781,7 +2978,10 @@ function drawTronoRealEndingCast(rctx, t, now) {
   const crewActive =
     tronoDuelPhase === "real_crew_enter" ||
     tronoDuelPhase === "real_crew_shout" ||
-    tronoDuelPhase === "real_lechuck_aghhh";
+    tronoDuelPhase === "real_lechuck_aghhh" ||
+    tronoDuelPhase === "real_lechuck_retreat" ||
+    tronoDuelPhase === "real_lechuck_vanish" ||
+    tronoDuelPhase === "real_confetti";
   if (crewActive && tronoRealCrewStart > 0) {
     const squad = [
       // Fila trasera (algo más altos en pantalla, y menor)
@@ -2794,6 +2994,7 @@ function drawTronoRealEndingCast(rctx, t, now) {
       { id: "piratux",   img: images.piratuxCamera || images.guardMopIdle, tx: 260, ty: 462, h: 170, delay: 0.58 }
     ];
 
+    const celebrating = tronoDuelPhase === "real_confetti";
     const elapsedSec = Math.max(0, (now - tronoRealCrewStart) / 1000);
     const drawList = squad
       .map((m) => {
@@ -2804,8 +3005,12 @@ function drawTronoRealEndingCast(rctx, t, now) {
         const x = 62 + (m.tx - 62) * ease;
         const y = m.ty - (1 - ease) * 10;
         const walking = p < 0.98;
-        const bob = walking ? -Math.abs(Math.sin(t * 15 + m.delay * 9)) * 5 : Math.sin(t * 2.4 + m.delay * 5) * 1.2;
-        const tilt = walking ? Math.sin(t * 15 + m.delay * 9) * 0.045 : 0;
+        const bob = walking
+          ? -Math.abs(Math.sin(t * 15 + m.delay * 9)) * 5
+          : (celebrating ? -Math.abs(Math.sin(t * 7.5 + m.delay * 6)) * 10 : Math.sin(t * 2.4 + m.delay * 5) * 1.2);
+        const tilt = walking
+          ? Math.sin(t * 15 + m.delay * 9) * 0.045
+          : (celebrating ? Math.sin(t * 5.2 + m.delay * 4) * 0.05 : 0);
         return { ...m, x, y, bob, tilt, alpha: Math.min(1, localT * 4.5) };
       })
       .filter(Boolean)
@@ -2842,6 +3047,78 @@ function drawTronoRealEndingCast(rctx, t, now) {
     rctx.strokeText("¡AGHHH!", 0, 0);
     rctx.fillStyle = "#ffe066";
     rctx.fillText("¡AGHHH!", 0, 0);
+    rctx.restore();
+  }
+
+  // 4. Lluvia épica de confeti y rayos dorados de victoria cuando desaparece LeChuck
+  if ((tronoDuelPhase === "real_lechuck_vanish" || tronoDuelPhase === "real_confetti") && tronoRealConfetti.length > 0) {
+    if (tronoDuelPhase === "real_confetti") {
+      // Haces de luz dorada celebrando desde el techo
+      rctx.save();
+      rctx.globalCompositeOperation = "screen";
+      for (let i = 0; i < 5; i++) {
+        const bx = 180 + i * 155 + Math.sin(t * 1.4 + i) * 28;
+        const grad = rctx.createLinearGradient(bx, 0, bx, 480);
+        grad.addColorStop(0, "rgba(255, 230, 120, 0.22)");
+        grad.addColorStop(1, "rgba(255, 210, 90, 0)");
+        rctx.fillStyle = grad;
+        rctx.beginPath();
+        rctx.moveTo(bx - 28, 0);
+        rctx.lineTo(bx + 28, 0);
+        rctx.lineTo(bx + 88, 520);
+        rctx.lineTo(bx - 88, 520);
+        rctx.closePath();
+        rctx.fill();
+      }
+      rctx.restore();
+
+      // Cartel dorado épico flotante sobre la tripulación
+      const bannerPulse = 1 + Math.sin(t * 5.2) * 0.04;
+      rctx.save();
+      rctx.translate(480, 118);
+      rctx.scale(bannerPulse, bannerPulse);
+      rctx.font = "bold 46px Georgia, serif";
+      rctx.textAlign = "center";
+      rctx.strokeStyle = "#2b1204";
+      rctx.lineWidth = 8;
+      rctx.strokeText("🏆 ¡VICTORIA! 🏆", 0, 0);
+      const tGrad = rctx.createLinearGradient(0, -36, 0, 8);
+      tGrad.addColorStop(0, "#fff8b8");
+      tGrad.addColorStop(0.5, "#ffd447");
+      tGrad.addColorStop(1, "#e58e19");
+      rctx.fillStyle = tGrad;
+      rctx.fillText("🏆 ¡VICTORIA! 🏆", 0, 0);
+      rctx.font = "bold 20px Georgia, serif";
+      rctx.lineWidth = 5;
+      rctx.strokeText("¡El Final Real!", 0, 32);
+      rctx.fillStyle = "#ffffff";
+      rctx.fillText("¡El Final Real!", 0, 32);
+      rctx.restore();
+    }
+
+    // Confeti multicolor cayendo y girando suavemente
+    const dtSec = Math.max(0, (now - tronoRealConfettiStart) / 1000);
+    rctx.save();
+    for (let i = 0; i < tronoRealConfetti.length; i++) {
+      const p = tronoRealConfetti[i];
+      const py = ((p.y + dtSec * p.vy + 600) % 590) - 25;
+      const px = (p.x + dtSec * p.vx + Math.sin(dtSec * p.sway + p.phase) * 24 + 980) % 980 - 10;
+      const rot = p.rot + dtSec * p.vrot;
+      const flip = Math.cos(dtSec * p.sway * 2.2 + p.phase);
+      rctx.save();
+      rctx.translate(px, py);
+      rctx.rotate(rot);
+      rctx.scale(1, Math.max(0.25, Math.abs(flip)));
+      rctx.fillStyle = p.color;
+      if (p.round) {
+        rctx.beginPath();
+        rctx.arc(0, 0, p.w * 0.55, 0, Math.PI * 2);
+        rctx.fill();
+      } else {
+        rctx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+      }
+      rctx.restore();
+    }
     rctx.restore();
   }
 }
@@ -3411,15 +3688,43 @@ function startLechuckRealEnding() {
     tronoDuelPhase = "real_lechuck_aghhh";
     tronoShakeTimer = 0.55;
     SFX.nope();
-    showTronoLechuckSpeech("LeChuck: «¡Aghhh!»", 2500);
+    showTronoLechuckSpeech("LeChuck: «¡Aghhh!»", 2300);
   }, 13150));
 
-  // 8. Pantalla final celebrando el Final Real
+  // 8. LeChuck anuncia su retirada épica
+  tronoDuelTimers.push(setTimeout(() => {
+    if (!tronoLechuckOpen) return;
+    tronoDuelPhase = "real_lechuck_retreat";
+    SFX.speakGarrapata();
+    showTronoLechuckSpeech("LeChuck: «Bueno, mejor me marcho... pero volveré, en la segunda parte»", 3200);
+  }, 15550));
+
+  // 9. LeChuck desaparece en ectoplasma esmeralda y comienza a caer confeti
+  tronoDuelTimers.push(setTimeout(() => {
+    if (!tronoLechuckOpen) return;
+    tronoDuelPhase = "real_lechuck_vanish";
+    tronoLechuckFadeStart = performance.now();
+    spawnRealEndingConfetti();
+    SFX.pickup();
+    hideTronoLechuckSpeech();
+  }, 18850));
+
+  // 10. ¡Celebración épica con toda la tripulación y lluvia de confeti!
+  tronoDuelTimers.push(setTimeout(() => {
+    if (!tronoLechuckOpen) return;
+    tronoDuelPhase = "real_confetti";
+    SFX.treasureFanfare();
+    showTronoLechuckSpeech("Tripulación: «¡Hemos salvado la Isla del Mono! ¡Fiesta en cubierta!»", 3200);
+  }, 21050));
+
+  // 11. Reproduce las 9 cinemáticas del Final Real en orden y luego muestra la pantalla final para volver
   tronoDuelTimers.push(setTimeout(() => {
     if (!tronoLechuckOpen) return;
     hideTronoLechuckSpeech();
-    showLechuckForgiveEndScreen("🏆 ¡FINAL REAL! Toda la tripulación ha unido fuerzas contra LeChuck");
-  }, 15900));
+    playRealEndingVideoSequence(() => {
+      showLechuckForgiveEndScreen("🏆 ¡FINAL REAL! Toda la tripulación ha unido fuerzas contra LeChuck");
+    });
+  }, 24800));
 }
 
 function showLechuckForgiveEndScreen(subtitle = "Has perdonado al Capitán LeChuck") {

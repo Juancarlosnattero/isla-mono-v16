@@ -2100,15 +2100,15 @@ function drawGarrapataSprite() {
 }
 
 function drawActivePacoCrewSprite(c) {
-  const img = images.pacoIdle || images.hammockAwake;
-  if (!img || !img.complete || img.naturalWidth === 0) return;
+  let img = images.pacoIdle || images.hammockAwake;
   const sc = scaleForY(c.y);
-  const w = HAMMOCK_NPC.idleW * sc;
-  const h = HAMMOCK_NPC.idleH * sc;
+  const baseH = HAMMOCK_NPC.idleH * sc;
   const isWalking = c.moving && c.speedCur > 14;
   const t = tick * 0.08;
 
-  let dx = 0, dy = 0, rot = 0, sx = 1, sy = 1, shScale = 1;
+  let dx = 0, dy = 0, rot = 0, sx = 1, sy = 1, shScale = 1, drawH = baseH;
+  let flipOverride = null;
+
   if (c.scareTimer > 0) {
     // Susto cómico: temblor frenético y salto hacia arriba
     dx = Math.sin(tick * 2.1) * 5.5 * sc;
@@ -2117,32 +2117,62 @@ function drawActivePacoCrewSprite(c) {
     sx = 0.94;
     sy = 1.07;
   } else if (c.danceTimer > 0) {
-    // 5 bailes cómicos distintos según danceStyle
+    // 5 bailes divertidos y fluidos con sprites HD propios
+    const hasDisco = images.pacoDanceDisco && images.pacoDanceDisco.complete && images.pacoDanceDisco.naturalWidth > 0;
+    const hasRobot = images.pacoDanceRobot && images.pacoDanceRobot.complete && images.pacoDanceRobot.naturalWidth > 0;
+    const hasSalsa = images.pacoDanceSalsa && images.pacoDanceSalsa.complete && images.pacoDanceSalsa.naturalWidth > 0;
+    const hasMoon  = images.pacoDanceMoonwalk && images.pacoDanceMoonwalk.complete && images.pacoDanceMoonwalk.naturalWidth > 0;
+
     if (c.danceStyle === "moonwalk") {
-      dx = Math.sin(t * 2.1) * 18 * sc;
-      dy = -Math.abs(Math.sin(t * 4.2)) * 5 * sc;
-      rot = -0.14;
+      if (hasMoon) img = images.pacoDanceMoonwalk;
+      const glide = Math.sin(t * 1.85);
+      dx = glide * 34 * sc;
+      dy = -Math.abs(Math.sin(t * 3.7)) * 4.5 * sc;
+      rot = glide * 0.055;
+      flipOverride = glide >= 0 ? -1 : 1; // se desliza "hacia atrás" con estilo
     } else if (c.danceStyle === "salsa") {
-      dx = Math.sin(t * 3.4) * 10 * sc;
-      dy = -Math.abs(Math.sin(t * 6.8)) * 9 * sc;
-      rot = Math.sin(t * 3.4) * 0.16;
-      sx = 1 + Math.sin(t * 6.8) * 0.06;
+      if (hasSalsa) img = images.pacoDanceSalsa;
+      const beat = Math.sin(t * 2.9);
+      dx = beat * 16 * sc;
+      dy = -Math.abs(Math.sin(t * 5.8)) * 11 * sc;
+      rot = beat * 0.13;
+      sx = 1 + Math.sin(t * 5.8) * 0.05;
+      sy = 1 - Math.sin(t * 5.8) * 0.04;
+      flipOverride = beat >= 0 ? 1 : -1;
     } else if (c.danceStyle === "robot") {
-      const step = Math.floor(tick / 7) % 4;
-      dx = step % 2 === 0 ? -5 * sc : 5 * sc;
-      rot = [-0.14, 0, 0.14, 0][step];
-      sy = step % 2 === 0 ? 0.94 : 1.05;
+      if (hasRobot) img = images.pacoDanceRobot;
+      const step = Math.floor(tick / 9) % 4;
+      dx = [-7, 0, 7, 0][step] * sc;
+      dy = (step % 2 === 1 ? -4 : 0) * sc;
+      rot = [-0.09, 0, 0.09, 0][step];
+      sy = step % 2 === 0 ? 0.96 : 1.04;
+      flipOverride = step < 2 ? 1 : -1;
     } else if (c.danceStyle === "disco") {
-      dx = Math.sin(t * 2.8) * 8 * sc;
-      dy = -Math.abs(Math.cos(t * 5.6)) * 11 * sc;
-      rot = Math.cos(t * 2.8) * 0.18;
-      sx = Math.cos(t * 1.4) >= 0 ? 1 : -1;
+      if (hasDisco) {
+        img = images.pacoDanceDisco;
+        drawH = baseH * 1.08; // espacio extra arriba para el brazo señalando al cielo
+      }
+      const beat = Math.sin(t * 2.7);
+      dx = beat * 11 * sc;
+      dy = -Math.abs(Math.cos(t * 5.4)) * 12 * sc;
+      rot = beat * 0.11;
+      sx = 1 + Math.cos(t * 5.4) * 0.04;
+      sy = 1 - Math.cos(t * 5.4) * 0.03;
+      flipOverride = Math.cos(t * 1.35) >= 0 ? 1 : -1;
     } else {
-      // pirata_salto
-      dy = -Math.abs(Math.sin(t * 4.8)) * 28 * sc;
-      rot = Math.sin(t * 4.8) * 0.24;
-      sx = 1 + Math.sin(t * 9.6) * 0.08;
-      sy = 1 - Math.sin(t * 9.6) * 0.08;
+      // pirata_salto: alterna los poses HD en cada salto con mucha energía
+      const phase = Math.floor(t * 1.6) % 3;
+      if (phase === 0 && hasSalsa) img = images.pacoDanceSalsa;
+      else if (phase === 1 && hasDisco) { img = images.pacoDanceDisco; drawH = baseH * 1.08; }
+      else if (hasMoon) img = images.pacoDanceMoonwalk;
+      const jump = Math.abs(Math.sin(t * 4.4));
+      dx = Math.sin(t * 2.2) * 18 * sc;
+      dy = -jump * 28 * sc;
+      rot = Math.sin(t * 4.4) * 0.14;
+      sx = 1 + (1 - jump) * 0.07;
+      sy = 1 - (1 - jump) * 0.06;
+      shScale = 1 - jump * 0.28;
+      flipOverride = Math.sin(t * 2.2) >= 0 ? 1 : -1;
     }
   } else {
     const mot = computeCrewMotion(c, isWalking, sc, 0.4);
@@ -2154,34 +2184,48 @@ function drawActivePacoCrewSprite(c) {
     shScale = mot.shadowScale;
   }
 
+  if (!img || !img.complete || img.naturalWidth === 0) return;
+  const drawW = drawH * (img.naturalWidth / img.naturalHeight);
+  const faceSign = flipOverride !== null ? flipOverride : (c.facing === -1 ? -1 : 1);
+
   ctx.save();
-  // Foco disco / destello de baile
+  // Foco disco / aura luminosa en el suelo acorde a cada baile
   if (c.danceTimer > 0) {
-    const spot = ctx.createRadialGradient(c.x, c.y - 4, 6, c.x, c.y - 4, 52 * sc);
-    const col = c.danceStyle === "disco" ? "rgba(255,105,220,0.42)" : c.danceStyle === "robot" ? "rgba(95,235,255,0.38)" : "rgba(255,226,95,0.40)";
+    const spotX = c.x + dx;
+    const spot = ctx.createRadialGradient(spotX, c.y - 4, 6, spotX, c.y - 4, 62 * sc);
+    let col = "rgba(255,226,95,0.44)";
+    if (c.danceStyle === "disco") {
+      col = (Math.floor(tick / 10) % 2 === 0) ? "rgba(255,95,215,0.46)" : "rgba(95,215,255,0.44)";
+    } else if (c.danceStyle === "robot") {
+      col = "rgba(85,235,255,0.42)";
+    } else if (c.danceStyle === "salsa") {
+      col = "rgba(255,155,65,0.44)";
+    } else if (c.danceStyle === "moonwalk") {
+      col = "rgba(180,225,255,0.42)";
+    }
     spot.addColorStop(0, col);
     spot.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = spot;
     ctx.beginPath();
-    ctx.ellipse(c.x, c.y - 4, 52 * sc, 16 * sc, 0, 0, Math.PI * 2);
+    ctx.ellipse(spotX, c.y - 4, 62 * sc, 18 * sc, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
   // Sombra dinámica
   ctx.fillStyle = "rgba(25, 12, 5, 0.44)";
   ctx.beginPath();
-  ctx.ellipse(c.x + dx * 0.3, c.y - 2, 27 * sc * shScale, 8 * sc * shScale, 0, 0, Math.PI * 2);
+  ctx.ellipse(c.x + dx * 0.65, c.y - 2, 29 * sc * shScale, 8.5 * sc * shScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.translate(Math.round(c.x + dx), Math.round(c.y + dy));
   if (rot) ctx.rotate(rot);
-  ctx.scale((c.facing === -1 ? -1 : 1) * sx, sy);
+  ctx.scale(faceSign * sx, sy);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(img, -w * 0.5, -h, w, h);
+  ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
   ctx.restore();
 
-  // Icono cómico flotante encima de Paco al bailar o asustarse
+  // Efectos cómicos flotantes encima y alrededor de Paco al bailar o asustarse
   if (c.scareTimer > 0) {
     ctx.save();
     ctx.font = `bold ${Math.round(26 * sc)}px sans-serif`;
@@ -2189,19 +2233,49 @@ function drawActivePacoCrewSprite(c) {
     ctx.fillStyle = "#ff4d4d";
     ctx.strokeStyle = "#000";
     ctx.lineWidth = 4;
-    ctx.strokeText("😱 ¡!", c.x, c.y - h - 18 * sc + Math.sin(tick * 1.4) * 4);
-    ctx.fillText("😱 ¡!", c.x, c.y - h - 18 * sc + Math.sin(tick * 1.4) * 4);
+    ctx.strokeText("😱 ¡!", c.x, c.y - baseH - 18 * sc + Math.sin(tick * 1.4) * 4);
+    ctx.fillText("😱 ¡!", c.x, c.y - baseH - 18 * sc + Math.sin(tick * 1.4) * 4);
     ctx.restore();
   } else if (c.danceTimer > 0) {
+    const fx = c.x + dx;
+    const topY = c.y - drawH + dy;
+
     ctx.save();
-    ctx.font = `bold ${Math.round(22 * sc)}px sans-serif`;
+    // Chispas / confeti acorde al estilo de baile
+    const colors = c.danceStyle === "disco"
+      ? ["#ff6ee7", "#6be2ff", "#ffe66d", "#ffffff"]
+      : c.danceStyle === "robot"
+        ? ["#6be2ff", "#b8ffff", "#ffe66d"]
+        : ["#ffe66d", "#ff7f50", "#7cff8b", "#ffffff"];
+    for (let i = 0; i < 4; i++) {
+      const sp = tick * 0.14 + i * 1.57;
+      const px = fx + Math.cos(sp) * (46 + (i % 2) * 14) * sc;
+      const py = topY + drawH * 0.32 + Math.sin(sp * 1.5) * 30 * sc;
+      const r = (2.6 + Math.sin(tick * 0.32 + i) * 1.1) * sc;
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.beginPath();
+      ctx.moveTo(px, py - r * 1.6);
+      ctx.lineTo(px + r * 0.45, py - r * 0.45);
+      ctx.lineTo(px + r * 1.6, py);
+      ctx.lineTo(px + r * 0.45, py + r * 0.45);
+      ctx.lineTo(px, py + r * 1.6);
+      ctx.lineTo(px - r * 0.45, py + r * 0.45);
+      ctx.lineTo(px - r * 1.6, py);
+      ctx.lineTo(px - r * 0.45, py - r * 0.45);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Notas musicales saltando con el ritmo
+    ctx.font = `bold ${Math.round(23 * sc)}px sans-serif`;
     ctx.textAlign = "center";
-    const noteY = c.y - h - 16 * sc - Math.abs(Math.sin(t * 3.5)) * 14 * sc;
-    ctx.fillStyle = "#ffe26a";
+    const noteY = topY - 12 * sc - Math.abs(Math.sin(t * 3.5)) * 14 * sc;
+    ctx.fillStyle = c.danceStyle === "robot" ? "#7ceeff" : "#ffe26a";
     ctx.strokeStyle = "#000";
     ctx.lineWidth = 3;
-    ctx.strokeText("♪ ♫", c.x + Math.sin(t * 2.5) * 14 * sc, noteY);
-    ctx.fillText("♪ ♫", c.x + Math.sin(t * 2.5) * 14 * sc, noteY);
+    const notesTxt = c.danceStyle === "robot" ? "⚡ ♪ ♫" : "♪ ♫";
+    ctx.strokeText(notesTxt, fx + Math.sin(t * 2.5) * 14 * sc, noteY);
+    ctx.fillText(notesTxt, fx + Math.sin(t * 2.5) * 14 * sc, noteY);
     ctx.restore();
   }
 }
@@ -3030,13 +3104,60 @@ function drawActivePiratuxCrewSprite(c) {
   let tilt = mot.rot;
   let sx = mot.sx;
   let sy = mot.sy;
+  let shadowScale = mot.shadowScale;
+  const wDown = images.piratuxWeightsDown;
+  const wUp = images.piratuxWeightsUp;
+  const hasLiftSprites = isLifting && wDown && wDown.complete && wDown.naturalWidth > 0 && wUp && wUp.complete && wUp.naturalWidth > 0;
+  let showUp = false;
+  let blendAmt = 0; // 0 = down, 1 = up
+  let repProg = 0;
+  let totalLiftProg = 0;
+
   if (isLifting) {
-    const liftPhase = Math.sin(tick * 0.24);
-    const up = Math.max(0, liftPhase);
-    dy = -up * 6 * sc;
-    tilt = Math.sin(tick * 0.48) * 0.035;
-    sx = 1 + (1 - up) * 0.04;
-    sy = 1 - (1 - up) * 0.045;
+    totalLiftProg = Math.max(0, Math.min(1, 1 - (c.weightsTimer / 3.4)));
+    // 3 repeticiones fluidas (bajar -> impulso -> bloqueo arriba con temblor -> bajar controlado)
+    repProg = (totalLiftProg * 3) % 1;
+    if (repProg < 0.22) {
+      // Sentadilla cargando impulso
+      const dip = Math.sin((repProg / 0.22) * Math.PI);
+      dy = dip * 5.5 * sc;
+      sx = 1 + dip * 0.04;
+      sy = 1 - dip * 0.045;
+      shadowScale = 1 + dip * 0.08;
+      blendAmt = 0;
+    } else if (repProg < 0.48) {
+      // Subida explosiva y fluida de la barra
+      const p = (repProg - 0.22) / 0.26;
+      const ease = 1 - Math.pow(1 - p, 2.5);
+      dy = -ease * 5 * sc;
+      sx = 1 - Math.sin(p * Math.PI) * 0.03;
+      sy = 1 + Math.sin(p * Math.PI) * 0.04;
+      shadowScale = 1 - ease * 0.06;
+      blendAmt = ease;
+      showUp = ease >= 0.5;
+    } else if (repProg < 0.74) {
+      // Bloqueo orgulloso arriba con ligero temblor por el peso
+      const hT = (repProg - 0.48) / 0.26;
+      const shake = Math.sin(tick * 1.15) * 1.4 * sc;
+      dx = shake;
+      dy = -5 * sc + Math.sin(hT * Math.PI) * -2 * sc;
+      tilt = Math.sin(tick * 0.7) * 0.012;
+      sx = 0.99;
+      sy = 1.02;
+      shadowScale = 0.94;
+      blendAmt = 1;
+      showUp = true;
+    } else {
+      // Bajada controlada a la posición inicial
+      const p = (repProg - 0.74) / 0.26;
+      const ease = 1 - Math.pow(1 - p, 2);
+      dy = -(1 - ease) * 5 * sc + Math.sin(p * Math.PI) * 3.5 * sc;
+      sx = 1 + Math.sin(p * Math.PI) * 0.03;
+      sy = 1 - Math.sin(p * Math.PI) * 0.035;
+      shadowScale = 0.94 + ease * 0.06;
+      blendAmt = 1 - ease;
+      showUp = blendAmt >= 0.5;
+    }
   } else if (isPhoto) {
     dy = -2 * sc;
     tilt = 0.02;
@@ -3045,7 +3166,7 @@ function drawActivePiratuxCrewSprite(c) {
   ctx.save();
   ctx.fillStyle = "rgba(25, 12, 5, 0.46)";
   ctx.beginPath();
-  ctx.ellipse(c.x + dx * 0.3, c.y - 2, 34 * sc * mot.shadowScale, 9.5 * sc * mot.shadowScale, 0, 0, Math.PI * 2);
+  ctx.ellipse(c.x + dx * 0.3, c.y - 2, (hasLiftSprites ? 42 : 34) * sc * shadowScale, 9.5 * sc * shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.translate(Math.round(c.x + dx), Math.round(c.y + dy));
@@ -3053,75 +3174,125 @@ function drawActivePiratuxCrewSprite(c) {
   ctx.scale((c.facing === -1 ? -1 : 1) * sx, sy);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(img, -w * 0.5, -h, w, h);
 
-  // Animación "Hacer pesas": barra con discos de hierro subiendo y bajando + gotas de sudor
-  if (isLifting) {
-    const curl = Math.sin(tick * 0.24) * 0.5 + 0.5;
-    const barY = -h * (0.58 + curl * 0.38);
-    ctx.save();
-    // Barra metálica
-    ctx.strokeStyle = "#3a4048";
-    ctx.lineWidth = Math.max(3, 5.5 * sc);
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-w * 0.58, barY);
-    ctx.lineTo(w * 0.58, barY);
-    ctx.stroke();
-    ctx.strokeStyle = "#b8c4d0";
-    ctx.lineWidth = Math.max(1, 2 * sc);
-    ctx.beginPath();
-    ctx.moveTo(-w * 0.52, barY - 1 * sc);
-    ctx.lineTo(w * 0.52, barY - 1 * sc);
-    ctx.stroke();
-    // Discos pesados a cada lado
-    for (const side of [-1, 1]) {
-      const px = side * w * 0.48;
-      ctx.fillStyle = "#22262c";
-      ctx.strokeStyle = "#687280";
-      ctx.lineWidth = Math.max(1, 1.8 * sc);
-      ctx.fillRect(px - 6 * sc, barY - 16 * sc, 12 * sc, 32 * sc);
-      ctx.strokeRect(px - 6 * sc, barY - 16 * sc, 12 * sc, 32 * sc);
-      const px2 = side * w * 0.57;
-      ctx.fillRect(px2 - 4 * sc, barY - 11 * sc, 8 * sc, 22 * sc);
-      ctx.strokeRect(px2 - 4 * sc, barY - 11 * sc, 8 * sc, 22 * sc);
+  if (hasLiftSprites) {
+    // Misma altura de cuerpo que el sprite normal; el lienzo extra arriba da sitio a la barra elevada
+    const liftH = h * 1.18;
+    const liftW = liftH * (wUp.naturalWidth / wUp.naturalHeight);
+    if (blendAmt <= 0.08) {
+      ctx.drawImage(wDown, -liftW * 0.5, -liftH, liftW, liftH);
+    } else if (blendAmt >= 0.92) {
+      ctx.drawImage(wUp, -liftW * 0.5, -liftH, liftW, liftH);
+    } else {
+      // Transición cruzada suave entre ambos frames para un movimiento fluido
+      ctx.save();
+      ctx.globalAlpha = 1 - blendAmt;
+      ctx.drawImage(wDown, -liftW * 0.5, -liftH, liftW, liftH);
+      ctx.globalAlpha = blendAmt;
+      ctx.drawImage(wUp, -liftW * 0.5, -liftH, liftW, liftH);
+      ctx.restore();
     }
-    // Gotas de sudor y líneas de esfuerzo
-    ctx.fillStyle = "#8fe4ff";
-    const dropT = (tick * 0.14) % 1;
-    ctx.beginPath();
-    ctx.arc(w * 0.22 + dropT * 10 * sc, -h * 0.88 + dropT * 18 * sc, Math.max(1.5, 2.8 * sc), 0, Math.PI * 2);
-    ctx.arc(-w * 0.18 - dropT * 8 * sc, -h * 0.86 + dropT * 16 * sc, Math.max(1.2, 2.3 * sc), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+
+    // Líneas de esfuerzo y destellos dorados al bloquear la barra arriba
+    if (showUp && repProg >= 0.46 && repProg <= 0.78) {
+      ctx.save();
+      // Pequeñas chispas de "músculo / poder" junto a la barra
+      for (let k = 0; k < 2; k++) {
+        const spX = (k === 0 ? -1 : 1) * (liftW * 0.34);
+        const spY = -liftH * 0.90 + Math.sin(tick * 0.3 + k * 2) * 4 * sc;
+        const rSp = (3.4 + Math.sin(tick * 0.4 + k) * 1.2) * sc;
+        ctx.fillStyle = "#ffe875";
+        ctx.beginPath();
+        ctx.moveTo(spX, spY - rSp * 1.8);
+        ctx.lineTo(spX + rSp * 0.42, spY - rSp * 0.42);
+        ctx.lineTo(spX + rSp * 1.8, spY);
+        ctx.lineTo(spX + rSp * 0.42, spY + rSp * 0.42);
+        ctx.lineTo(spX, spY + rSp * 1.8);
+        ctx.lineTo(spX - rSp * 0.42, spY + rSp * 0.42);
+        ctx.lineTo(spX - rSp * 1.8, spY);
+        ctx.lineTo(spX - rSp * 0.42, spY - rSp * 0.42);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Gotas de sudor volando en arco por el esfuerzo
+      const dropT = ((repProg - 0.46) / 0.32);
+      ctx.fillStyle = "#8fe4ff";
+      ctx.strokeStyle = "#175e85";
+      ctx.lineWidth = Math.max(0.8, 1.1 * sc);
+      for (const sd of [-1, 1]) {
+        const dpx = sd * (liftW * 0.14 + dropT * 18 * sc);
+        const dpy = -liftH * 0.72 - Math.sin(dropT * Math.PI) * 14 * sc + dropT * dropT * 18 * sc;
+        ctx.beginPath();
+        ctx.arc(dpx, dpy, Math.max(1.8, 3.0 * sc * (1 - dropT * 0.45)), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  } else if (isPhoto && images.piratuxPhotoAim && images.piratuxPhotoAim.complete && images.piratuxPhotoAim.naturalWidth > 0) {
+    const pImg = images.piratuxPhotoAim;
+    const ph = h;
+    const pw = ph * (pImg.naturalWidth / pImg.naturalHeight);
+    ctx.drawImage(pImg, -pw * 0.5, -ph, pw, ph);
+  } else {
+    ctx.drawImage(img, -w * 0.5, -h, w, h);
   }
 
-  // Animación "Fotografiar": destello de flash saliendo de la cámara de juguete
+  // Animación "Fotografiar": primero enfoca con marcas de visor [ ] y luego lanza un flash nítido
   if (isPhoto) {
-    const fAmt = Math.max(0, Math.sin(Math.min(1, c.photoTimer / 0.85) * Math.PI));
-    const fx = -w * 0.34;
-    const fy = -h * 0.66;
-    ctx.save();
-    ctx.globalAlpha = Math.min(1, fAmt * 1.1);
-    const grad = ctx.createRadialGradient(fx, fy, 1, fx, fy, 38 * sc);
-    grad.addColorStop(0, "rgba(255,255,245,1)");
-    grad.addColorStop(0.35, "rgba(255,245,170,0.85)");
-    grad.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(fx, fy, 38 * sc, 0, Math.PI * 2);
-    ctx.fill();
-    // Rayos en estrella
-    ctx.strokeStyle = "#fff8cf";
-    ctx.lineWidth = Math.max(1.5, 2.4 * sc);
-    for (let i = 0; i < 6; i++) {
-      const a = (Math.PI / 3) * i + tick * 0.08;
+    const pProg = Math.max(0, Math.min(1, 1 - (c.photoTimer / 1.8)));
+    const fx = -w * 0.24;
+    const fy = -h * 0.80;
+    if (pProg < 0.58) {
+      // Marcas de enfoque / autoenfoque parpadeando mientras encuadra
+      const focusT = pProg / 0.58;
+      const bSize = (18 - focusT * 6) * sc;
+      const locked = focusT > 0.72;
+      ctx.save();
+      ctx.strokeStyle = locked ? "#4dff88" : "rgba(255, 240, 120, 0.92)";
+      ctx.lineWidth = Math.max(1.5, 2.2 * sc);
+      const bx = fx - 24 * sc;
+      const by = fy;
+      const arm = 5.5 * sc;
+      // 4 esquinas [ ]
       ctx.beginPath();
-      ctx.moveTo(fx + Math.cos(a) * 6 * sc, fy + Math.sin(a) * 6 * sc);
-      ctx.lineTo(fx + Math.cos(a) * (18 + fAmt * 16) * sc, fy + Math.sin(a) * (18 + fAmt * 16) * sc);
+      ctx.moveTo(bx - bSize, by - bSize + arm); ctx.lineTo(bx - bSize, by - bSize); ctx.lineTo(bx - bSize + arm, by - bSize);
+      ctx.moveTo(bx + bSize - arm, by - bSize); ctx.lineTo(bx + bSize, by - bSize); ctx.lineTo(bx + bSize, by - bSize + arm);
+      ctx.moveTo(bx - bSize, by + bSize - arm); ctx.lineTo(bx - bSize, by + bSize); ctx.lineTo(bx - bSize + arm, by + bSize);
+      ctx.moveTo(bx + bSize - arm, by + bSize); ctx.lineTo(bx + bSize, by + bSize); ctx.lineTo(bx + bSize, by + bSize - arm);
       ctx.stroke();
+      // Punto de enfoque central
+      ctx.fillStyle = locked ? "#4dff88" : "#ff5252";
+      ctx.beginPath();
+      ctx.arc(bx, by, Math.max(1.8, 2.4 * sc), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (pProg < 0.82) {
+      // Destello de flash brillante saliendo del objetivo de la cámara
+      const fT = (pProg - 0.58) / 0.24;
+      const fAmt = Math.sin(fT * Math.PI);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, fAmt * 1.15);
+      const grad = ctx.createRadialGradient(fx, fy, 1, fx, fy, 46 * sc);
+      grad.addColorStop(0, "rgba(255,255,250,1)");
+      grad.addColorStop(0.32, "rgba(255,245,175,0.9)");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 46 * sc, 0, Math.PI * 2);
+      ctx.fill();
+      // Rayos en estrella
+      ctx.strokeStyle = "#fff8cf";
+      ctx.lineWidth = Math.max(1.6, 2.8 * sc);
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI / 4) * i + fT * 0.4;
+        ctx.beginPath();
+        ctx.moveTo(fx + Math.cos(a) * 6 * sc, fy + Math.sin(a) * 6 * sc);
+        ctx.lineTo(fx + Math.cos(a) * (20 + fAmt * 24) * sc, fy + Math.sin(a) * (20 + fAmt * 24) * sc);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
-    ctx.restore();
   }
 
   ctx.restore();

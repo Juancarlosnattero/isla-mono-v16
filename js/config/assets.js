@@ -152,6 +152,13 @@ const EXTRA_ASSETS = {
   barajaEspanola: "./assets/images/sprites/baraja_espanola.png",
   mesitaPony: "./assets/images/sprites/mesita_pony.png",
   jarraPony: "./assets/images/sprites/jarra_pony.png",
+  piratuxWeightsDown: "./assets/images/sprites/piratux_weights_down.png",
+  piratuxWeightsUp: "./assets/images/sprites/piratux_weights_up.png",
+  piratuxPhotoAim: "./assets/images/sprites/piratux_photo_aim.png",
+  pacoDanceDisco: "./assets/images/sprites/paco_dance_disco.png",
+  pacoDanceRobot: "./assets/images/sprites/paco_dance_robot.png",
+  pacoDanceSalsa: "./assets/images/sprites/paco_dance_salsa.png",
+  pacoDanceMoonwalk: "./assets/images/sprites/paco_dance_moonwalk.png",
 };
 
 const images = {};

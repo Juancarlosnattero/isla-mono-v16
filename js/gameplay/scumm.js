@@ -271,73 +271,19 @@ const PIRATUX_WEIGHTS_LINES = [
 
 const PIRATUX_POLAROIDS = [
   {
-    caption: "«El Kraken haciendo yoga al atardecer»",
-    svg: `<svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff7b54"/><stop offset="100%" stop-color="#ffd56b"/></linearGradient></defs>
-      <rect width="320" height="175" fill="url(#sky1)"/>
-      <circle cx="160" cy="128" r="38" fill="#fff3b0"/>
-      <rect y="165" width="320" height="95" fill="#1e6091"/>
-      <path d="M0 175 Q40 160 80 175 T160 175 T240 175 T320 175 V260 H0Z" fill="#168aad" opacity="0.65"/>
-      <ellipse cx="160" cy="152" rx="44" ry="38" fill="#c1121f" stroke="#4a0404" stroke-width="4"/>
-      <circle cx="145" cy="145" r="7" fill="#fff"/><circle cx="145" cy="145" r="3" fill="#000"/>
-      <circle cx="175" cy="145" r="7" fill="#fff"/><circle cx="175" cy="145" r="3" fill="#000"/>
-      <path d="M126 172 C85 170 68 128 82 95 C90 112 108 134 132 152" fill="none" stroke="#c1121f" stroke-width="14" stroke-linecap="round"/>
-      <path d="M194 172 C235 170 252 128 238 95 C230 112 212 134 188 152" fill="none" stroke="#c1121f" stroke-width="14" stroke-linecap="round"/>
-      <path d="M140 120 L160 92 L180 120 Z" fill="#0d1b2a"/><circle cx="160" cy="108" r="6" fill="#fff"/>
-      <text x="160" y="34" text-anchor="middle" fill="#5c1600" font-size="18" font-weight="bold" font-family="serif">OHMMM... ¡ARRR!</text>
-    </svg>`
+    src: "./assets/images/polaroids/piratux_foto_1.jpg",
+    caption: "Uy, esta no ha salido bien",
+    tilt: "-2.2deg"
   },
   {
-    caption: "«Gaviota robándose el loro y un chorizo»",
-    svg: `<svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
-      <rect width="320" height="260" fill="#8ecae6"/>
-      <circle cx="52" cy="48" r="24" fill="#ffb703"/>
-      <ellipse cx="240" cy="60" rx="45" ry="18" fill="#fff"/>
-      <ellipse cx="105" cy="195" rx="38" ry="16" fill="#fff" opacity="0.9"/>
-      <path d="M60 115 Q125 65 180 118 Q230 70 278 112" fill="none" stroke="#023047" stroke-width="7" stroke-linecap="round"/>
-      <ellipse cx="170" cy="126" rx="46" ry="24" fill="#fff" stroke="#023047" stroke-width="4"/>
-      <polygon points="212,120 244,128 212,138" fill="#fb8500" stroke="#023047" stroke-width="2.5"/>
-      <circle cx="195" cy="118" r="5" fill="#023047"/>
-      <path d="M150 148 L150 182" stroke="#fb8500" stroke-width="5"/>
-      <rect x="115" y="176" width="76" height="20" rx="10" fill="#9b2226" stroke="#3d0808" stroke-width="3"/>
-      <circle cx="136" cy="186" r="3" fill="#ffd166"/><circle cx="155" cy="184" r="3.5" fill="#ffd166"/><circle cx="172" cy="187" r="3" fill="#ffd166"/>
-      <path d="M225 148 C252 150 264 176 248 192" fill="none" stroke="#2a9d8f" stroke-width="10" stroke-linecap="round"/>
-      <circle cx="238" cy="150" r="14" fill="#e63946" stroke="#4a0404" stroke-width="2.5"/>
-      <text x="160" y="238" text-anchor="middle" fill="#023047" font-size="16" font-weight="bold" font-family="sans-serif">¡DEVUÉLVEME LA MERIENDA!</text>
-    </svg>`
+    src: "./assets/images/polaroids/piratux_foto_2.jpg",
+    caption: "Uy, esta no ha salido bien",
+    tilt: "1.8deg"
   },
   {
-    caption: "«LeChuck tomando el sol con flotador de pato»",
-    svg: `<svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
-      <rect width="320" height="145" fill="#48cae4"/>
-      <rect y="145" width="320" height="115" fill="#0077b6"/>
-      <ellipse cx="160" cy="176" rx="82" ry="30" fill="#ffd60a" stroke="#7f5539" stroke-width="4"/>
-      <circle cx="222" cy="146" r="22" fill="#ffd60a" stroke="#7f5539" stroke-width="4"/>
-      <polygon points="242,144 268,150 242,158" fill="#ff6700" stroke="#7f5539" stroke-width="2.5"/>
-      <circle cx="228" cy="140" r="4" fill="#000"/>
-      <rect x="130" y="96" width="58" height="72" rx="18" fill="#2d6a4f" stroke="#081c15" stroke-width="4"/>
-      <circle cx="159" cy="86" r="28" fill="#40916c" stroke="#081c15" stroke-width="4"/>
-      <rect x="136" y="76" width="20" height="12" rx="3" fill="#000"/><rect x="162" y="76" width="20" height="12" rx="3" fill="#000"/>
-      <line x1="156" y1="81" x2="162" y2="81" stroke="#000" stroke-width="3"/>
-      <path d="M140 100 Q160 120 180 100" fill="#1b4332"/>
-      <rect x="116" y="132" width="16" height="24" rx="4" fill="#ff595e" stroke="#5c0c12" stroke-width="2"/>
-      <line x1="124" y1="132" x2="112" y2="116" stroke="#fff" stroke-width="3"/>
-      <text x="160" y="34" text-anchor="middle" fill="#03045e" font-size="16" font-weight="bold" font-family="serif">VACACIONES FANTASMA 1691</text>
-    </svg>`
-  },
-  {
-    caption: "«Selfie accidental del pollo de goma»",
-    svg: `<svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
-      <rect width="320" height="260" fill="#3a0ca3"/>
-      <circle cx="160" cy="130" r="145" fill="#7209b7" opacity="0.5"/>
-      <circle cx="160" cy="130" r="95" fill="#f72585" opacity="0.3"/>
-      <ellipse cx="160" cy="175" rx="88" ry="110" fill="#ffe033" stroke="#7a5200" stroke-width="6"/>
-      <circle cx="118" cy="118" r="24" fill="#fff" stroke="#000" stroke-width="4"/><circle cx="122" cy="122" r="12" fill="#000"/>
-      <circle cx="202" cy="118" r="24" fill="#fff" stroke="#000" stroke-width="4"/><circle cx="198" cy="122" r="12" fill="#000"/>
-      <polygon points="122,162 198,162 160,218" fill="#ff7b00" stroke="#7a3200" stroke-width="5"/>
-      <path d="M138 70 Q160 32 182 70 Z" fill="#e63946" stroke="#4a0404" stroke-width="3"/>
-      <text x="160" y="246" text-anchor="middle" fill="#fff" font-size="22" font-weight="bold" font-family="sans-serif">¡PÍO! ¡PÍO! ¡PÍO!</text>
-    </svg>`
+    src: "./assets/images/polaroids/piratux_foto_3.jpg",
+    caption: "Uy, esta no ha salido bien",
+    tilt: "-1.5deg"
   }
 ];
 
@@ -351,16 +297,14 @@ function showPiratuxPolaroid() {
 
   const overlay = document.createElement("div");
   overlay.id = "piratux-polaroid-overlay";
-  overlay.style.cssText = "position:fixed;inset:0;background:rgba(6,12,20,0.78);display:flex;align-items:center;justify-content:center;z-index:9998;cursor:pointer;backdrop-filter:blur(3px);";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(6,12,20,0.8);display:flex;align-items:center;justify-content:center;z-index:9998;cursor:pointer;backdrop-filter:blur(3px);padding:16px;";
   overlay.innerHTML = `
-    <div style="background:#f9f7f2;padding:18px 18px 54px;border-radius:4px;box-shadow:0 24px 60px rgba(0,0,0,0.65);transform:rotate(-2.5deg);max-width:min(420px,88vw);width:100%;text-align:center;position:relative;border:1px solid #e0dcd2;">
-      <div style="width:100%;aspect-ratio:320/260;background:#1a1a1a;overflow:hidden;border:2px solid #2b2b2b;border-radius:2px;">
-        ${item.svg}
+    <div style="background:#f9f7f2;padding:12px 12px 20px;border-radius:6px;box-shadow:0 26px 65px rgba(0,0,0,0.72);transform:rotate(${item.tilt || "-2deg"});max-width:min(400px,86vw);width:100%;text-align:center;position:relative;border:1px solid #e0dcd2;">
+      <img src="${item.src}" alt="Foto de PiraTux" style="display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:3px;background:#111;" />
+      <div style="margin-top:12px;font-family:'Georgia',serif;font-style:italic;font-size:clamp(16px,2.2vw,20px);color:#2c241b;font-weight:bold;">
+        «${item.caption}»
       </div>
-      <div style="margin-top:16px;font-family:'Georgia',serif;font-style:italic;font-size:clamp(15px,2.2vw,19px);color:#2c241b;font-weight:bold;">
-        ${item.caption}
-      </div>
-      <div style="margin-top:8px;font-size:12px;color:#7a6d5d;font-family:sans-serif;letter-spacing:0.4px;">
+      <div style="margin-top:6px;font-size:12px;color:#7a6d5d;font-family:sans-serif;letter-spacing:0.4px;">
         Foto de PiraTux · Haz clic en cualquier sitio para cerrar
       </div>
     </div>
@@ -377,11 +321,13 @@ function performPiratuxWeights() {
   const pt = ensurePiratuxChar();
   state.verbLocked = false;
   clearSelectedItem();
-  pt.weightsTimer = 2.8;
+  pt.weightsTimer = 3.4;
   SFX.kick();
+  setTimeout(() => { if (isPiratuxActive() && pt.weightsTimer > 0) SFX.kick(); }, 1130);
+  setTimeout(() => { if (isPiratuxActive() && pt.weightsTimer > 0) SFX.kick(); }, 2260);
   const line = PIRATUX_WEIGHTS_LINES[piratuxWeightsIdx % PIRATUX_WEIGHTS_LINES.length];
   piratuxWeightsIdx++;
-  runSequence([{ who: "piratux", text: line, duration: 2800 }]);
+  runSequence([{ who: "piratux", text: line, duration: 3300 }]);
 }
 
 function performPiratuxPhoto() {
@@ -389,16 +335,27 @@ function performPiratuxPhoto() {
   const pt = ensurePiratuxChar();
   state.verbLocked = false;
   clearSelectedItem();
-  pt.photoTimer = 0.85;
-  SFX.pickup();
-  const flash = document.createElement("div");
-  flash.style.cssText = "position:fixed;inset:0;background:#fff;opacity:0.92;pointer-events:none;z-index:9999;transition:opacity 0.28s ease-out;";
-  document.body.appendChild(flash);
-  requestAnimationFrame(() => { flash.style.opacity = "0"; });
-  setTimeout(() => { if (flash.parentNode) flash.parentNode.removeChild(flash); }, 320);
+  pt.weightsTimer = 0;
+  pt.photoTimer = 1.8;
+  SFX.click();
+
+  // Tras enfocar con la cámara (~1040ms), dispara el flash de la cámara de juguete
   setTimeout(() => {
+    if (!isPiratuxActive()) return;
+    SFX.pickup();
+    const flash = document.createElement("div");
+    flash.style.cssText = "position:fixed;inset:0;background:#fff;opacity:0.95;pointer-events:none;z-index:9999;transition:opacity 0.30s ease-out;";
+    document.body.appendChild(flash);
+    requestAnimationFrame(() => { flash.style.opacity = "0"; });
+    setTimeout(() => { if (flash.parentNode) flash.parentNode.removeChild(flash); }, 340);
+  }, 1040);
+
+  // Muestra una de las 3 Polaroids reales mientras PiraTux dice "Uy, esta no ha salido bien"
+  setTimeout(() => {
+    if (!isPiratuxActive()) return;
     if (typeof showPiratuxPolaroid === "function") showPiratuxPolaroid();
-  }, 420);
+    runSequence([{ who: "piratux", text: "Uy, esta no ha salido bien", duration: 3000 }]);
+  }, 1340);
 }
 
 function ensureCrewSwitcherButton() {
