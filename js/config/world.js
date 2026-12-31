@@ -171,14 +171,18 @@ const SWORD_MASTER_BOARDGAME_LINES = [
 
 const GUARD_NPC = {
   id: "guardia_fregona",
-  name: "Pirata de la fregona",
+  name: "PiraTux",
   guardX: 746,
   guardY: 424,
   w: 184,
   h: 248,
   cleanW: 204,
   cleanH: 248,
-  walkTo: { x: 604, y: 444 }
+  idleW: 112,
+  idleH: 222,
+  walkTo: { x: 604, y: 444 },
+  joinVideoSrc: "./assets/media/piratux_join.mp4",
+  portraitSrc: "./assets/images/ui/portrait_piratux.jpg"
 };
 
 
@@ -255,6 +259,26 @@ const LECHUCK_ROOM_HOTSPOTS = [
   { id: "cuadro_cinturon",      name: "Cuadro «Cinturón de Castidad»", x: 492, y: 138, w: 158, h: 120 },
   { id: "sword_master",         name: "Maestra de la Espada",          x: 752, y: 294, w: 118, h: 202 },
   { id: "puerta_lechuck",       name: "Puerta de LeChuck",             x: 800, y: 100, w: 135, h: 420 }
+];
+
+// Obstáculos de mobiliario en la cámara tras la Puerta de la Calavera (para no caminar por encima)
+const LECHUCK_ROOM_OBSTACLES = [
+  // Mesilla con vela en primer plano centro
+  { x: 446, y: 442, w: 120, h: 100 },
+  // Silla de madera en primer plano centro-derecha
+  { x: 566, y: 422, w: 112, h: 120 },
+  // Barril y cofre al fondo derecha
+  { x: 642, y: 342, w: 158, h: 114 }
+];
+
+// Objetos visibles dentro del armario abierto (se recogen uno a uno)
+const LECHUCK_WARDROBE_ITEMS = [
+  { id: "boina",              name: "Boina",                       x: 274, y: 186, w: 46, h: 42 },
+  { id: "cinta_temazos",      name: "Cinta Temazos piratas",       x: 326, y: 186, w: 48, h: 42 },
+  { id: "camara_fotos",       name: "Cámara de fotos de juguete",  x: 380, y: 186, w: 44, h: 42 },
+  { id: "abrelatas_garfios",  name: "Abrelatas para garfios",      x: 274, y: 246, w: 46, h: 44 },
+  { id: "sazonador_lechugas", name: "Sazonador para lechugas",     x: 326, y: 246, w: 46, h: 44 },
+  { id: "birrete_estudiante", name: "Birrete de estudiante",       x: 378, y: 246, w: 48, h: 44 }
 ];
 
 // Hotspots y obstáculos de muebles en el Camarote del Capitán LeChuck (0..960)

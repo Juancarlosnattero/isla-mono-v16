@@ -246,6 +246,19 @@ const ITEM_ICONS = {
     <path d="M21 26.8l3.2-2-1.4-2.5-2.6 1.5z" fill="#1d2430"/>
     <path d="M11 26.8l-3.2-2 1.4-2.5 2.6 1.5z" fill="#1d2430"/>
     <ellipse cx="12.2" cy="10.2" rx="3.1" ry="1.8" transform="rotate(-28 12.2 10.2)" fill="#ffffff" opacity="0.72"/>
+  </svg>`,
+  camara_fotos: `<svg viewBox="0 0 32 32" fill="none">
+    <rect x="6" y="7" width="5" height="3.2" rx="1" fill="#ffe047" stroke="#261408" stroke-width="1.2"/>
+    <rect x="12" y="6" width="8" height="4" rx="1.2" fill="#3fa9f5" stroke="#122b44" stroke-width="1.2"/>
+    <rect x="14" y="7.1" width="4" height="1.9" rx="0.6" fill="#fff6b8"/>
+    <rect x="3.5" y="10" width="25" height="16" rx="3.5" fill="#e63946" stroke="#2b1014" stroke-width="1.6"/>
+    <rect x="3.5" y="14.5" width="25" height="7" fill="#3fa9f5"/>
+    <rect x="3.5" y="14.5" width="25" height="1" fill="#ffffff" opacity="0.45"/>
+    <circle cx="16" cy="18" r="6" fill="#ffe047" stroke="#2b1014" stroke-width="1.4"/>
+    <circle cx="16" cy="18" r="4" fill="#1b3a5c" stroke="#101f30" stroke-width="1.2"/>
+    <circle cx="14.6" cy="16.6" r="1.4" fill="#a8e8ff" opacity="0.9"/>
+    <circle cx="24" cy="12.5" r="1.5" fill="#fff4b8" stroke="#2b1014" stroke-width="0.9"/>
+    <circle cx="7.5" cy="12.5" r="1.1" fill="#2b1014"/>
   </svg>`
 };
 

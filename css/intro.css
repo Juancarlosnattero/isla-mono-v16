@@ -240,7 +240,8 @@
 }
 
 /* PANEL DE MÚSICA SOBRE LA IMAGEN FINAL */
-#music-jukebox {
+#music-jukebox,
+#videos-menu {
   position: absolute;
   inset: 0;
   z-index: 16;
@@ -252,8 +253,49 @@
   padding: clamp(10px, 2.5vw, 24px);
 }
 
-#music-jukebox.visible {
+#music-jukebox.visible,
+#videos-menu.visible {
   display: flex;
+}
+
+.videos-playlist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.video-item-btn {
+  width: 100%;
+  text-align: left;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: rgba(18, 42, 70, 0.78);
+  border: 1px solid #2e5d8f;
+  border-radius: 4px;
+  color: #f4e6c8;
+  font-family: inherit;
+  font-size: clamp(12px, 1.45vw, 15px);
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, transform 0.12s;
+}
+
+.video-item-btn:hover {
+  background: rgba(42, 78, 122, 0.92);
+  border-color: #f5c84c;
+  color: #ffe26a;
+  transform: translateX(2px);
+}
+
+.video-item-tag {
+  font-size: 11px;
+  font-weight: normal;
+  color: #9ec5ee;
+  white-space: nowrap;
 }
 
 .jukebox-card {

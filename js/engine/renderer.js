@@ -2711,7 +2711,123 @@ function drawCalaveraProps() {
   ctx.restore();
 }
 
+function drawActivePiratuxCrewSprite(c) {
+  const img = images.piratuxCamera && images.piratuxCamera.complete && images.piratuxCamera.naturalWidth > 0
+    ? images.piratuxCamera
+    : images.guardMopIdle;
+  if (!img || !img.complete || img.naturalWidth === 0) return;
+  const sc = scaleForY(c.y);
+  const w = (GUARD_NPC.idleW || 112) * sc;
+  const h = (GUARD_NPC.idleH || 222) * sc;
+  const isWalking = c.moving && c.speedCur > 14;
+  const isLifting = (c.weightsTimer || 0) > 0;
+  const isPhoto = (c.photoTimer || 0) > 0;
+  const mot = computeCrewMotion(c, isWalking, sc, 0.58);
+
+  let dx = isLifting ? 0 : mot.dx;
+  let dy = mot.dy;
+  let tilt = mot.rot;
+  let sx = mot.sx;
+  let sy = mot.sy;
+  if (isLifting) {
+    const liftPhase = Math.sin(tick * 0.24);
+    const up = Math.max(0, liftPhase);
+    dy = -up * 6 * sc;
+    tilt = Math.sin(tick * 0.48) * 0.035;
+    sx = 1 + (1 - up) * 0.04;
+    sy = 1 - (1 - up) * 0.045;
+  } else if (isPhoto) {
+    dy = -2 * sc;
+    tilt = 0.02;
+  }
+
+  ctx.save();
+  ctx.fillStyle = "rgba(25, 12, 5, 0.46)";
+  ctx.beginPath();
+  ctx.ellipse(c.x + dx * 0.3, c.y - 2, 34 * sc * mot.shadowScale, 9.5 * sc * mot.shadowScale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.translate(Math.round(c.x + dx), Math.round(c.y + dy));
+  if (tilt) ctx.rotate(tilt);
+  ctx.scale((c.facing === -1 ? -1 : 1) * sx, sy);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, -w * 0.5, -h, w, h);
+
+  // Animación "Hacer pesas": barra con discos de hierro subiendo y bajando + gotas de sudor
+  if (isLifting) {
+    const curl = Math.sin(tick * 0.24) * 0.5 + 0.5;
+    const barY = -h * (0.58 + curl * 0.38);
+    ctx.save();
+    // Barra metálica
+    ctx.strokeStyle = "#3a4048";
+    ctx.lineWidth = Math.max(3, 5.5 * sc);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.58, barY);
+    ctx.lineTo(w * 0.58, barY);
+    ctx.stroke();
+    ctx.strokeStyle = "#b8c4d0";
+    ctx.lineWidth = Math.max(1, 2 * sc);
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.52, barY - 1 * sc);
+    ctx.lineTo(w * 0.52, barY - 1 * sc);
+    ctx.stroke();
+    // Discos pesados a cada lado
+    for (const side of [-1, 1]) {
+      const px = side * w * 0.48;
+      ctx.fillStyle = "#22262c";
+      ctx.strokeStyle = "#687280";
+      ctx.lineWidth = Math.max(1, 1.8 * sc);
+      ctx.fillRect(px - 6 * sc, barY - 16 * sc, 12 * sc, 32 * sc);
+      ctx.strokeRect(px - 6 * sc, barY - 16 * sc, 12 * sc, 32 * sc);
+      const px2 = side * w * 0.57;
+      ctx.fillRect(px2 - 4 * sc, barY - 11 * sc, 8 * sc, 22 * sc);
+      ctx.strokeRect(px2 - 4 * sc, barY - 11 * sc, 8 * sc, 22 * sc);
+    }
+    // Gotas de sudor y líneas de esfuerzo
+    ctx.fillStyle = "#8fe4ff";
+    const dropT = (tick * 0.14) % 1;
+    ctx.beginPath();
+    ctx.arc(w * 0.22 + dropT * 10 * sc, -h * 0.88 + dropT * 18 * sc, Math.max(1.5, 2.8 * sc), 0, Math.PI * 2);
+    ctx.arc(-w * 0.18 - dropT * 8 * sc, -h * 0.86 + dropT * 16 * sc, Math.max(1.2, 2.3 * sc), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Animación "Fotografiar": destello de flash saliendo de la cámara de juguete
+  if (isPhoto) {
+    const fAmt = Math.max(0, Math.sin(Math.min(1, c.photoTimer / 0.85) * Math.PI));
+    const fx = -w * 0.34;
+    const fy = -h * 0.66;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, fAmt * 1.1);
+    const grad = ctx.createRadialGradient(fx, fy, 1, fx, fy, 38 * sc);
+    grad.addColorStop(0, "rgba(255,255,245,1)");
+    grad.addColorStop(0.35, "rgba(255,245,170,0.85)");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(fx, fy, 38 * sc, 0, Math.PI * 2);
+    ctx.fill();
+    // Rayos en estrella
+    ctx.strokeStyle = "#fff8cf";
+    ctx.lineWidth = Math.max(1.5, 2.4 * sc);
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i + tick * 0.08;
+      ctx.beginPath();
+      ctx.moveTo(fx + Math.cos(a) * 6 * sc, fy + Math.sin(a) * 6 * sc);
+      ctx.lineTo(fx + Math.cos(a) * (18 + fAmt * 16) * sc, fy + Math.sin(a) * (18 + fAmt * 16) * sc);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
 function drawGuardSprite() {
+  if (state.activeCrewId === "piratux" && state.piratuxJoined) return;
   const isMopping = state.guardMopping;
   const atPuddle = isMopping && Math.hypot(state.guardTargetX - state.guardX, state.guardTargetY - state.guardY) < 6;
   const img = atPuddle ? images.guardMopClean : images.guardMopIdle;
@@ -3211,6 +3327,11 @@ function gameLoop(now) {
     drawEntities.push({
       y: state.swordMasterChar.y,
       draw: () => drawActiveSwordMasterCrewSprite(state.swordMasterChar)
+    });
+  } else if (state.activeCrewId === "piratux" && state.piratuxJoined && state.piratuxChar) {
+    drawEntities.push({
+      y: state.piratuxChar.y,
+      draw: () => drawActivePiratuxCrewSprite(state.piratuxChar)
     });
   }
   if (state.scene === "popa") {

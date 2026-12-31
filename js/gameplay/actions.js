@@ -420,7 +420,7 @@ function wakeHammockWithFeatherSequence() {
       },
       {
         who: "hamaca",
-        text: "¡AAAAACHÍÍÍÍÍÍÍÍS! ¡¿QUÉ DEMONIOS?! ¡ESTABA SOÑANDO CON UNA ISLA DE CROQUETAS!",
+        text: "¡AAAAACHÍÍÍÍÍÍÍÍS! ¡¿QUÉ DEMONIOS?! ¡ESTABA SOÑANDO CON PALOMAS!",
         duration: 3300,
         onStart: () => {
           setHammockTickleTimer(0);
@@ -1125,28 +1125,352 @@ function drawLechuckRoom(now = 0) {
     rctx.restore();
   }
 
-  // Resaltado sutil al pasar el ratón o con pistas
-  if (lechuckRoomHoverId || state.showHints) {
-    LECHUCK_ROOM_HOTSPOTS.forEach((hs) => {
-      if (state.showHints || hs.id === lechuckRoomHoverId) {
-        rctx.strokeStyle = hs.id === lechuckRoomHoverId ? "#ffe066" : "rgba(125,226,255,0.65)";
-        rctx.lineWidth = hs.id === lechuckRoomHoverId ? 3 : 2;
-        rctx.setLineDash([6, 4]);
-        rctx.strokeRect(hs.x, hs.y, hs.w, hs.h);
-        rctx.setLineDash([]);
-      }
-    });
+  // Armario grande ABIERTO con gráficos detallados y objetos visibles en las baldas
+  if (state.lechuckWardrobeOpen) {
+    drawOpenLechuckWardrobe(rctx, t);
   }
+
+  // Resaltado de objetos interactivos únicamente cuando se activa "Pistas"
+  if (state.showHints) {
+    LECHUCK_ROOM_HOTSPOTS.forEach((hs) => {
+      if (hs.id === "botella_ron" && state.taken.botella_ron) return;
+      if (hs.id === "sword_master" && !state.swordMasterRevealed) return;
+      rctx.strokeStyle = "rgba(125,226,255,0.75)";
+      rctx.lineWidth = 2;
+      rctx.setLineDash([6, 4]);
+      rctx.strokeRect(hs.x, hs.y, hs.w, hs.h);
+      rctx.setLineDash([]);
+    });
+    if (state.lechuckWardrobeOpen && typeof LECHUCK_WARDROBE_ITEMS !== "undefined") {
+      LECHUCK_WARDROBE_ITEMS.forEach((it) => {
+        if (state.taken[it.id] || hasItem(it.id)) return;
+        rctx.strokeStyle = "rgba(255,224,102,0.9)";
+        rctx.lineWidth = 2;
+        rctx.strokeRect(it.x, it.y, it.w, it.h);
+      });
+    }
+  }
+}
+
+function drawOpenLechuckWardrobe(rctx, t) {
+  rctx.save();
+  rctx.lineJoin = "round";
+  rctx.lineCap = "round";
+
+  // 1. Interior oscuro y profundo del armario (madera de caoba machihembrada)
+  const ix = 266, iy = 166, iw = 162, ih = 186;
+  const intGrad = rctx.createLinearGradient(ix, iy, ix + iw, iy + ih);
+  intGrad.addColorStop(0, "#241106");
+  intGrad.addColorStop(0.5, "#361b0b");
+  intGrad.addColorStop(1, "#190a03");
+  rctx.fillStyle = intGrad;
+  rctx.fillRect(ix, iy, iw, ih);
+
+  // Listones verticales del fondo del armario
+  rctx.strokeStyle = "rgba(14, 5, 1, 0.55)";
+  rctx.lineWidth = 1.6;
+  for (let px = ix + 18; px < ix + iw; px += 18) {
+    rctx.beginPath();
+    rctx.moveTo(px, iy);
+    rctx.lineTo(px, iy + ih);
+    rctx.stroke();
+  }
+
+  // Luz cálida ambiental entrando desde arriba en el interior
+  const wg = rctx.createRadialGradient(ix + iw * 0.5, iy + 36, 12, ix + iw * 0.5, iy + 90, 120);
+  wg.addColorStop(0, "rgba(255, 224, 152, 0.22)");
+  wg.addColorStop(1, "rgba(255, 190, 90, 0)");
+  rctx.fillStyle = wg;
+  rctx.fillRect(ix, iy, iw, ih);
+
+  // Sombra interior superior y lateral para dar gran profundidad 3D
+  rctx.fillStyle = "rgba(8, 3, 1, 0.45)";
+  rctx.fillRect(ix, iy, iw, 12);
+  rctx.fillRect(ix, iy, 8, ih);
+  rctx.fillRect(ix + iw - 8, iy, 8, ih);
+
+  // 2. Baldas de madera maciza con bisel iluminado y sombra proyectada
+  [228, 290, 344].forEach((sy) => {
+    rctx.fillStyle = "rgba(8, 3, 1, 0.48)";
+    rctx.fillRect(ix + 2, sy + 7, iw - 4, 8);
+    const sg = rctx.createLinearGradient(ix, sy, ix, sy + 8);
+    sg.addColorStop(0, "#9e5c2c");
+    sg.addColorStop(0.55, "#6b3b18");
+    sg.addColorStop(1, "#3b1d09");
+    rctx.fillStyle = sg;
+    rctx.strokeStyle = "#180a03";
+    rctx.lineWidth = 1.5;
+    rctx.fillRect(ix + 1, sy, iw - 2, 8);
+    rctx.strokeRect(ix + 1, sy, iw - 2, 8);
+  });
+
+  // Marco interior moldurado del armario
+  rctx.strokeStyle = "#1d0d05";
+  rctx.lineWidth = 3.2;
+  rctx.strokeRect(ix, iy, iw, ih);
+
+  // 3. Puerta IZQUIERDA abierta en perspectiva hacia afuera
+  const drawDoorPanel = (isRight) => {
+    const hx = isRight ? ix + iw : ix;
+    const ox = isRight ? ix + iw + 54 : ix - 54;
+    const g = rctx.createLinearGradient(hx, iy, ox, iy);
+    g.addColorStop(0, isRight ? "#5e3315" : "#4a270e");
+    g.addColorStop(0.45, "#874e24");
+    g.addColorStop(1, "#5c3012");
+
+    // Sombra proyectada por la puerta abierta
+    rctx.fillStyle = "rgba(10, 4, 1, 0.42)";
+    rctx.beginPath();
+    rctx.moveTo(hx, iy + ih);
+    rctx.lineTo(ox, iy + ih + 18);
+    rctx.lineTo(ox + (isRight ? 10 : -10), iy + ih + 22);
+    rctx.lineTo(hx, iy + ih + 8);
+    rctx.closePath();
+    rctx.fill();
+
+    rctx.fillStyle = g;
+    rctx.strokeStyle = "#1b0c04";
+    rctx.lineWidth = 2.4;
+    rctx.beginPath();
+    rctx.moveTo(hx, iy - 2);
+    rctx.lineTo(ox, iy - 12);
+    rctx.lineTo(ox, iy + ih + 12);
+    rctx.lineTo(hx, iy + ih + 2);
+    rctx.closePath();
+    rctx.fill();
+    rctx.stroke();
+
+    // Cuarterón tallado interior (superior e inferior)
+    const drawRecessed = (yTop, yBot) => {
+      const m = 0.16;
+      const p1x = hx + (ox - hx) * m;
+      const p2x = hx + (ox - hx) * (1 - m);
+      rctx.fillStyle = "rgba(42, 20, 7, 0.36)";
+      rctx.strokeStyle = "rgba(198, 134, 72, 0.45)";
+      rctx.lineWidth = 1.4;
+      rctx.beginPath();
+      rctx.moveTo(p1x, iy + yTop);
+      rctx.lineTo(p2x, iy + yTop - 6);
+      rctx.lineTo(p2x, iy + yBot + 6);
+      rctx.lineTo(p1x, iy + yBot);
+      rctx.closePath();
+      rctx.fill();
+      rctx.stroke();
+    };
+    drawRecessed(18, 86);
+    drawRecessed(104, 168);
+
+    // Bisagras de hierro forjado
+    rctx.fillStyle = "#2b2f36";
+    rctx.strokeStyle = "#0e1014";
+    rctx.lineWidth = 1.2;
+    [28, 146].forEach((hy) => {
+      const bx = isRight ? hx - 2 : hx - 8;
+      rctx.fillRect(bx, iy + hy, 10, 14);
+      rctx.strokeRect(bx, iy + hy, 10, 14);
+    });
+
+    // Tirador de latón dorado
+    const tx = hx + (ox - hx) * 0.80;
+    const ty = iy + ih * 0.50;
+    rctx.fillStyle = "#f2c652";
+    rctx.strokeStyle = "#3d2506";
+    rctx.lineWidth = 1.4;
+    rctx.beginPath();
+    rctx.arc(tx, ty, 4.6, 0, Math.PI * 2);
+    rctx.fill();
+    rctx.stroke();
+  };
+  drawDoorPanel(false);
+  drawDoorPanel(true);
+
+  // 4. Objetos visibles dentro de las baldas del armario (desaparecen al cogerlos)
+  const items = typeof LECHUCK_WARDROBE_ITEMS !== "undefined" ? LECHUCK_WARDROBE_ITEMS : [];
+  items.forEach((it, idx) => {
+    if (state.taken[it.id] || hasItem(it.id)) return;
+    const cx = it.x + it.w * 0.5;
+    const cy = it.y + it.h * 0.52;
+
+    // Brillo suave en la balda para que se distingan claramente
+    const pulse = 0.22 + 0.14 * Math.sin(t * 2.8 + idx * 1.1);
+    const gg = rctx.createRadialGradient(cx, cy, 4, cx, cy, 26);
+    gg.addColorStop(0, `rgba(255, 232, 140, ${pulse.toFixed(2)})`);
+    gg.addColorStop(1, "rgba(255, 210, 100, 0)");
+    rctx.fillStyle = gg;
+    rctx.beginPath();
+    rctx.arc(cx, cy, 26, 0, Math.PI * 2);
+    rctx.fill();
+
+    rctx.save();
+    rctx.translate(cx, cy);
+    if (it.id === "boina") {
+      rctx.fillStyle = "#1a1f28";
+      rctx.strokeStyle = "#080a0d";
+      rctx.lineWidth = 1.6;
+      rctx.beginPath();
+      rctx.ellipse(0, 6, 17, 9, -0.1, 0, Math.PI * 2);
+      rctx.fill();
+      rctx.stroke();
+      rctx.fillStyle = "#2b3240";
+      rctx.beginPath();
+      rctx.ellipse(-2, 4, 11, 4.5, -0.1, 0, Math.PI * 2);
+      rctx.fill();
+      rctx.fillRect(-1.5, -5, 3, 5);
+    } else if (it.id === "cinta_temazos") {
+      rctx.fillStyle = "#2457a6";
+      rctx.strokeStyle = "#0b1a33";
+      rctx.lineWidth = 1.5;
+      rctx.beginPath();
+      rctx.roundRect(-16, -6, 32, 20, 3);
+      rctx.fill();
+      rctx.stroke();
+      rctx.fillStyle = "#ffe066";
+      rctx.fillRect(-13, -3, 26, 8);
+      rctx.fillStyle = "#101824";
+      rctx.beginPath();
+      rctx.arc(-6, 7, 3.2, 0, Math.PI * 2);
+      rctx.arc(6, 7, 3.2, 0, Math.PI * 2);
+      rctx.fill();
+    } else if (it.id === "camara_fotos") {
+      // Cámara de fotos de juguete colorida (roja, azul cielo, botón amarillo)
+      rctx.fillStyle = "#ffe047";
+      rctx.strokeStyle = "#241010";
+      rctx.lineWidth = 1.3;
+      rctx.beginPath();
+      rctx.roundRect(-12, -10, 8, 5, 1.5);
+      rctx.fill();
+      rctx.stroke();
+      rctx.fillStyle = "#3fa9f5";
+      rctx.beginPath();
+      rctx.roundRect(-3, -12, 11, 6, 1.5);
+      rctx.fill();
+      rctx.stroke();
+      rctx.fillStyle = "#fff6b8";
+      rctx.fillRect(-1, -10.5, 7, 3);
+      rctx.fillStyle = "#e63946";
+      rctx.beginPath();
+      rctx.roundRect(-16, -6, 32, 21, 4);
+      rctx.fill();
+      rctx.stroke();
+      rctx.fillStyle = "#3fa9f5";
+      rctx.fillRect(-15.5, 0, 31, 9);
+      rctx.fillStyle = "#ffe047";
+      rctx.beginPath();
+      rctx.arc(0, 4.5, 7.2, 0, Math.PI * 2);
+      rctx.fill();
+      rctx.stroke();
+      rctx.fillStyle = "#1a3b5c";
+      rctx.beginPath();
+      rctx.arc(0, 4.5, 4.6, 0, Math.PI * 2);
+      rctx.fill();
+      rctx.fillStyle = "#a8ecff";
+      rctx.beginPath();
+      rctx.arc(-1.8, 2.8, 1.6, 0, Math.PI * 2);
+      rctx.fill();
+    } else if (it.id === "abrelatas_garfios") {
+      rctx.rotate(-0.35);
+      rctx.fillStyle = "#8a99ad";
+      rctx.strokeStyle = "#1d232b";
+      rctx.lineWidth = 1.5;
+      rctx.beginPath();
+      rctx.roundRect(-14, -4, 24, 7, 3);
+      rctx.fill();
+      rctx.stroke();
+      rctx.fillStyle = "#d9e4f2";
+      rctx.beginPath();
+      rctx.arc(10, 0, 6.5, 0, Math.PI * 2);
+      rctx.fill();
+      rctx.stroke();
+      rctx.fillStyle = "#e63946";
+      rctx.fillRect(-12, -3, 10, 5);
+    } else if (it.id === "sazonador_lechugas") {
+      rctx.fillStyle = "#d9e3ea";
+      rctx.strokeStyle = "#1c2c20";
+      rctx.lineWidth = 1.4;
+      rctx.beginPath();
+      rctx.roundRect(-8, -11, 16, 6, 2);
+      rctx.fill();
+      rctx.stroke();
+      rctx.fillStyle = "#48b058";
+      rctx.beginPath();
+      rctx.roundRect(-9, -6, 18, 22, 3.5);
+      rctx.fill();
+      rctx.stroke();
+      rctx.fillStyle = "#fff4cf";
+      rctx.fillRect(-7, 1, 14, 9);
+      rctx.fillStyle = "#2b7a38";
+      rctx.beginPath();
+      rctx.arc(0, 5.5, 3, 0, Math.PI * 2);
+      rctx.fill();
+    } else if (it.id === "birrete_estudiante") {
+      rctx.fillStyle = "#1c2230";
+      rctx.strokeStyle = "#080b10";
+      rctx.lineWidth = 1.5;
+      rctx.fillRect(-9, 1, 18, 12);
+      rctx.strokeRect(-9, 1, 18, 12);
+      rctx.beginPath();
+      rctx.moveTo(0, -10);
+      rctx.lineTo(18, -2);
+      rctx.lineTo(0, 6);
+      rctx.lineTo(-18, -2);
+      rctx.closePath();
+      rctx.fill();
+      rctx.stroke();
+      // Borla dorada
+      rctx.strokeStyle = "#ffd95a";
+      rctx.lineWidth = 2;
+      rctx.beginPath();
+      rctx.moveTo(0, -2);
+      rctx.lineTo(14, 4);
+      rctx.lineTo(14, 14);
+      rctx.stroke();
+      rctx.fillStyle = "#ffd95a";
+      rctx.beginPath();
+      rctx.arc(14, 14, 2.5, 0, Math.PI * 2);
+      rctx.fill();
+    }
+    rctx.restore();
+  });
+
+  rctx.restore();
 }
 
 let lechuckRoomActors = [];
 let lechuckRoomLastTs = 0;
 
-function clampLechuckFloor(x, y) {
-  return {
-    x: Math.max(108, Math.min(826, x)),
-    y: Math.max(418, Math.min(516, y))
-  };
+function isLechuckRoomBlocked(x, y) {
+  const pad = 16;
+  const obs = typeof LECHUCK_ROOM_OBSTACLES !== "undefined" ? LECHUCK_ROOM_OBSTACLES : [];
+  for (let i = 0; i < obs.length; i++) {
+    const o = obs[i];
+    if (x >= o.x - pad && x <= o.x + o.w + pad && y >= o.y - 6 && y <= o.y + o.h + 6) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function clampLechuckFloor(rawX, rawY) {
+  let x = Math.max(162, Math.min(782, rawX));
+  let y = Math.max(418, Math.min(508, rawY));
+  if (!isLechuckRoomBlocked(x, y)) return { x, y };
+
+  // Deslizar suavemente fuera del mueble/silla más cercano
+  const candidates = [];
+  for (let r = 14; r <= 240; r += 16) {
+    for (let a = 0; a < 16; a++) {
+      const ang = (a / 16) * Math.PI * 2;
+      const cx = Math.max(162, Math.min(782, x + Math.cos(ang) * r));
+      const cy = Math.max(418, Math.min(508, y + Math.sin(ang) * r * 0.72));
+      if (!isLechuckRoomBlocked(cx, cy)) {
+        candidates.push({ x: cx, y: cy, d: Math.hypot(cx - x, cy - y) });
+      }
+    }
+    if (candidates.length > 0) break;
+  }
+  if (candidates.length === 0) return { x: 348, y: 446 };
+  candidates.sort((a, b) => a.d - b.d);
+  return { x: candidates[0].x, y: candidates[0].y };
 }
 
 function getLechuckRoomRoster() {
@@ -1158,14 +1482,15 @@ function getLechuckRoomRoster() {
   if (state.activeCrewId === "pirarti" && state.pirartiJoined) return ["pirarti", "male", "female"];
   if (state.activeCrewId === "cesar" && state.cesarJoined) return ["cesar", "male", "female"];
   if (state.activeCrewId === "swordmaster" && state.swordMasterJoined) return ["swordmaster", "male", "female"];
+  if (state.activeCrewId === "piratux" && state.piratuxJoined) return ["piratux", "male", "female"];
   return [activeId, otherId];
 }
 
 function initLechuckRoomActors() {
   const roster = getLechuckRoomRoster();
   lechuckRoomActors = roster.map((id, idx) => {
-    const startX = 215 - idx * 64;
-    const startY = 472 - (idx % 2) * 8;
+    const startX = 248 - idx * 54;
+    const startY = 468 - (idx % 2) * 8;
     const p = clampLechuckFloor(startX, startY);
     return {
       id,
@@ -1228,19 +1553,36 @@ function updateLechuckRoomActors(now) {
     const dist = Math.hypot(dx, dy);
     if (Math.abs(dx) > 1.5) a.facing = dx >= 0 ? 1 : -1;
     if (dist <= speed * dt) {
-      a.x = a.tx;
-      a.y = a.ty;
+      const snapped = clampLechuckFloor(a.tx, a.ty);
+      a.x = snapped.x;
+      a.y = snapped.y;
       a.moving = false;
       if (a.onArrive) {
         const cb = a.onArrive;
         a.onArrive = null;
         cb();
       }
-    } else {
-      a.x += (dx / dist) * speed * dt;
-      a.y += (dy / dist) * speed * dt;
-      a.stride += speed * dt;
+      return;
     }
+    const nx = a.x + (dx / dist) * speed * dt;
+    const ny = a.y + (dy / dist) * speed * dt;
+    if (!isLechuckRoomBlocked(nx, ny)) {
+      a.x = nx;
+      a.y = ny;
+    } else if (!isLechuckRoomBlocked(nx, a.y)) {
+      a.x = nx;
+    } else if (!isLechuckRoomBlocked(a.x, ny)) {
+      a.y = ny;
+    } else {
+      a.moving = false;
+      if (a.onArrive) {
+        const cb = a.onArrive;
+        a.onArrive = null;
+        cb();
+      }
+      return;
+    }
+    a.stride += speed * dt;
   });
 }
 
@@ -1305,6 +1647,12 @@ function drawLechuckRoomActors(rctx, t) {
       img = images.swordMaster;
       dw = SWORD_MASTER_NPC.idleW;
       dh = SWORD_MASTER_NPC.idleH;
+    } else if (a.id === "piratux") {
+      img = (images.piratuxCamera && images.piratuxCamera.complete && images.piratuxCamera.naturalWidth > 0)
+        ? images.piratuxCamera
+        : images.guardMopIdle;
+      dw = GUARD_NPC.idleW || 112;
+      dh = GUARD_NPC.idleH || 222;
     }
     if (!img || !img.complete || img.naturalWidth === 0) return;
 
@@ -1453,6 +1801,13 @@ function getLechuckRoomCoords(e) {
 function hitTestLechuckRoom(e) {
   const pt = getLechuckRoomCoords(e);
   if (!pt) return null;
+  if (state.lechuckWardrobeOpen && typeof LECHUCK_WARDROBE_ITEMS !== "undefined") {
+    const wItem = LECHUCK_WARDROBE_ITEMS.find((it) => {
+      if (state.taken[it.id] || hasItem(it.id)) return false;
+      return pt.x >= it.x && pt.x <= it.x + it.w && pt.y >= it.y && pt.y <= it.y + it.h;
+    });
+    if (wItem) return { ...wItem, isWardrobeItem: true };
+  }
   return LECHUCK_ROOM_HOTSPOTS.find((hs) => {
     if (hs.id === "botella_ron" && state.taken.botella_ron) return false;
     if (hs.id === "sword_master") {
@@ -1601,6 +1956,28 @@ function openSwordMasterNarutoMenu() {
 
 function handleLechuckRoomClick(hs) {
   if (!hs) return;
+  if (hs.isWardrobeItem) {
+    if (state.taken[hs.id] || hasItem(hs.id)) return;
+    const verb = state.verbLocked ? state.currentVerb : "Coger";
+    const lookTexts = {
+      boina: "Una elegante boina de paño negro. ¡Tiene pinta de quedarle de lujo a Pirata Garrapata!",
+      cinta_temazos: "Una cinta de radiocassette con la etiqueta «Temazos piratas» escrita a rotulador.",
+      camara_fotos: "Una cámara de fotos de juguete de colores. ¡Saca flashes de mentira cuando aprietas el botón!",
+      abrelatas_garfios: "Un abrelatas especial diseñado para garfios oxidados. Muy útil para cualquier pirata manco.",
+      sazonador_lechugas: "Un frasco de sazonador especial para lechugas. ¡Ideal para conquistar el estómago de PirArti!",
+      birrete_estudiante: "Un birrete de estudiante con borla dorada. ¡Seguro que al Grumete Cesar le viene de perlas!"
+    };
+    if (verb === "Mirar") {
+      showLechuckRoomSpeech(lookTexts[hs.id] || `Es ${hs.name}.`, 4200);
+      return;
+    }
+    state.taken[hs.id] = true;
+    addItem(hs.id, hs.name);
+    if (hs.id === "cinta_temazos") state.temazosUnlocked = true;
+    SFX.pickup();
+    showLechuckRoomSpeech(`¡Me llevo ${hs.name}!`, 3000);
+    return;
+  }
   const verb = state.verbLocked ? state.currentVerb : (
     hs.id === "cuadro_cinturon" ? "Mirar" :
     hs.id === "botella_ron" ? "Coger" :
@@ -1742,7 +2119,9 @@ function initLechuckRoomEvents() {
       sword_master: smMoved ? { x: 626, y: 454 } : { x: 696, y: 472 },
       puerta_lechuck: { x: 778, y: 458 }
     };
-    const dest = walkTargets[hit.id] || { x: hit.x + hit.w * 0.5, y: 456 };
+    const dest = hit.isWardrobeItem
+      ? { x: 348, y: 432 }
+      : (walkTargets[hit.id] || { x: hit.x + hit.w * 0.5, y: 456 });
     commandLechuckWalk(dest.x, dest.y, () => {
       handleLechuckRoomClick(hit);
     });
@@ -2055,6 +2434,12 @@ function drawTronoLechuckActors(rctx, t) {
       img = images.swordMaster;
       dw = SWORD_MASTER_NPC.idleW;
       dh = SWORD_MASTER_NPC.idleH;
+    } else if (a.id === "piratux") {
+      img = (images.piratuxCamera && images.piratuxCamera.complete && images.piratuxCamera.naturalWidth > 0)
+        ? images.piratuxCamera
+        : images.guardMopIdle;
+      dw = GUARD_NPC.idleW || 112;
+      dh = GUARD_NPC.idleH || 222;
     }
     if (!img || !img.complete || img.naturalWidth === 0) return;
 
@@ -2395,18 +2780,18 @@ function drawTronoLechuck(now = performance.now()) {
 
   rctx.restore();
 
-  // Resaltado sutil de hotspots al pasar el ratón o con pistas
-  if (tronoDuelPhase === "none" && (tronoLechuckHoverId || state.showHints)) {
+  // Resaltado de objetos interactivos únicamente cuando se activa "Pistas"
+  if (tronoDuelPhase === "none" && state.showHints) {
     const list = typeof LECHUCK_THRONE_HOTSPOTS !== "undefined" ? LECHUCK_THRONE_HOTSPOTS : [];
     list.forEach((hs) => {
       if (hs.id === "pelota_futbol" && state.taken.pelota_futbol) return;
-      if (state.showHints || hs.id === tronoLechuckHoverId) {
-        rctx.save();
-        rctx.strokeStyle = hs.id === tronoLechuckHoverId ? "#ff9f66" : "rgba(125,226,255,0.65)";
-        rctx.lineWidth = hs.id === tronoLechuckHoverId ? 3 : 2;
-        rctx.strokeRect(hs.x, hs.y, hs.w, hs.h);
-        rctx.restore();
-      }
+      rctx.save();
+      rctx.strokeStyle = "rgba(125,226,255,0.75)";
+      rctx.lineWidth = 2;
+      rctx.setLineDash([6, 4]);
+      rctx.strokeRect(hs.x, hs.y, hs.w, hs.h);
+      rctx.setLineDash([]);
+      rctx.restore();
     });
   }
 }
@@ -3154,6 +3539,12 @@ function drawCofaMastilActors(rctx, t) {
       img = images.swordMaster;
       dw = SWORD_MASTER_NPC.idleW;
       dh = SWORD_MASTER_NPC.idleH;
+    } else if (a.id === "piratux") {
+      img = (images.piratuxCamera && images.piratuxCamera.complete && images.piratuxCamera.naturalWidth > 0)
+        ? images.piratuxCamera
+        : images.guardMopIdle;
+      dw = GUARD_NPC.idleW || 112;
+      dh = GUARD_NPC.idleH || 222;
     }
     if (!img || !img.complete || img.naturalWidth === 0) return;
 
@@ -3283,16 +3674,17 @@ function drawCofaMastil(now = performance.now()) {
 
   drawCofaMastilActors(rctx, t);
 
-  if (cofaMastilHoverId || state.showHints) {
+  // Resaltado de objetos interactivos únicamente cuando se activa "Pistas"
+  if (state.showHints) {
     const list = typeof COFA_HOTSPOTS !== "undefined" ? COFA_HOTSPOTS : [];
     list.forEach((hs) => {
-      if (state.showHints || hs.id === cofaMastilHoverId) {
-        rctx.save();
-        rctx.strokeStyle = hs.id === cofaMastilHoverId ? "#ffe066" : "rgba(125,226,255,0.65)";
-        rctx.lineWidth = hs.id === cofaMastilHoverId ? 3 : 2;
-        rctx.strokeRect(hs.x, hs.y, hs.w, hs.h);
-        rctx.restore();
-      }
+      rctx.save();
+      rctx.strokeStyle = "rgba(125,226,255,0.75)";
+      rctx.lineWidth = 2;
+      rctx.setLineDash([6, 4]);
+      rctx.strokeRect(hs.x, hs.y, hs.w, hs.h);
+      rctx.setLineDash([]);
+      rctx.restore();
     });
   }
 }
@@ -3338,7 +3730,8 @@ function admirePirateFlagInCofa() {
     pourata: "¡Jolly Roger en lo más alto! ¡Así da gusto navegar!",
     pirarti: "¡Qué frescor da esa bandera allá arriba!",
     cesar: "¡Símbolo indiscutible de soberanía marítima y geopolítica pirata!",
-    swordmaster: "¡Ni la mejor hoja brilla tanto como esa bandera pirata!"
+    swordmaster: "¡Ni la mejor hoja brilla tanto como esa bandera pirata!",
+    piratux: "¡Déjame hacerle una foto a esa bandera con la cámara de juguete!"
   };
   showCofaMastilSpeech(lines[leaderId] || lines.male, 4400);
 }
@@ -3396,6 +3789,11 @@ function handleCofaMastilClick(hs) {
     return;
   }
   if (hs.id === "bandera_pirata") {
+    if (state.verbLocked && state.currentVerb === "Coger") {
+      SFX.nope();
+      showCofaMastilSpeech("No pienso robar la bandera pirata. Hasta los piratas tenemos un código ético", 4200);
+      return;
+    }
     admirePirateFlagInCofa();
     return;
   }

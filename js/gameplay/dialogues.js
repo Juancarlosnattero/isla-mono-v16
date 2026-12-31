@@ -342,6 +342,31 @@ const CLOSEUP_PROFILES = {
     ],
     lidColor: "rgba(206, 152, 122, 0.92)",
     lanterns: []
+  },
+  piratux: {
+    imageKey: "piratuxCloseup",
+    nameplate: "☠ PiraTux",
+    alignY: 0.14,
+    mouthX: 0.506,
+    mouthY: 0.252,
+    mouthClipTop: 0.232,
+    mouthRx: 0.032,
+    jawCenterY: 0.292,
+    jawRx: 0.052,
+    jawRy: 0.044,
+    jawPatchX: 0.454,
+    jawPatchY: 0.256,
+    jawPatchW: 0.104,
+    jawPatchH: 0.088,
+    eyes: [
+      { x: 0.491, y: 0.186, rx: 0.013, ry: 0.008 },
+      { x: 0.533, y: 0.181, rx: 0.013, ry: 0.008 }
+    ],
+    lidColor: "rgba(202, 150, 122, 0.92)",
+    lanterns: [
+      { x: 0.175, y: 0.305, p: 0.6 },
+      { x: 0.678, y: 0.345, p: 2.1 }
+    ]
   }
 };
 
@@ -843,6 +868,7 @@ async function runPourataExchange(playerText, npcReply, exitAfter = false, onExi
   }
   if (onReplyStart) onReplyStart();
   if (activeCloseupNpc === "garrapata" || activeCloseupNpc === "garrapataStanding") SFX.speakGarrapata();
+  else if (activeCloseupNpc === "piratux") SFX.speakGarrapata();
   else if (activeCloseupNpc === "cerveza") SFX.speakCerveza();
   else if (activeCloseupNpc === "lechuga") SFX.speakLechuga();
   else if (activeCloseupNpc === "paco") SFX.speakPaco();
@@ -864,6 +890,8 @@ async function runPourataExchange(playerText, npcReply, exitAfter = false, onExi
     if (onExitComplete) onExitComplete();
   } else if (activeCloseupNpc === "garrapata" || activeCloseupNpc === "garrapataStanding") {
     openGarrapataDialogue();
+  } else if (activeCloseupNpc === "piratux") {
+    openPiraTuxDialogue();
   } else if (activeCloseupNpc === "cerveza" || activeCloseupNpc === "lechuga") {
     openBodegaSailorDialogue(activeCloseupNpc);
   } else if (activeCloseupNpc === "paco") {
@@ -1004,7 +1032,7 @@ function openPacoDialogue() {
   const pacoOptions = [
     {
       label: "¿Qué haces durmiendo a estas horas, gandul?",
-      reply: "Si son las 4, hora de la siesta",
+      reply: "Si son las CUATRO, hora de la siesta",
       exit: false
     },
     {
@@ -1246,6 +1274,92 @@ function openBodegaSailorDialogue(which) {
   statusLine.innerHTML = state.activeId === "female"
     ? `<span class="verb-word">Insultar</span> a ${npc.name}`
     : `<span class="verb-word">Hablar</span> con ${npc.name}`;
+}
+
+function startPiraTuxConversation(opener = "") {
+  if (state.isBusy) return;
+  activeCloseupNpc = "piratux";
+  pourataNameplate.textContent = CLOSEUP_PROFILES.piratux.nameplate;
+  if (pourataOverlay) pourataOverlay.classList.add("visible");
+  renderPourataPortrait(0.016, performance.now());
+  const introLine = state.guardMopping
+    ? opener + "¿Qué tal va esa limpieza del charco?"
+    : opener + "Hola, grandullón... ¿nos dejas pasar por esa puerta?";
+  const introReply = state.guardMopping
+    ? "¡Ahora no me hables! ¡Tengo que limpiar este maldito charco de agua!"
+    : "Tengo el suelo seco, que siga así";
+  runPourataExchange(introLine, introReply, false);
+}
+
+function openPiraTuxDialogue() {
+  if (state.isBusy) return;
+  activeCloseupNpc = "piratux";
+  pourataNameplate.textContent = CLOSEUP_PROFILES.piratux.nameplate;
+  if (pourataOverlay) pourataOverlay.classList.add("visible");
+  state.dialogueOpen = true;
+  dialogueMenu.innerHTML = "";
+
+  const opts = [];
+  if (!state.guardMopping) {
+    opts.push({
+      label: "¿Nos dejas pasar por esa puerta?",
+      reply: "Tengo el suelo seco, que siga así",
+      exit: false
+    });
+    opts.push({
+      label: "¿Por qué vigilas con una fregona en vez de una espada?",
+      reply: "¡Con esta fregona he derrotado a manchas peores que tú!",
+      exit: false
+    });
+  } else {
+    opts.push({
+      label: "¿Qué tal va esa limpieza del charco?",
+      reply: "¡Ahora no me hables! ¡Tengo que limpiar este maldito charco de agua!",
+      exit: false
+    });
+  }
+
+  if (state.taken.espada_madera || hasItem("espada_madera")) {
+    opts.push({
+      label: "Desafiar a un duelo",
+      action: () => {
+        closeDialogue();
+        closePourataOverlay();
+        SFX.nope();
+        runSequence([{ who: state.activeId, text: "No pienso desafiar a este armario", duration: 2800 }]);
+      }
+    });
+  }
+
+  opts.push({
+    label: "Mejor me voy...",
+    reply: state.guardMopping ? "¡Y no pises lo fregado!" : "Eso pensaba. ¡Y mantén el suelo seco!",
+    exit: true
+  });
+
+  opts.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dlg-option";
+    btn.dataset.num = String(idx + 1);
+    btn.innerHTML = `<span class="dlg-num">${idx + 1}.</span>${opt.label}`;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.click();
+      if (typeof opt.action === "function") {
+        opt.action();
+        return;
+      }
+      const line = state.activeId === "female" ? `${nextFemaleInsult()} ${opt.label}` : opt.label;
+      runPourataExchange(line, opt.reply, opt.exit);
+    });
+    dialogueMenu.appendChild(btn);
+  });
+
+  dialogueMenu.style.display = "flex";
+  statusLine.innerHTML = state.activeId === "female"
+    ? `<span class="verb-word">Insultar</span> a PiraTux`
+    : `<span class="verb-word">Hablar</span> con PiraTux`;
 }
 
 // Menú al observar la estantería de la Habitación del Capitán (permite coger el libro)

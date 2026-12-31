@@ -109,7 +109,7 @@ function commandLeaderWalk(rawWorldX, rawWorldY, onArrive = null, showRipple = t
   if (Math.abs(dx) > 2) leader.facing = dx >= 0 ? 1 : -1;
 
   // El acompañante (o ambos protagonistas cuando un miembro de la tripulación lidera) sigue detrás
-  const isCrewLeader = (state.activeCrewId === "garrapata" && state.garrapataJoined) || (state.activeCrewId === "paco" && state.pacoJoined) || (state.activeCrewId === "pourata" && state.pourataJoined) || (state.activeCrewId === "pirarti" && state.pirartiJoined) || (state.activeCrewId === "cesar" && state.cesarJoined) || (state.activeCrewId === "swordmaster" && state.swordMasterJoined);
+  const isCrewLeader = (state.activeCrewId === "garrapata" && state.garrapataJoined) || (state.activeCrewId === "paco" && state.pacoJoined) || (state.activeCrewId === "pourata" && state.pourataJoined) || (state.activeCrewId === "pirarti" && state.pirartiJoined) || (state.activeCrewId === "cesar" && state.cesarJoined) || (state.activeCrewId === "swordmaster" && state.swordMasterJoined) || (state.activeCrewId === "piratux" && state.piratuxJoined);
   if (isCrewLeader) {
     if (followBehind) {
       state.leaderTrail = [{ x: leader.x, y: leader.y }];
@@ -352,9 +352,17 @@ function updateCharactersAndCamera(dt) {
   if (state.swordMasterChar && state.swordMasterChar.boardGameTimer > 0) {
     state.swordMasterChar.boardGameTimer = Math.max(0, state.swordMasterChar.boardGameTimer - dt);
   }
+  if (state.piratuxChar) {
+    if (state.piratuxChar.weightsTimer > 0) {
+      state.piratuxChar.weightsTimer = Math.max(0, state.piratuxChar.weightsTimer - dt);
+    }
+    if (state.piratuxChar.photoTimer > 0) {
+      state.piratuxChar.photoTimer = Math.max(0, state.piratuxChar.photoTimer - dt);
+    }
+  }
 
   // 2. Movimiento natural de los acompañantes detrás del líder
-  const isCrewLeaderActive = (state.activeCrewId === "garrapata" && state.garrapataJoined) || (state.activeCrewId === "paco" && state.pacoJoined) || (state.activeCrewId === "pourata" && state.pourataJoined) || (state.activeCrewId === "pirarti" && state.pirartiJoined) || (state.activeCrewId === "cesar" && state.cesarJoined) || (state.activeCrewId === "swordmaster" && state.swordMasterJoined);
+  const isCrewLeaderActive = (state.activeCrewId === "garrapata" && state.garrapataJoined) || (state.activeCrewId === "paco" && state.pacoJoined) || (state.activeCrewId === "pourata" && state.pourataJoined) || (state.activeCrewId === "pirarti" && state.pirartiJoined) || (state.activeCrewId === "cesar" && state.cesarJoined) || (state.activeCrewId === "swordmaster" && state.swordMasterJoined) || (state.activeCrewId === "piratux" && state.piratuxJoined);
   const followersToStep = isCrewLeaderActive
     ? [state.chars.male, state.chars.female]
     : [follower];

@@ -282,7 +282,7 @@
       <button id="btn-replay-intro" type="button" title="Volver a ver el vídeo de introducción">↺ Ver intro</button>
       <div id="title-menu-buttons">
         <button id="btn-menu-play" class="title-menu-btn primary" type="button">▶ Jugar</button>
-        <a id="btn-menu-videoclip" class="title-menu-btn" href="https://youtu.be/VEVATgvj33E?si=iJ_IDgqsUbo1skg_" target="_blank" rel="noopener noreferrer">🎬 Videoclip</a>
+        <button id="btn-menu-videoclip" class="title-menu-btn" type="button">🎬 Videos</button>
         <button id="btn-menu-music" class="title-menu-btn" type="button">🎵 Música</button>
       </div>
     </div>
@@ -311,6 +311,17 @@
             <input id="jukebox-vol" type="range" min="0" max="1" step="0.05" value="0.5" style="width:92px;accent-color:#f5c84c;cursor:pointer;" />
           </label>
           <button id="btn-jukebox-back" class="jukebox-back-btn" type="button">← Volver al menú</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="videos-menu" role="dialog" aria-label="Galería de videos y cinemáticas">
+      <div class="jukebox-card videos-card">
+        <div class="jukebox-title">🎬 Videos — Isla Mono 🎬</div>
+        <div id="videos-playlist" class="jukebox-playlist videos-playlist" role="list" aria-label="Listado de videos y cinemáticas"></div>
+        <div class="jukebox-footer">
+          <span id="videos-count-label" style="color:#d4e4f7;font-size:clamp(11px,1.25vw,13px);">1 disponible</span>
+          <button id="btn-videos-back" class="jukebox-back-btn" type="button">← Volver al menú</button>
         </div>
       </div>
     </div>
@@ -350,25 +361,25 @@
 </div>
 
 <!-- Módulos del juego (ordenados con defer para funcionar directamente con doble clic en index.html y en GitHub Pages) -->
-<script defer src="./js/config/assets.js?v=16.23"></script>
-<script defer src="./js/config/world.js?v=16.23"></script>
-<script defer src="./js/config/items.js?v=16.23"></script>
-<script defer src="./js/core/dom.js?v=16.23"></script>
-<script defer src="./js/core/state.js?v=16.23"></script>
-<script defer src="./js/core/audio.js?v=16.23"></script>
-<script defer src="./js/core/speech.js?v=16.23"></script>
-<script defer src="./js/engine/hitTest.js?v=16.23"></script>
-<script defer src="./js/engine/movement.js?v=16.23"></script>
-<script defer src="./js/engine/particles.js?v=16.23"></script>
-<script defer src="./js/gameplay/scumm.js?v=16.23"></script>
-<script defer src="./js/gameplay/duel.js?v=16.23"></script>
-<script defer src="./js/gameplay/dialogues.js?v=16.23"></script>
-<script defer src="./js/gameplay/spyglass.js?v=16.23"></script>
-<script defer src="./js/gameplay/actions.js?v=16.23"></script>
-<script defer src="./js/gameplay/interactions.js?v=16.23"></script>
-<script defer src="./js/engine/renderer.js?v=16.23"></script>
-<script defer src="./js/ui/intro.js?v=16.23"></script>
-<script defer src="./js/ui/input.js?v=16.23"></script>
-<script defer src="./js/main.js?v=16.23"></script>
+<script defer src="./js/config/assets.js?v=16.32"></script>
+<script defer src="./js/config/world.js?v=16.32"></script>
+<script defer src="./js/config/items.js?v=16.32"></script>
+<script defer src="./js/core/dom.js?v=16.32"></script>
+<script defer src="./js/core/state.js?v=16.32"></script>
+<script defer src="./js/core/audio.js?v=16.32"></script>
+<script defer src="./js/core/speech.js?v=16.32"></script>
+<script defer src="./js/engine/hitTest.js?v=16.32"></script>
+<script defer src="./js/engine/movement.js?v=16.32"></script>
+<script defer src="./js/engine/particles.js?v=16.32"></script>
+<script defer src="./js/gameplay/scumm.js?v=16.32"></script>
+<script defer src="./js/gameplay/duel.js?v=16.32"></script>
+<script defer src="./js/gameplay/dialogues.js?v=16.32"></script>
+<script defer src="./js/gameplay/spyglass.js?v=16.32"></script>
+<script defer src="./js/gameplay/actions.js?v=16.32"></script>
+<script defer src="./js/gameplay/interactions.js?v=16.32"></script>
+<script defer src="./js/engine/renderer.js?v=16.32"></script>
+<script defer src="./js/ui/intro.js?v=16.32"></script>
+<script defer src="./js/ui/input.js?v=16.32"></script>
+<script defer src="./js/main.js?v=16.32"></script>
 </body>
 </html>

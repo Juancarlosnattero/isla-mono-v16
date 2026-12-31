@@ -6,6 +6,7 @@ const INTRO_VIDEO_SRC = "./assets/media/intro.mp4";
 const INTRO_FINAL_FRAME_SRC = "./assets/media/intro_last_frame.jpg";
 const SWORD_VIDEO_SRC = "./assets/media/espada_madera.mp4";
 const SWORD_MASTER_VIDEO_SRC = "./assets/media/sword_master_intro.mp4";
+const PIRATUX_VIDEO_SRC = "./assets/media/piratux_join.mp4";
 const MUSIC_TRACKS = [
   {
     id: "isla_del_mono",
@@ -128,10 +129,12 @@ const EXTRA_ASSETS = {
   cesarIdle: "./assets/images/sprites/cesar_idle.png",
   pirartiIdle: "./assets/images/sprites/pirarti_idle.png",
   swordMaster: "./assets/images/sprites/sword_master.png",
-  duelMaleSwordMaster: "./assets/images/duels/duel_male_swordmaster.jpg",
-  duelFemaleSwordMaster: "./assets/images/duels/duel_female_swordmaster.jpg",
+  duelMaleSwordMaster: "./assets/images/duels/duel_male_swordmaster.jpg?v=16.31",
+  duelFemaleSwordMaster: "./assets/images/duels/duel_female_swordmaster.jpg?v=16.31",
   camaraTronoLechuck: "./assets/images/scenes/camara_trono_lechuck.jpg",
   cofaMastil: "./assets/images/scenes/cofa_mastil.jpg",
+  piratuxCloseup: "./assets/images/closeups/piratux_closeup.jpg",
+  piratuxCamera: "./assets/images/sprites/piratux_camera.png",
 };
 
 const images = {};
@@ -175,7 +178,9 @@ const SPECIAL_ICONS = {
   Beber: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><rect x="7" y="10" width="14" height="17" rx="2.5" fill="#d99326" stroke="#4a2804" stroke-width="1.8"/><path d="M21 13h3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-2.5 2.5H21" stroke="#4a2804" stroke-width="2.4" stroke-linecap="round"/><path d="M6.5 10.5c0-2.5 2-4 4.2-3.5 1-2 4.2-2.2 5.6-.4 2.2-.8 5.2.6 5 3.9H6.5z" fill="#fff8dc" stroke="#6b4b08" stroke-width="1.2"/><path d="M10.5 15v8M15 15v8" stroke="#ffd859" stroke-width="1.6" stroke-linecap="round"/></svg>`,
   DarLaBrasa: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="11" fill="#2c75b8" stroke="#0d2a47" stroke-width="1.8"/><path d="M5.5 16h21M16 5c3 3 4.5 6.8 4.5 11s-1.5 8-4.5 11c-3-3-4.5-6.8-4.5-11s1.5-8 4.5-11z" stroke="#9ee8ff" stroke-width="1.4"/><path d="M8 10.5h16M8 21.5h16" stroke="#9ee8ff" stroke-width="1.2"/></svg>`,
   JuegosDeMesa: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><rect x="4" y="4" width="15" height="15" rx="3" fill="#f7f2e4" stroke="#2c1d10" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.4" fill="#b81d24"/><circle cx="14.5" cy="14.5" r="1.4" fill="#b81d24"/><circle cx="11.5" cy="11.5" r="1.4" fill="#b81d24"/><rect x="13" y="13" width="15" height="15" rx="3" fill="#2c5e3a" stroke="#112b19" stroke-width="1.8"/><circle cx="17.5" cy="17.5" r="1.4" fill="#ffe066"/><circle cx="23.5" cy="17.5" r="1.4" fill="#ffe066"/><circle cx="17.5" cy="23.5" r="1.4" fill="#ffe066"/><circle cx="23.5" cy="23.5" r="1.4" fill="#ffe066"/></svg>`,
-  Duelo: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><path d="M5 25l19-19 3 1-1 3L7 29l-2-4z" fill="#dce8f5" stroke="#233040" stroke-width="1.4" stroke-linejoin="round"/><path d="M27 25L8 6 5 7l1 3 19 19 2-4z" fill="#dce8f5" stroke="#233040" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 21l7 7M28 21l-7 7" stroke="#c98e2b" stroke-width="2.6" stroke-linecap="round"/></svg>`
+  Duelo: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><path d="M5 25l19-19 3 1-1 3L7 29l-2-4z" fill="#dce8f5" stroke="#233040" stroke-width="1.4" stroke-linejoin="round"/><path d="M27 25L8 6 5 7l1 3 19 19 2-4z" fill="#dce8f5" stroke="#233040" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 21l7 7M28 21l-7 7" stroke="#c98e2b" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+  HacerPesas: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><line x1="5" y1="16" x2="27" y2="16" stroke="#b8c4d0" stroke-width="3.2" stroke-linecap="round"/><rect x="3" y="9.5" width="4.5" height="13" rx="1.4" fill="#2c333c" stroke="#0f1216" stroke-width="1.4"/><rect x="7.5" y="11.5" width="3" height="9" rx="1" fill="#46515e" stroke="#0f1216" stroke-width="1.2"/><rect x="24.5" y="9.5" width="4.5" height="13" rx="1.4" fill="#2c333c" stroke="#0f1216" stroke-width="1.4"/><rect x="21.5" y="11.5" width="3" height="9" rx="1" fill="#46515e" stroke="#0f1216" stroke-width="1.2"/></svg>`,
+  Fotografiar: `<svg class="verb-icon" viewBox="0 0 32 32" fill="none"><rect x="4" y="10" width="24" height="16" rx="3" fill="#ffd23f" stroke="#5c3600" stroke-width="1.8"/><rect x="6" y="12.5" width="20" height="11" rx="1.5" fill="#2994e3"/><path d="M11 10l2-3h6l2 3" fill="#ffd23f" stroke="#5c3600" stroke-width="1.5" stroke-linejoin="round"/><circle cx="16" cy="18" r="5" fill="#e63946" stroke="#5c0c12" stroke-width="1.4"/><circle cx="16" cy="18" r="2.6" fill="#1d3557"/><circle cx="15" cy="17" r="0.9" fill="#a8dadc"/><rect x="22" y="7.8" width="3.8" height="2.2" rx="0.8" fill="#e63946"/></svg>`
 };
 
 

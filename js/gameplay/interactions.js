@@ -280,6 +280,11 @@ function interactWithTarget(target, wx, wy) {
       }]);
       return;
     }
+    if (activeId === "female" && id === "male") {
+      const maleName = (state.chars.male && state.chars.male.name) || name;
+      runSequence([{ who: activeId, text: `Vaya ejemplar más lamentable de ${maleName}` }]);
+      return;
+    }
     runSequence([{ who: activeId, text: `Parece un buen ejemplar de ${name.toLowerCase()}.` }]);
     return;
   }
@@ -547,7 +552,23 @@ function interactWithTarget(target, wx, wy) {
     if (id === "guardia_fregona") {
       commandLeaderWalk(Math.min(state.guardX - 92, 608), 444, () => {
         getActiveChar().facing = state.guardX >= getActiveChar().x ? 1 : -1;
-        if (givenItem.id === "garfio_grog") {
+        if (givenItem.id === "camara_fotos") {
+          removeItem("camara_fotos");
+          const afterJoinVideo = () => {
+            state.piratuxJoined = true;
+            SFX.treasureFanfare();
+            if (typeof syncCharacterUI === "function") syncCharacterUI();
+            showToast("PiraTux se ha unido a tu tripulación");
+            runSequence([
+              { who: "guardia", text: "¡Una cámara de fotos de juguete! ¡Adiós fregona, hola fotoperiodismo pirata! ¡Me uno a tu tripulación!", duration: 4200 }
+            ]);
+          };
+          if (typeof playCinematicVideo === "function" && typeof GUARD_NPC.joinVideoSrc === "string") {
+            playCinematicVideo(GUARD_NPC.joinVideoSrc, afterJoinVideo);
+          } else {
+            afterJoinVideo();
+          }
+        } else if (givenItem.id === "garfio_grog") {
           SFX.nope();
           runSequence([
             { who: activeId, text: "¿Te apetece un trago de grog, grandullón?" },
@@ -1054,17 +1075,8 @@ function interactWithTarget(target, wx, wy) {
       const walkX = Math.max(210, Math.min(state.guardX - 96, GUARD_NPC.walkTo.x));
       commandLeaderWalk(walkX, GUARD_NPC.walkTo.y, () => {
         getActiveChar().facing = state.guardX >= getActiveChar().x ? 1 : -1;
-        const opener = isInsult ? nextFemaleInsult() + " " : "";
-        if (!state.guardMopping) {
-          runSequence([
-            { who: activeId, text: opener + "Hola, grandullón... ¿nos dejas pasar por esa puerta?" },
-            { who: "guardia", text: "Tengo el suelo seco, que siga así", duration: 2400 }
-          ]);
-        } else {
-          runSequence([
-            { who: activeId, text: opener + "¿Qué tal va esa limpieza del charco?" },
-            { who: "guardia", text: "¡Ahora no me hables! ¡Tengo que limpiar este maldito charco de agua!", duration: 2400 }
-          ]);
+        if (typeof startPiraTuxConversation === "function") {
+          startPiraTuxConversation(isInsult ? nextFemaleInsult() + " " : "");
         }
       }, false, true);
       return;
@@ -1650,6 +1662,14 @@ function handleInventoryClick(item) {
       runSequence([{ who, text: "Según el mapa, la X está... debajo de una mancha sospechosa de grog." }]);
     } else if (item.id === "tintero") {
       runSequence([{ who, text: "Con pluma y tintero ya podría escribir mis propias aventuras piratas." }]);
+    } else if (item.id === "camara_fotos") {
+      SFX.pickup();
+      const flash = document.createElement("div");
+      flash.style.cssText = "position:fixed;inset:0;background:#fff;opacity:0.92;pointer-events:none;z-index:9999;transition:opacity 0.24s ease-out;";
+      document.body.appendChild(flash);
+      requestAnimationFrame(() => { flash.style.opacity = "0"; });
+      setTimeout(() => { if (flash.parentNode) flash.parentNode.removeChild(flash); }, 280);
+      runSequence([{ who, text: "*¡CLICK!* ¡Foto para el álbum pirata! ¡Qué bien hemos salido!" }]);
     } else {
       runSequence([{ who, text: `Ahora mismo no sé dónde usar ${item.name.toLowerCase()}.` }]);
     }
@@ -1742,6 +1762,7 @@ function handleInventoryClick(item) {
     birrete_estudiante: "Un birrete de estudiante con borla dorada. ¡Seguro que al Grumete Cesar le viene de perlas para sus charlas!",
     llave_armario: "La llave que me dio la Maestra de la Espada. ¡Abre el armario grande de la cámara de LeChuck!",
     botella_ron: "Ron almirante. Vaya, esto es peor que anticongelante",
+    camara_fotos: "Una cámara de fotos de juguete de colores. ¡Saca flashes de mentira cuando aprietas el botón!",
     pelota_futbol: "Una pelota de fútbol clásica de cuero cosido a mano. ¡Parece esconder un enlace secreto!"
   };
   state.verbLocked = false;
@@ -1753,19 +1774,31 @@ function handleInventoryClick(item) {
 if (typeof handleLechuckRoomClick === "function") {
   const _origHandleLechuckRoomClick = handleLechuckRoomClick;
   handleLechuckRoomClick = function (hs) {
+    if (hs && hs.isWardrobeItem) {
+      return _origHandleLechuckRoomClick(hs);
+    }
     if (hs && hs.id === "armario_lechuck") {
       const verb = state.verbLocked ? state.currentVerb : "Abrir";
+      const remaining = (typeof LECHUCK_WARDROBE_ITEMS !== "undefined")
+        ? LECHUCK_WARDROBE_ITEMS.filter((it) => !state.taken[it.id] && !hasItem(it.id))
+        : [];
       if (verb === "Mirar") {
         showLechuckRoomSpeech(
           state.lechuckWardrobeOpen
-            ? "El armario grande ya está abierto y vacío."
+            ? (remaining.length
+              ? `El armario está abierto. Todavía quedan ${remaining.length} objetos dentro: ¡puedo cogerlos uno a uno!`
+              : "El armario grande ya está abierto y vacío.")
             : "Un armario muy grande de madera maciza. Está cerrado con llave."
         );
         return;
       }
       if (state.lechuckWardrobeOpen) {
         SFX.click();
-        showLechuckRoomSpeech("El armario ya está vacío. ¡Ya nos llevamos la boina, la cinta «Temazos piratas», el abrelatas para garfios, el sazonador para lechugas y el birrete de estudiante!");
+        if (remaining.length) {
+          showLechuckRoomSpeech("El armario está abierto. Aún quedan objetos dentro para coger.", 3800);
+        } else {
+          showLechuckRoomSpeech("El armario ya está abierto y vacío.", 3400);
+        }
         return;
       }
       if (!hasItem("llave_armario")) {
@@ -1775,15 +1808,9 @@ if (typeof handleLechuckRoomClick === "function") {
       }
       removeItem("llave_armario");
       state.lechuckWardrobeOpen = true;
-      state.temazosUnlocked = true;
       SFX.unlockChest();
-      addItem("boina", "Boina");
-      addItem("cinta_temazos", "Cinta Temazos piratas");
-      addItem("abrelatas_garfios", "Abrelatas para garfios");
-      addItem("sazonador_lechugas", "Sazonador para lechugas");
-      addItem("birrete_estudiante", "Birrete de estudiante");
-      showToast("★ ¡Has abierto el armario! Encontraste todos los objetos para reclutar a la tripulación ★");
-      showLechuckRoomSpeech("¡Abierto con la llave! Dentro había una boina, la cinta «Temazos piratas», un abrelatas para garfios, un sazonador para lechugas y un birrete de estudiante.", 5600);
+      showToast("★ ¡Has abierto el armario! Recoge los objetos que hay dentro ★");
+      showLechuckRoomSpeech("¡Abierto con la llave! Dentro veo una boina, la cinta «Temazos piratas», una cámara de fotos de juguete, un abrelatas para garfios, un sazonador para lechugas y un birrete de estudiante. ¡A cogerlos!", 6000);
       return;
     }
     return _origHandleLechuckRoomClick(hs);

@@ -113,6 +113,91 @@ function clearIntroVideoWatchdog() {
   }
 }
 
+const VIDEOCLIP_URL = "https://youtu.be/VEVATgvj33E?si=iJ_IDgqsUbo1skg_";
+const UNLOCKED_VIDEOS_KEY = "isla_mono_unlocked_videos_v1";
+const VIDEO_CATALOG = [
+  { id: "intro",        title: "Introducción",                            src: "./assets/media/intro.mp4",               tag: "Cinemática" },
+  { id: "espada",       title: "La espada de madera",                     src: "./assets/media/espada_madera.mp4",       tag: "Cinemática" },
+  { id: "garrapata",    title: "Pirata Garrapata se une a la tripulación",src: "./assets/media/garrapata_boina.mp4",     tag: "Tripulación" },
+  { id: "paco",         title: "Pirata Paco se une a la tripulación",     src: "./assets/media/paco_join.mp4",           tag: "Tripulación" },
+  { id: "pourata",      title: "Pourata se une a la tripulación",         src: "./assets/media/pourata_join.mp4",        tag: "Tripulación" },
+  { id: "cesar",        title: "Grumete Cesar se une a la tripulación",   src: "./assets/media/cesar_join.mp4",          tag: "Tripulación" },
+  { id: "pirarti",      title: "PirArti se une a la tripulación",         src: "./assets/media/pirarti_join.mp4",        tag: "Tripulación" },
+  { id: "sword_master", title: "Aparición de la Maestra de la Espada",    src: "./assets/media/sword_master_intro.mp4",  tag: "Cinemática" },
+  { id: "piratux",      title: "PiraTux se une a la tripulación",         src: "./assets/media/piratux_join.mp4",        tag: "Tripulación" },
+  { id: "cofa_catalejo",title: "Catalejo de la cofa",                     src: "./assets/media/cofa_catalejo.mp4",       tag: "Easter egg" }
+];
+
+function getUnlockedVideoIds() {
+  if (!Array.isArray(state.unlockedVideos)) {
+    let saved = [];
+    try {
+      const raw = localStorage.getItem(UNLOCKED_VIDEOS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) saved = parsed.filter((id) => typeof id === "string");
+      }
+    } catch (_) {}
+    state.unlockedVideos = saved;
+  }
+  return state.unlockedVideos;
+}
+
+function unlockVideoBySrc(src) {
+  if (!src) return;
+  const entry = VIDEO_CATALOG.find((v) => v.src === src || src.endsWith(v.src.replace("./", "")));
+  if (!entry) return;
+  const list = getUnlockedVideoIds();
+  if (!list.includes(entry.id)) {
+    list.push(entry.id);
+    try {
+      localStorage.setItem(UNLOCKED_VIDEOS_KEY, JSON.stringify(list));
+    } catch (_) {}
+  }
+  renderVideosMenu();
+}
+
+function renderVideosMenu() {
+  const listEl = document.getElementById("videos-playlist");
+  const countEl = document.getElementById("videos-count-label");
+  if (!listEl) return;
+  listEl.innerHTML = "";
+
+  // 1. Videoclip (enlace original actual) siempre primero
+  const vcLink = document.createElement("a");
+  vcLink.className = "video-item-btn";
+  vcLink.href = VIDEOCLIP_URL;
+  vcLink.target = "_blank";
+  vcLink.rel = "noopener noreferrer";
+  vcLink.innerHTML = `<span>1. 🎬 Videoclip</span><span class="video-item-tag">YouTube ↗</span>`;
+  vcLink.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+  });
+  listEl.appendChild(vcLink);
+
+  // 2. Cinemáticas desbloqueadas al verlas en el juego
+  const unlockedIds = getUnlockedVideoIds();
+  const unlockedEntries = VIDEO_CATALOG.filter((v) => unlockedIds.includes(v.id));
+  unlockedEntries.forEach((entry, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "video-item-btn";
+    btn.innerHTML = `<span>${idx + 2}. ▶ ${entry.title}</span><span class="video-item-tag">${entry.tag}</span>`;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.click();
+      playCinematicVideo(entry.src, null);
+    });
+    listEl.appendChild(btn);
+  });
+
+  if (countEl) {
+    const total = unlockedEntries.length + 1;
+    countEl.textContent = `${total} disponible${total === 1 ? "" : "s"}`;
+  }
+}
+
 function showTitleMenuOverFinalFrame() {
   clearIntroVideoWatchdog();
   try {
@@ -123,6 +208,8 @@ function showTitleMenuOverFinalFrame() {
   introVideoHud.classList.add("hidden");
   btnUnmuteIntro.style.display = "none";
   musicJukebox.classList.remove("visible");
+  const vm = document.getElementById("videos-menu");
+  if (vm) vm.classList.remove("visible");
   if (namingScreen) namingScreen.classList.remove("visible");
   titleMenuWrap.classList.add("visible");
   introOverlay.classList.remove("hidden");
@@ -143,10 +230,13 @@ function playIntroVideo(forceUnmuted = false) {
     return;
   }
 
+  unlockVideoBySrc(INTRO_VIDEO_SRC);
   introPhase = "video";
   introOverlay.classList.remove("hidden");
   titleMenuWrap.classList.remove("visible");
   musicJukebox.classList.remove("visible");
+  const vm = document.getElementById("videos-menu");
+  if (vm) vm.classList.remove("visible");
   if (namingScreen) namingScreen.classList.remove("visible");
   introVideo.classList.remove("ended");
   introVideoHud.classList.remove("hidden");
@@ -219,6 +309,8 @@ function confirmNamesAndStart() {
   introPhase = "game";
   if (namingScreen) namingScreen.classList.remove("visible");
   musicJukebox.classList.remove("visible");
+  const vm = document.getElementById("videos-menu");
+  if (vm) vm.classList.remove("visible");
   introOverlay.classList.add("hidden");
 
   // Arrancar "La isla del mono" suavemente si no estaba ya sonando desde el menú Música
@@ -324,7 +416,22 @@ function initIntroEvents() {
   btnMenuVideoclip.addEventListener("click", (e) => {
     e.stopPropagation();
     SFX.click();
+    introPhase = "videos";
+    const vm = document.getElementById("videos-menu");
+    if (vm) vm.classList.add("visible");
+    renderVideosMenu();
   });
+
+  const btnVideosBack = document.getElementById("btn-videos-back");
+  if (btnVideosBack) {
+    btnVideosBack.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.click();
+      introPhase = "menu";
+      const vm = document.getElementById("videos-menu");
+      if (vm) vm.classList.remove("visible");
+    });
+  }
 
   btnMenuMusic.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -432,6 +539,7 @@ function playCinematicVideo(videoSrc, onComplete = null) {
     return;
   }
 
+  unlockVideoBySrc(videoSrc);
   cancelSequence();
   closeDialogue();
   closeSpyglassOverlay();

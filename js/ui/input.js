@@ -300,6 +300,15 @@ function initInputEvents() {
       }
       return;
     }
+    if (introPhase === "videos") {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setIntroPhase("menu");
+        const vm = document.getElementById("videos-menu");
+        if (vm) vm.classList.remove("visible");
+      }
+      return;
+    }
     if (introPhase === "menu") {
       if (e.key === "Enter" || e.key === "1") {
         e.preventDefault();

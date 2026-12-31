@@ -161,6 +161,16 @@ function ensureSwordMasterChar() {
   return state.swordMasterChar;
 }
 
+function ensurePiratuxChar() {
+  if (!state.piratuxChar) {
+    state.piratuxChar = createChar("piratux", "PiraTux", GUARD_NPC.guardX, GUARD_NPC.guardY, -1);
+    state.piratuxChar.weightsTimer = 0;
+    state.piratuxChar.photoTimer = 0;
+    state.piratuxChar.photoCount = 0;
+  }
+  return state.piratuxChar;
+}
+
 function allCrewRecruited() {
   return Boolean(
     state.garrapataJoined &&
@@ -189,6 +199,9 @@ function getActiveChar() {
   }
   if (state.activeCrewId === "swordmaster" && state.swordMasterJoined) {
     return ensureSwordMasterChar();
+  }
+  if (state.activeCrewId === "piratux" && state.piratuxJoined) {
+    return ensurePiratuxChar();
   }
   return state.chars[state.activeId];
 }

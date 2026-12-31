@@ -39,6 +39,12 @@ function getCharRect(c) {
     const drawH = SWORD_MASTER_NPC.idleH * sc;
     return { x: c.x - drawW * 0.5, y: c.y - drawH, w: drawW, h: drawH };
   }
+  if (c.id === "piratux") {
+    const sc = scaleForY(c.y);
+    const drawW = (GUARD_NPC.idleW || 112) * sc;
+    const drawH = (GUARD_NPC.idleH || 222) * sc;
+    return { x: c.x - drawW * 0.5, y: c.y - drawH, w: drawW, h: drawH };
+  }
   const meta = SPRITE_META[c.id];
   const sc = scaleForY(c.y);
   if (c.id === "male" && c.fallenTimer > 0) {
@@ -114,7 +120,7 @@ function hitTestWorld(wx, wy) {
   const other = getFollowerChar();
 
   // 1. Otro pirata (persona) -> prioridad máxima
-  const isCrewLeader = (state.activeCrewId === "garrapata" && state.garrapataJoined) || (state.activeCrewId === "paco" && state.pacoJoined) || (state.activeCrewId === "pourata" && state.pourataJoined) || (state.activeCrewId === "pirarti" && state.pirartiJoined) || (state.activeCrewId === "cesar" && state.cesarJoined) || (state.activeCrewId === "swordmaster" && state.swordMasterJoined);
+  const isCrewLeader = (state.activeCrewId === "garrapata" && state.garrapataJoined) || (state.activeCrewId === "paco" && state.pacoJoined) || (state.activeCrewId === "pourata" && state.pourataJoined) || (state.activeCrewId === "pirarti" && state.pirartiJoined) || (state.activeCrewId === "cesar" && state.cesarJoined) || (state.activeCrewId === "swordmaster" && state.swordMasterJoined) || (state.activeCrewId === "piratux" && state.piratuxJoined);
   if (isCrewLeader) {
     for (const ch of [state.chars.female, state.chars.male]) {
       const r = getCharRect(ch);
@@ -208,17 +214,19 @@ function hitTestWorld(wx, wy) {
 
   // 2d. ESCENA PASILLO DE LA PUERTA DE LA CALAVERA (Pirata de la fregona + Puerta Calavera)
   if (state.scene === "calavera") {
-    const mRect = getGuardRect();
-    if (wx >= mRect.x && wx <= mRect.x + mRect.w && wy >= mRect.y && wy <= mRect.y + mRect.h) {
-      return {
-        id: GUARD_NPC.id,
-        name: GUARD_NPC.name,
-        kind: "person",
-        walkTo: state.guardMopping
-          ? { x: Math.max(180, state.guardX - 110), y: Math.min(495, state.guardY + 12) }
-          : GUARD_NPC.walkTo,
-        rect: mRect
-      };
+    if (!(state.activeCrewId === "piratux" && state.piratuxJoined)) {
+      const mRect = getGuardRect();
+      if (wx >= mRect.x && wx <= mRect.x + mRect.w && wy >= mRect.y && wy <= mRect.y + mRect.h) {
+        return {
+          id: GUARD_NPC.id,
+          name: GUARD_NPC.name,
+          kind: "person",
+          walkTo: state.guardMopping
+            ? { x: Math.max(180, state.guardX - 110), y: Math.min(495, state.guardY + 12) }
+            : GUARD_NPC.walkTo,
+          rect: mRect
+        };
+      }
     }
     if (state.verbLocked && state.currentVerb !== "Moverse") {
       const aRect = getCharRect(active);
