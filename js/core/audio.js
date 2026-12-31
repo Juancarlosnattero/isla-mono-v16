@@ -360,16 +360,30 @@ function toggleMusic() {
 
 
 let currentTrackId = MUSIC_TRACKS[0].id;
+let playlistMode = false;
 
 function getAvailableMusicTracks() {
-  return MUSIC_TRACKS.filter((t) => !t.unlockable || (typeof state !== "undefined" && state.gigatronTrackUnlocked));
+  return MUSIC_TRACKS.filter((t) => {
+    if (!t.unlockable) return true;
+    if (typeof state === "undefined") return false;
+    if (t.unlockGroup === "temazos") return Boolean(state.temazosUnlocked);
+    return Boolean(state.gigatronTrackUnlocked);
+  });
+}
+
+function isPlaylistActive() {
+  return playlistMode;
 }
 
 function getCurrentTrack() {
   return MUSIC_TRACKS.find((t) => t.id === currentTrackId) || MUSIC_TRACKS[0];
 }
 
-function selectMusicTrack(trackId, { autoplay = true, restart = false } = {}) {
+function selectMusicTrack(trackId, { autoplay = true, restart = false, keepPlaylist = false } = {}) {
+  if (!keepPlaylist) {
+    playlistMode = false;
+    if (customMusic) customMusic.loop = true;
+  }
   const track = MUSIC_TRACKS.find((t) => t.id === trackId) || MUSIC_TRACKS[0];
   const isSameTrack = customMusic.dataset.trackId === track.id && customMusicLoaded;
 
@@ -384,7 +398,9 @@ function selectMusicTrack(trackId, { autoplay = true, restart = false } = {}) {
   }
 
   if (btnMusic) {
-    btnMusic.title = `Activar o pausar «${track.title}»`;
+    btnMusic.title = playlistMode
+      ? `Playlist activa · Sonando «${track.title}»`
+      : `Activar o pausar «${track.title}»`;
   }
 
   if (autoplay) {
@@ -395,6 +411,32 @@ function selectMusicTrack(trackId, { autoplay = true, restart = false } = {}) {
     customMusic.play().catch(() => {});
   }
   return track;
+}
+
+function startPlaylistMode() {
+  const tracks = getAvailableMusicTracks();
+  if (!tracks.length) return null;
+  playlistMode = true;
+  if (customMusic) customMusic.loop = false;
+  const first = tracks[0];
+  selectMusicTrack(first.id, { autoplay: true, restart: true, keepPlaylist: true });
+  return first;
+}
+
+if (typeof customMusic !== "undefined" && customMusic && !customMusic.dataset.playlistBound) {
+  customMusic.dataset.playlistBound = "1";
+  customMusic.addEventListener("ended", () => {
+    if (!playlistMode || !musicEnabled) return;
+    const tracks = getAvailableMusicTracks();
+    if (!tracks.length) return;
+    const curIdx = tracks.findIndex((t) => t.id === currentTrackId);
+    const nextTrack = tracks[(curIdx + 1) % tracks.length];
+    selectMusicTrack(nextTrack.id, { autoplay: true, restart: true, keepPlaylist: true });
+    if (typeof syncJukeboxUI === "function") syncJukeboxUI();
+    if (typeof showToast === "function") {
+      showToast(`📻 Playlist: «${nextTrack.title}» ♪`);
+    }
+  });
 }
 
 function toggleSfx() {

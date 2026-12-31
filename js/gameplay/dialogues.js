@@ -1520,11 +1520,14 @@ function openRadioCassetteMenu(verbLabel = "Usar") {
 
   state.dialogueOpen = true;
   dialogueMenu.innerHTML = "";
+  const playlistOn = typeof isPlaylistActive === "function" && isPlaylistActive();
 
   const promptHdr = document.createElement("div");
   promptHdr.style.cssText = "color:#ffe26a;font-weight:bold;font-size:clamp(12px,1.45vw,15px);padding:2px 8px 4px;border-bottom:1px solid #23466c;margin-bottom:2px;";
   promptHdr.textContent = isPlaying
-    ? `📻 Radiocassette antiguo — Sonando: «${activeTrack.title}» · Elige cinta:`
+    ? (playlistOn
+        ? `📻 Radiocassette — Playlist activa · Sonando: «${activeTrack.title}»`
+        : `📻 Radiocassette antiguo — Sonando: «${activeTrack.title}» · Elige cinta:`)
     : `📻 Radiocassette antiguo — En pausa (cinta cargada: «${activeTrack.title}») · Elige canción:`;
   dialogueMenu.appendChild(promptHdr);
 
@@ -1534,25 +1537,54 @@ function openRadioCassetteMenu(verbLabel = "Usar") {
     pepino_de_mar: "¡Cinta metida! ¡Que suene «El Pepino de Mar» por toda la cubierta!",
     monkey_island: "¡Un clásico inmortal! ¡Que suene «Monkey Island» mientras buscamos tesoros!",
     gigatron: "¡PLAY! 🤘 ¡A todo volumen suena «Gigatron» en alta mar! ¡El barco entero tiembla de puro heavy metal!",
+    temazo_1: "¡Temazo pirata puesto! ¡Que baile hasta el mascarón de proa!",
+    temazo_2: "¡Sube ese volumen! ¡Esta cinta de Temazos piratas es oro puro!",
+    temazo_3: "¡Otro temazo pirata sonando por toda la cubierta!",
+    temazo_4: "¡Fin de fiesta con el temazo pirata definitivo! ¡Arrr!"
   };
+
+  const playlistBtn = document.createElement("button");
+  playlistBtn.type = "button";
+  playlistBtn.className = "dlg-option";
+  playlistBtn.dataset.num = "1";
+  const plBadge = playlistOn && isPlaying ? ' <span style="color:#ffe26a;">★ Activa</span>' : "";
+  playlistBtn.innerHTML = `<span class="dlg-num">1.</span>▶ Reproducir playlist (${tracks.length} canciones en orden)${plBadge}`;
+  playlistBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    const first = typeof startPlaylistMode === "function"
+      ? startPlaylistMode()
+      : selectMusicTrack(tracks[0].id, { autoplay: true, restart: true });
+    if (typeof syncJukeboxUI === "function") syncJukeboxUI();
+    closeDialogue();
+    if (first) {
+      showToast(`📻 Playlist iniciada (${tracks.length} pistas): «${first.title}» ♪`);
+      runSequence([
+        { who: activeId, text: `¡PLAY! Reproduciendo en orden las ${tracks.length} canciones disponibles. ¡Empieza «${first.title}»!`, duration: 2800 }
+      ]);
+    }
+  });
+  dialogueMenu.appendChild(playlistBtn);
 
   tracks.forEach((track, idx) => {
     const isCurrentPlaying = isPlaying && activeTrack.id === track.id;
     const isSelected = activeTrack.id === track.id;
+    const num = idx + 2;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "dlg-option";
-    btn.dataset.num = String(idx + 1);
+    btn.dataset.num = String(num);
     const badge = isCurrentPlaying
       ? ' <span style="color:#ffe26a;">★ Sonando</span>'
       : isSelected
         ? ' <span style="color:#8cb8d6;">(pausada)</span>'
         : "";
-    btn.innerHTML = `<span class="dlg-num">${idx + 1}.</span>♫ ${track.title}${badge}`;
+    btn.innerHTML = `<span class="dlg-num">${num}.</span>♫ ${track.title}${badge}`;
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       SFX.click();
       selectMusicTrack(track.id, { autoplay: true, restart: !isCurrentPlaying });
+      if (typeof syncJukeboxUI === "function") syncJukeboxUI();
       closeDialogue();
       showToast(`📻 Banda sonora: «${track.title}» ♪`);
       runSequence([
@@ -1565,10 +1597,11 @@ function openRadioCassetteMenu(verbLabel = "Usar") {
   const toggleBtn = document.createElement("button");
   toggleBtn.type = "button";
   toggleBtn.className = "dlg-option";
-  toggleBtn.dataset.num = String(tracks.length + 1);
+  const toggleNum = tracks.length + 2;
+  toggleBtn.dataset.num = String(toggleNum);
   toggleBtn.innerHTML = isPlaying
-    ? `<span class="dlg-num">${tracks.length + 1}.</span>⏹ Pausar el radiocassette`
-    : `<span class="dlg-num">${tracks.length + 1}.</span>▶ Reanudar «${activeTrack.title}»`;
+    ? `<span class="dlg-num">${toggleNum}.</span>⏹ Pausar el radiocassette`
+    : `<span class="dlg-num">${toggleNum}.</span>▶ Reanudar «${activeTrack.title}»`;
   toggleBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     SFX.click();
@@ -1580,7 +1613,7 @@ function openRadioCassetteMenu(verbLabel = "Usar") {
       showToast("📻 Radiocassette en pausa");
       runSequence([{ who: activeId, text: "Un poco de silencio marino tampoco viene mal.", duration: 2000 }]);
     } else {
-      selectMusicTrack(activeTrack.id, { autoplay: true, restart: false });
+      selectMusicTrack(activeTrack.id, { autoplay: true, restart: false, keepPlaylist: playlistOn });
       closeDialogue();
       showToast(`📻 Sonando: «${activeTrack.title}» ♪`);
       runSequence([{ who: activeId, text: `¡Otra vez en marcha con «${activeTrack.title}»!`, duration: 2100 }]);
@@ -1591,8 +1624,9 @@ function openRadioCassetteMenu(verbLabel = "Usar") {
   const leaveBtn = document.createElement("button");
   leaveBtn.type = "button";
   leaveBtn.className = "dlg-option";
-  leaveBtn.dataset.num = String(tracks.length + 2);
-  leaveBtn.innerHTML = `<span class="dlg-num">${tracks.length + 2}.</span>Dejar el radiocassette como está`;
+  const leaveNum = tracks.length + 3;
+  leaveBtn.dataset.num = String(leaveNum);
+  leaveBtn.innerHTML = `<span class="dlg-num">${leaveNum}.</span>Dejar el radiocassette como está`;
   leaveBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     SFX.click();
@@ -1601,6 +1635,8 @@ function openRadioCassetteMenu(verbLabel = "Usar") {
   dialogueMenu.appendChild(leaveBtn);
 
   dialogueMenu.style.display = "flex";
+  dialogueMenu.style.maxHeight = "240px";
+  dialogueMenu.style.overflowY = "auto";
   statusLine.innerHTML = `<span class="verb-word">${verbLabel}</span> Radiocassette antiguo`;
 }
 

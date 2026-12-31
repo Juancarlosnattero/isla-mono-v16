@@ -135,6 +135,9 @@ const EXTRA_ASSETS = {
   cofaMastil: "./assets/images/scenes/cofa_mastil.jpg",
   piratuxCloseup: "./assets/images/closeups/piratux_closeup.jpg",
   piratuxCamera: "./assets/images/sprites/piratux_camera.png",
+  camaraTronoLechuckEmpty: "./assets/images/scenes/camara_trono_lechuck_empty.jpg",
+  lechuckSeated: "./assets/images/sprites/lechuck_seated.png",
+  lechuckStanding: "./assets/images/sprites/lechuck_standing.png",
 };
 
 const images = {};

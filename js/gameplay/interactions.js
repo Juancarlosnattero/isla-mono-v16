@@ -310,7 +310,7 @@ function interactWithTarget(target, wx, wy) {
       return;
     }
 
-    if (givenItem.id === "radiocassete" && id === "radiocassette") {
+    if ((givenItem.id === "radiocassete" || givenItem.id === "cinta_temazos") && id === "radiocassette") {
       state.selectedItem = givenItem;
       state.currentVerb = "Usar";
       interactWithTarget(target, wx, wy);
@@ -874,6 +874,23 @@ function interactWithTarget(target, wx, wy) {
       if (usedItem.id === "radiocassete") {
         SFX.nope();
         runSequence([{ who: activeId, text: "Esta cinta de Gigatron seguro que suena brutal si la meto en el radiocassette antiguo que hay junto al timón." }]);
+        return;
+      }
+      if (usedItem.id === "cinta_temazos" && id === "radiocassette") {
+        commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+          getActiveChar().facing = 1;
+          state.temazosUnlocked = true;
+          if (typeof syncJukeboxUI === "function") syncJukeboxUI();
+          spawnPickupSparkles(1336, 294, false);
+          SFX.pickup();
+          showToast("♪ ¡Cinta «Temazos piratas» lista en el radiocassette! Elige canción o reproduce la playlist ♪");
+          openRadioCassetteMenu("Usar");
+        }, false, true);
+        return;
+      }
+      if (usedItem.id === "cinta_temazos") {
+        SFX.nope();
+        runSequence([{ who: activeId, text: "Esta cinta de «Temazos piratas» va directa al radiocassette antiguo que hay junto al timón." }]);
         return;
       }
       if ((usedItem.id === "moneda" || usedItem.id === "boina") && id === "garrapata") {
@@ -1598,9 +1615,9 @@ function handleInventoryClick(item) {
     return;
   }
 
-  // 3. USAR LLAVE, LLAVE CALAVERA, PLUMA, VASO, GARFIO, GARFIO CON GROG, CASSETTE GIGATRON O RON ALMIRANTE (seleccionar para combinar con la escena)
+  // 3. USAR LLAVE, LLAVE CALAVERA, PLUMA, VASO, GARFIO, GARFIO CON GROG, CASSETTE GIGATRON, CINTA TEMAZOS O RON ALMIRANTE (seleccionar para combinar con la escena)
   if (
-    (item.id === "llave" || item.id === "llave_calavera" || item.id === "pluma" || item.id === "vaso" || item.id === "garfio" || item.id === "garfio_grog" || item.id === "radiocassete" || item.id === "botella_ron") &&
+    (item.id === "llave" || item.id === "llave_calavera" || item.id === "pluma" || item.id === "vaso" || item.id === "garfio" || item.id === "garfio_grog" || item.id === "radiocassete" || item.id === "cinta_temazos" || item.id === "botella_ron") &&
     (v === "Usar" || !state.verbLocked)
   ) {
     SFX.click();

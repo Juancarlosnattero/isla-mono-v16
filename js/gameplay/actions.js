@@ -2204,6 +2204,7 @@ let tronoLechuckSpeechTimer = null;
 let tronoLechuckHoverId = null;
 let tronoLechuckActors = [];
 let tronoLechuckLastTs = 0;
+let tronoLechuckStandStart = 0;
 
 function getTronoLechuckEls() {
   return {
@@ -2664,6 +2665,139 @@ function drawTronoLechuckFallen(rctx, t) {
   rctx.restore();
 }
 
+function drawTronoLechuckCharacter(rctx, t, now) {
+  const seatedImg = images.lechuckSeated;
+  const standingImg = images.lechuckStanding;
+  const hasSeated = seatedImg && seatedImg.complete && seatedImg.naturalWidth > 0;
+  const hasStanding = standingImg && standingImg.complete && standingImg.naturalWidth > 0;
+  if (!hasSeated && !hasStanding) return;
+
+  // Progreso suave de levantarse del sillón (0 = sentado, 1 = de pie)
+  const standDur = 1150;
+  let rawP = 0;
+  if (tronoDuelPhase === "none") {
+    rawP = 0;
+  } else if (tronoLechuckStandStart > 0) {
+    rawP = Math.max(0, Math.min(1, (now - tronoLechuckStandStart) / standDur));
+  } else {
+    rawP = 1;
+  }
+  // Curva ease-in-out cúbica para movimiento natural
+  const ease = rawP < 0.5
+    ? 4 * rawP * rawP * rawP
+    : 1 - Math.pow(-2 * rawP + 2, 3) / 2;
+
+  // Alturas proporcionadas a los protagonistas (~181px en y=430)
+  const seatedH = 160;
+  const seatedW = hasSeated ? seatedH * (seatedImg.naturalWidth / seatedImg.naturalHeight) : 98;
+  const standH = 192;
+  const standW = hasStanding ? standH * (standingImg.naturalWidth / standingImg.naturalHeight) : 129;
+
+  // Posición anclada al sillón rojo -> paso natural hacia delante al levantarse
+  const seatX = 594;
+  const seatY = 446;
+  const standX = 556;
+  const standY = 448;
+  const curX = seatX + (standX - seatX) * ease;
+  const curY = seatY + (standY - seatY) * ease;
+
+  // Sombra suave bajo las botas
+  rctx.save();
+  const shadowAlpha = 0.34 + ease * 0.16;
+  rctx.fillStyle = `rgba(12, 5, 2, ${shadowAlpha.toFixed(3)})`;
+  rctx.beginPath();
+  rctx.ellipse(curX - 6 * ease, curY - 2, 34 + ease * 14, 9 + ease * 2.5, 0, 0, Math.PI * 2);
+  rctx.fill();
+  rctx.restore();
+
+  // Resplandor fantasmagórico verde cuando se levanta
+  if (rawP > 0.08 && rawP < 0.96) {
+    const flare = Math.sin(rawP * Math.PI);
+    rctx.save();
+    rctx.globalCompositeOperation = "screen";
+    const g = rctx.createRadialGradient(curX, curY - 96, 12, curX, curY - 96, 98);
+    g.addColorStop(0, `rgba(110, 255, 185, ${(0.34 * flare).toFixed(3)})`);
+    g.addColorStop(1, "rgba(40, 180, 120, 0)");
+    rctx.fillStyle = g;
+    rctx.beginPath();
+    rctx.arc(curX, curY - 96, 98, 0, Math.PI * 2);
+    rctx.fill();
+    rctx.restore();
+  }
+
+  // Cruce natural de sentado a de pie: inclinación de impulso -> elevación -> asentamiento
+  const seatedAlpha = hasSeated ? Math.max(0, 1 - Math.max(0, (rawP - 0.28) / 0.34)) : 0;
+  const standAlpha = hasStanding ? Math.max(0, Math.min(1, (rawP - 0.26) / 0.38)) : 0;
+
+  if (seatedAlpha > 0.01 && hasSeated) {
+    // Pequeña inclinación hacia delante al impulsarse del sillón
+    const lean = Math.sin(Math.min(1, rawP / 0.55) * Math.PI) * -0.09;
+    const lift = ease * 24;
+    const breath = Math.sin(t * 2.2) * 1.6;
+    const syScale = 1 + ease * 0.08;
+    const sxScale = 1 - ease * 0.04;
+    rctx.save();
+    rctx.globalAlpha = seatedAlpha;
+    rctx.translate(curX, curY - lift);
+    rctx.rotate(lean);
+    rctx.scale(sxScale, syScale);
+    rctx.imageSmoothingEnabled = true;
+    rctx.imageSmoothingQuality = "high";
+    rctx.drawImage(seatedImg, -seatedW * 0.5, -seatedH + breath, seatedW, seatedH);
+    rctx.restore();
+
+    // Humo esmeralda del puro mientras está sentado
+    if (rawP < 0.35) {
+      rctx.save();
+      for (let i = 0; i < 4; i++) {
+        const p = (t * 0.34 + i * 0.25) % 1;
+        const smx = curX - 24 + Math.sin(t * 2.2 + i * 1.9) * (5 + p * 10);
+        const smy = curY - seatedH * 0.72 - p * 44;
+        rctx.fillStyle = `rgba(116, 238, 192, ${(0.24 * (1 - p) * seatedAlpha).toFixed(3)})`;
+        rctx.beginPath();
+        rctx.arc(smx, smy, 3.5 + p * 8.5, 0, Math.PI * 2);
+        rctx.fill();
+      }
+      rctx.restore();
+    }
+  }
+
+  if (standAlpha > 0.01 && hasStanding) {
+    // Movimiento de incorporación: empieza ligeramente agachado y se yergue con rebote sutil
+    const riseT = Math.max(0, Math.min(1, (rawP - 0.26) / 0.74));
+    const settle = riseT < 0.78
+      ? riseT / 0.78
+      : 1 + Math.sin(((riseT - 0.78) / 0.22) * Math.PI) * 0.032;
+    const scaleY = 0.84 + 0.16 * settle;
+    const scaleX = 1.06 - 0.06 * settle;
+    const tilt = (1 - riseT) * -0.07 + Math.sin(t * 1.8) * 0.012;
+    const breath = Math.sin(t * 2.6) * 2.0;
+
+    rctx.save();
+    rctx.globalAlpha = standAlpha;
+    rctx.translate(curX, curY);
+    rctx.rotate(tilt);
+    rctx.scale(scaleX, scaleY);
+    rctx.imageSmoothingEnabled = true;
+    rctx.imageSmoothingQuality = "high";
+    rctx.drawImage(standingImg, -standW * 0.5, -standH + breath, standW, standH);
+    rctx.restore();
+
+    // Partículas verdes fantasmagóricas alrededor al ponerse en pie
+    rctx.save();
+    for (let i = 0; i < 5; i++) {
+      const p = (t * 0.5 + i * 0.2) % 1;
+      const ex = curX + Math.sin(t * 2.8 + i * 1.7) * 44;
+      const ey = curY - 12 - p * 175;
+      rctx.fillStyle = `rgba(120, 255, 195, ${(0.22 * (1 - p) * standAlpha).toFixed(3)})`;
+      rctx.beginPath();
+      rctx.arc(ex, ey, 2.5 + (1 - p) * 3.5, 0, Math.PI * 2);
+      rctx.fill();
+    }
+    rctx.restore();
+  }
+}
+
 function drawTronoLechuck(now = performance.now()) {
   const { canvas: tCanvas } = getTronoLechuckEls();
   if (!tCanvas) return;
@@ -2680,7 +2814,9 @@ function drawTronoLechuck(now = performance.now()) {
     rctx.translate(Math.sin(t * 90) * amp, Math.cos(t * 75) * amp * 0.6);
   }
 
-  const bg = images.camaraTronoLechuck;
+  const bg = (images.camaraTronoLechuckEmpty && images.camaraTronoLechuckEmpty.complete && images.camaraTronoLechuckEmpty.naturalWidth > 0)
+    ? images.camaraTronoLechuckEmpty
+    : images.camaraTronoLechuck;
   if (bg && bg.complete && bg.naturalWidth > 0) {
     rctx.drawImage(bg, 0, 0, 960, 540);
   } else {
@@ -2709,28 +2845,11 @@ function drawTronoLechuck(now = performance.now()) {
 
   const lechuckKnockedDown = tronoDuelPhase === "lechuck_down" || tronoDuelPhase === "choice" || tronoDuelPhase === "ended";
 
-  // Si LeChuck está en el suelo dolido, oscurecer ligeramente su asiento vacío y dibujarlo tumbado
+  // Si LeChuck está en el suelo dolido, dibujarlo tumbado; si no, dibujarlo sentado o levantándose/de pie en su silla vacía
   if (lechuckKnockedDown) {
-    rctx.save();
-    rctx.fillStyle = "rgba(42, 12, 14, 0.42)";
-    rctx.beginPath();
-    rctx.ellipse(580, 342, 58, 72, -0.08, 0, Math.PI * 2);
-    rctx.fill();
-    rctx.restore();
     drawTronoLechuckFallen(rctx, t);
   } else {
-    // Humo esmeralda fantasmagórico saliendo del puro de LeChuck
-    rctx.save();
-    for (let i = 0; i < 4; i++) {
-      const p = (t * 0.34 + i * 0.25) % 1;
-      const sx = 552 + Math.sin(t * 2.2 + i * 1.9) * (6 + p * 12);
-      const sy = 285 - p * 54;
-      rctx.fillStyle = `rgba(116, 238, 192, ${(0.24 * (1 - p)).toFixed(3)})`;
-      rctx.beginPath();
-      rctx.arc(sx, sy, 4 + p * 10, 0, Math.PI * 2);
-      rctx.fill();
-    }
-    rctx.restore();
+    drawTronoLechuckCharacter(rctx, t, now);
   }
 
   // Pelota de fútbol de cuero cosido a mano junto al sillón rojo de LeChuck (Easter egg)
@@ -3026,6 +3145,7 @@ function startLechuckScriptedDuel() {
   clearTronoDuelTimers();
   closeDialogue();
   tronoDuelPhase = "male_draw";
+  tronoLechuckStandStart = performance.now();
   positionActorsForLechuckDuel(418, 428, 344, 438);
   SFX.click();
   showTronoLechuckSpeech("Capitán: «Eres feo»", 2200);
@@ -3299,6 +3419,7 @@ function enterTronoLechuck() {
 function exitTronoLechuck() {
   clearTronoDuelTimers();
   tronoDuelPhase = "none";
+  tronoLechuckStandStart = 0;
   tronoShakeTimer = 0;
   tronoLechuckOpen = false;
   tronoLechuckHoverId = null;
