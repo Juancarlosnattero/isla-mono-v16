@@ -1744,6 +1744,18 @@ function openSwordMasterDialogue() {
     openSwordMasterNarutoMenu();
   });
 
+  addOption("¿Cuál es el código para acceder a la batcueva?", () => {
+    showLechuckRoomSpeech("Humm, creo que tiene que ver con el guionista de esta aberración.", 3600);
+    setTimeout(() => {
+      if (!lechuckRoomOpen) return;
+      showLechuckRoomSpeech("Su cumpleaños, tal vez...", 2800);
+    }, 3700);
+    setTimeout(() => {
+      if (!lechuckRoomOpen) return;
+      showLechuckRoomSpeech("Hay alguien de la tripulación que te lo podrá decir.", 3600);
+    }, 6600);
+  });
+
   addOption("Ahora vuelvo...", () => {
     showLechuckRoomSpeech(
       state.swordMasterJoined ? "¡Cuando quieras practicamos un duelo o jugamos una partida!" : "¡Aquí te espero, grumete!"

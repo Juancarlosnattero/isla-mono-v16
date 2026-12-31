@@ -108,7 +108,7 @@ function openDialogue() {
 
   // Primer plano HD real (con zoom) del protagonista con el que hablamos
   activeCloseupNpc = other.id; // "female" | "male"
-  pourataNameplate.textContent = CLOSEUP_PROFILES[activeCloseupNpc].nameplate;
+  pourataNameplate.textContent = CLOSEUP_PROFILES[state.wearingBatSuits ? (activeCloseupNpc === "female" ? "female_robin" : (activeCloseupNpc === "male" ? "male_batman" : activeCloseupNpc)) : activeCloseupNpc].nameplate;
   pourataSpeaking = false;
   pourataMouthOpen = 0;
   pourataMouthVel = 0;
@@ -253,6 +253,30 @@ const CLOSEUP_PROFILES = {
     lidHighlight: "rgba(238, 192, 166, 0.48)",
     lanterns: []
   },
+  female_robin: {
+    imageKey: "femaleRobinCloseup",
+    nameplate: "★ Pirata (Robin)",
+    alignY: 0.22,
+    softLid: true,
+    mouthX: 0.496,
+    mouthY: 0.510,
+    mouthClipTop: 0.478,
+    mouthRx: 0.044,
+    jawCenterY: 0.565,
+    jawRx: 0.068,
+    jawRy: 0.060,
+    jawPatchX: 0.428,
+    jawPatchY: 0.505,
+    jawPatchW: 0.140,
+    jawPatchH: 0.120,
+    eyes: [
+      { x: 0.448, y: 0.309, rx: 0.024, ry: 0.015 },
+      { x: 0.562, y: 0.320, rx: 0.023, ry: 0.015 }
+    ],
+    lidColor: "rgba(212, 156, 128, 0.96)",
+    lidHighlight: "rgba(238, 192, 166, 0.48)",
+    lanterns: []
+  },
   male: {
     imageKey: "maleCloseup",
     nameplate: "☠ Capitán",
@@ -275,6 +299,30 @@ const CLOSEUP_PROFILES = {
     ],
     lidColor: "rgba(196, 144, 118, 0.96)",
     lidHighlight: "rgba(228, 184, 156, 0.48)",
+    lanterns: []
+  },
+  male_batman: {
+    imageKey: "maleBatmanCloseup",
+    nameplate: "★ Capitán (Batman)",
+    alignY: 0.14,
+    softLid: true,
+    mouthX: 0.496,
+    mouthY: 0.340,
+    mouthClipTop: 0.320,
+    mouthRx: 0.026,
+    jawCenterY: 0.376,
+    jawRx: 0.045,
+    jawRy: 0.040,
+    jawPatchX: 0.451,
+    jawPatchY: 0.336,
+    jawPatchW: 0.090,
+    jawPatchH: 0.078,
+    eyes: [
+      { x: 0.468, y: 0.236, rx: 0.015, ry: 0.010 },
+      { x: 0.525, y: 0.236, rx: 0.015, ry: 0.010 }
+    ],
+    lidColor: "rgba(196, 142, 116, 0.94)",
+    lidHighlight: "rgba(226, 178, 152, 0.42)",
     lanterns: []
   },
   cerveza: {
@@ -434,7 +482,10 @@ function computeVisemeFromText(text, elapsedSec) {
 }
 
 function renderPourataCloseup(dt, now) {
-  const prof = CLOSEUP_PROFILES[activeCloseupNpc] || CLOSEUP_PROFILES.pourata;
+  const profKey = state.wearingBatSuits
+    ? (activeCloseupNpc === "female" ? "female_robin" : (activeCloseupNpc === "male" ? "male_batman" : activeCloseupNpc))
+    : activeCloseupNpc;
+  const prof = CLOSEUP_PROFILES[profKey] || CLOSEUP_PROFILES.pourata;
   const img = images[prof.imageKey];
   if (!img || !img.complete || img.naturalWidth === 0) return;
 
@@ -1129,7 +1180,7 @@ function openGarrapataDialogue() {
   cancelSequence();
   const isStanding = state.garrapataBribed;
   activeCloseupNpc = isStanding ? "garrapataStanding" : "garrapata";
-  pourataNameplate.textContent = CLOSEUP_PROFILES[activeCloseupNpc].nameplate;
+  pourataNameplate.textContent = CLOSEUP_PROFILES[state.wearingBatSuits ? (activeCloseupNpc === "female" ? "female_robin" : (activeCloseupNpc === "male" ? "male_batman" : activeCloseupNpc)) : activeCloseupNpc].nameplate;
   const active = getActiveChar();
   const askerId = state.activeId;
   const gx = isStanding ? GARRAPATA_NPC.idleX : GARRAPATA_NPC.scrubX;
@@ -1180,6 +1231,14 @@ function openGarrapataDialogue() {
     });
   }
 
+  if (state.swordMasterRevealed) {
+    garrapataOptions.unshift({
+      label: "¿Sabes el código para entrar en la batcueva?",
+      reply: "Es el año que nació el creador de esta aberración. ¡Es un fósil! Así que debe ser 1981...",
+      exit: false
+    });
+  }
+
   dialogueMenu.innerHTML = "";
   garrapataOptions.forEach((opt, idx) => {
     const btn = document.createElement("button");
@@ -1206,7 +1265,7 @@ function openBodegaSailorDialogue(which) {
   cancelSequence();
   const isBeer = which === "cerveza";
   activeCloseupNpc = isBeer ? "cerveza" : "lechuga";
-  pourataNameplate.textContent = CLOSEUP_PROFILES[activeCloseupNpc].nameplate;
+  pourataNameplate.textContent = CLOSEUP_PROFILES[state.wearingBatSuits ? (activeCloseupNpc === "female" ? "female_robin" : (activeCloseupNpc === "male" ? "male_batman" : activeCloseupNpc)) : activeCloseupNpc].nameplate;
   const active = getActiveChar();
   const npc = BODEGA_NPCS[activeCloseupNpc];
   active.facing = npc.x + npc.w * 0.5 >= active.x ? 1 : -1;

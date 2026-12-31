@@ -3379,21 +3379,18 @@ function drawGuardSprite() {
 }
 
 function drawCabinProps() {
-  // 1. Puerta de hierro remachado: «Acceso secreto a la batcueva» (izquierda del camarote, donde estaba la librería)
+  // 1. Puerta de hierro remachado: «Acceso secreto a la batcueva» (a la izquierda de las escaleras)
   const batImg = images.puertaBatcueva;
   if (batImg && batImg.complete && batImg.naturalWidth > 0) {
-    const dx = 216, dy = 36, dw = 207, dh = 304;
+    const dx = 2, dy = 122, dw = 144, dh = 212;
     ctx.save();
-    // Listón de madera oscuro detrás del hueco entre el cartel y el dintel (oculta lomos de la antigua librería)
-    ctx.fillStyle = "#3a2214";
-    ctx.fillRect(dx + 32, dy + 42, dw - 64, 24);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(batImg, dx, dy, dw, dh);
 
     if (state.batcuevaUnlocked) {
       // Interior abierto: escaleras secretas descendiendo con neblina azul misteriosa de la Batcueva
-      const ix = dx + 56, iy = dy + 106, iw = 94, ih = 178;
+      const ix = dx + 39, iy = dy + 74, iw = 65, ih = 124;
       const cavGrad = ctx.createLinearGradient(ix, iy, ix, iy + ih);
       cavGrad.addColorStop(0, "#050912");
       cavGrad.addColorStop(0.55, "#0d223d");
@@ -3402,18 +3399,18 @@ function drawCabinProps() {
       ctx.fillRect(ix, iy, iw, ih);
 
       // Escalones de piedra descendiendo hacia la oscuridad
-      for (let st = 0; st < 7; st++) {
-        const sy = iy + 68 + st * 15;
-        const inset = st * 2;
+      for (let st = 0; st < 6; st++) {
+        const sy = iy + 46 + st * 12;
+        const inset = st * 1.5;
         ctx.fillStyle = st % 2 === 0 ? "rgba(38, 66, 98, 0.85)" : "rgba(22, 42, 68, 0.88)";
-        ctx.fillRect(ix + inset, sy, iw - inset * 2, 10);
+        ctx.fillRect(ix + inset, sy, iw - inset * 2, 8);
         ctx.fillStyle = "rgba(120, 200, 255, 0.25)";
-        ctx.fillRect(ix + inset, sy, iw - inset * 2, 2);
+        ctx.fillRect(ix + inset, sy, iw - inset * 2, 1.5);
       }
 
       // Neblina azul brillante en la base del acceso
       const fogA = 0.24 + 0.1 * Math.sin(tick * 0.08);
-      const fg = ctx.createRadialGradient(ix + iw * 0.5, iy + ih - 18, 6, ix + iw * 0.5, iy + ih - 18, 68);
+      const fg = ctx.createRadialGradient(ix + iw * 0.5, iy + ih - 12, 4, ix + iw * 0.5, iy + ih - 12, 46);
       fg.addColorStop(0, `rgba(90, 195, 255, ${fogA.toFixed(2)})`);
       fg.addColorStop(1, "rgba(20, 90, 180, 0)");
       ctx.fillStyle = fg;
@@ -3422,8 +3419,8 @@ function drawCabinProps() {
       // Ojos brillantes de un pequeño murciélago parpadeando en lo alto de la cueva
       if (Math.sin(tick * 0.045) > -0.78) {
         ctx.fillStyle = "#ffe570";
-        ctx.fillRect(ix + 40, iy + 26, 3, 2);
-        ctx.fillRect(ix + 48, iy + 26, 3, 2);
+        ctx.fillRect(ix + 28, iy + 18, 2.5, 2);
+        ctx.fillRect(ix + 34, iy + 18, 2.5, 2);
       }
 
       // Hoja de la puerta entreabierta hacia la izquierda
@@ -3432,8 +3429,8 @@ function drawCabinProps() {
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(ix, iy);
-      ctx.lineTo(ix - 22, iy + 12);
-      ctx.lineTo(ix - 22, iy + ih + 10);
+      ctx.lineTo(ix - 15, iy + 8);
+      ctx.lineTo(ix - 15, iy + ih + 7);
       ctx.lineTo(ix, iy + ih);
       ctx.closePath();
       ctx.fill();
@@ -3443,7 +3440,7 @@ function drawCabinProps() {
       const led = 0.45 + 0.5 * Math.sin(tick * 0.14);
       ctx.fillStyle = `rgba(255, 210, 75, ${led.toFixed(2)})`;
       ctx.beginPath();
-      ctx.arc(dx + 167, dy + 178, 3.2, 0, Math.PI * 2);
+      ctx.arc(dx + 116, dy + 124, 2.4, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
