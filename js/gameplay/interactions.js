@@ -153,6 +153,10 @@ function interactWithTarget(target, wx, wy) {
       runSequence([{ who: activeId, text: "Un tintero de cristal oscuro lleno de tinta. También puedo cogerlo." }]);
       return;
     }
+    if (id === "cuadro_perros_poker") {
+      runSequence([{ who: activeId, text: "Oh, unos perros jugando a poker" }]);
+      return;
+    }
     if (id === "mesa_capitan") {
       const extra = (!state.taken.pluma || !state.taken.tintero)
         ? " Encima hay un mapa, una vela... ¡y útiles de escritura!"

@@ -2913,55 +2913,294 @@ function drawCabinProps() {
   ctx.fillRect(664, 201, 102, 5);
   ctx.restore();
 
-  // 4. Pluma de ave sobre la mesa escritorio (si no la hemos cogido)
+  // 3b. Escritorio de roble del capitán mejorado en alta definición (con tapete verde, mapa y tiradores de latón)
+  ctx.save();
+  // Sombra en el suelo bajo las patas
+  ctx.fillStyle = "rgba(18, 9, 4, 0.42)";
+  ctx.beginPath();
+  ctx.ellipse(843, 405, 118, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Travesaño trasero y patas torneadas de roble oscuro
+  ctx.fillStyle = "#3a1f10";
+  ctx.fillRect(752, 376, 182, 8);
+  const legXs = [748, 922];
+  for (const lx of legXs) {
+    const legGrad = ctx.createLinearGradient(lx, 310, lx + 18, 310);
+    legGrad.addColorStop(0, "#2f190c");
+    legGrad.addColorStop(0.35, "#6b3c1e");
+    legGrad.addColorStop(0.7, "#4d2a13");
+    legGrad.addColorStop(1, "#241208");
+    ctx.fillStyle = legGrad;
+    ctx.strokeStyle = "#160a04";
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(lx, 308, 18, 94);
+    ctx.strokeRect(lx, 308, 18, 94);
+    // Anillo y contera de latón
+    ctx.fillStyle = "#c9963a";
+    ctx.fillRect(lx - 1, 326, 20, 4);
+    ctx.fillRect(lx + 1, 396, 16, 6);
+  }
+
+  // Faldón delantero de caoba con molduras
+  const apronGrad = ctx.createLinearGradient(738, 290, 738, 350);
+  apronGrad.addColorStop(0, "#5e3318");
+  apronGrad.addColorStop(0.5, "#4a2712");
+  apronGrad.addColorStop(1, "#31180a");
+  ctx.fillStyle = apronGrad;
+  ctx.strokeStyle = "#160a04";
+  ctx.lineWidth = 2;
+  ctx.fillRect(738, 292, 210, 56);
+  ctx.strokeRect(738, 292, 210, 56);
+
+  // Dos cajones tallados con tiradores de aro de latón y bocallave
+  for (const dx of [754, 850]) {
+    ctx.fillStyle = "#683b1e";
+    ctx.strokeStyle = "#261308";
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(dx, 302, 82, 34);
+    ctx.strokeRect(dx, 302, 82, 34);
+    ctx.strokeStyle = "#8f5830";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(dx + 3, 305, 76, 28);
+    // Placa y aro de latón
+    const mx = dx + 41;
+    const my = 319;
+    ctx.fillStyle = "#d9a94b";
+    ctx.strokeStyle = "#4d310a";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(mx, my, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#f2cb6d";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(mx, my + 3, 4.5, 0.25, Math.PI - 0.25);
+    ctx.stroke();
+    // Bocallave oscura
+    ctx.fillStyle = "#180d06";
+    ctx.beginPath();
+    ctx.arc(mx, my - 1, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Tablero biselado de roble con veta cálida
+  const topGrad = ctx.createLinearGradient(730, 256, 730, 294);
+  topGrad.addColorStop(0, "#9b6438");
+  topGrad.addColorStop(0.55, "#7d4b26");
+  topGrad.addColorStop(1, "#542f14");
+  ctx.fillStyle = topGrad;
+  ctx.strokeStyle = "#1a0c05";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(736, 260);
+  ctx.lineTo(950, 260);
+  ctx.lineTo(958, 286);
+  ctx.lineTo(728, 286);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // Canto frontal iluminado
+  ctx.fillStyle = "#4d2a12";
+  ctx.fillRect(728, 286, 230, 9);
+  ctx.strokeRect(728, 286, 230, 9);
+  // Vetas sutiles de madera
+  ctx.strokeStyle = "rgba(42, 20, 8, 0.34)";
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(742, 266); ctx.lineTo(944, 266);
+  ctx.moveTo(738, 274); ctx.lineTo(950, 274);
+  ctx.moveTo(734, 281); ctx.lineTo(952, 281);
+  ctx.stroke();
+
+  // Tapete de cuero verde esmeralda con esquinas doradas
+  ctx.fillStyle = "#1f4f38";
+  ctx.strokeStyle = "#c99c42";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(784, 263);
+  ctx.lineTo(896, 263);
+  ctx.lineTo(902, 282);
+  ctx.lineTo(778, 282);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Mapa / pergamino desenrollado con rosa de los vientos y cruz roja
+  ctx.fillStyle = "#f2e2b6";
+  ctx.strokeStyle = "#7a5828";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(792, 266);
+  ctx.lineTo(852, 265);
+  ctx.lineTo(856, 279);
+  ctx.lineTo(789, 280);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // Pequeña ruta punteada y X roja
+  ctx.strokeStyle = "#8a6232";
+  ctx.setLineDash([2, 2]);
+  ctx.beginPath();
+  ctx.moveTo(798, 275);
+  ctx.quadraticCurveTo(818, 268, 840, 274);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "#b82020";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(838, 271); ctx.lineTo(844, 276);
+  ctx.moveTo(844, 271); ctx.lineTo(838, 276);
+  ctx.stroke();
+  // Sello de lacre rojo y compás de latón
+  ctx.fillStyle = "#b02121";
+  ctx.beginPath();
+  ctx.arc(853, 277, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Halo cálido de la vela sobre la esquina derecha del escritorio
+  const deskGlow = ctx.createRadialGradient(920, 262, 4, 920, 268, 56);
+  deskGlow.addColorStop(0, "rgba(255, 214, 118, 0.34)");
+  deskGlow.addColorStop(1, "rgba(255, 190, 80, 0)");
+  ctx.fillStyle = deskGlow;
+  ctx.fillRect(860, 214, 110, 80);
+  ctx.restore();
+
+  // 4. Pluma de ave estilizada y detallada sobre el escritorio (si no la hemos cogido)
   if (!state.taken.pluma) {
     ctx.save();
     const qx = 838;
     const qy = 266;
-    // Sombra
-    ctx.fillStyle = "rgba(24, 12, 6, 0.45)";
-    ctx.fillRect(qx - 10, qy + 2, 24, 4);
-    // Caña y barbas blancas de la pluma en ángulo elegante
-    ctx.fillStyle = "#2b1e14";
-    ctx.fillRect(qx - 10, qy - 4, 6, 6);
-    ctx.fillStyle = "#b8a07a";
-    ctx.fillRect(qx - 6, qy - 10, 6, 8);
-    ctx.fillStyle = "#e8f0fa";
-    ctx.fillRect(qx - 2, qy - 20, 10, 12);
-    ctx.fillRect(qx + 4, qy - 30, 12, 12);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(qx + 8, qy - 42, 12, 14);
-    ctx.fillRect(qx + 14, qy - 48, 8, 8);
-    ctx.strokeStyle = "#1c1310";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(qx + 8, qy - 42, 12, 14);
+    // Sombra suave sobre el tapete
+    ctx.fillStyle = "rgba(15, 8, 4, 0.42)";
+    ctx.beginPath();
+    ctx.ellipse(qx + 4, qy + 3, 20, 4.5, -0.18, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Plumón / barbas curvas de marfil con sombreado
+    ctx.save();
+    ctx.translate(qx, qy);
+    ctx.rotate(0.58);
+    const vaneGrad = ctx.createLinearGradient(-10, -48, 12, -8);
+    vaneGrad.addColorStop(0, "#ffffff");
+    vaneGrad.addColorStop(0.5, "#eef4fc");
+    vaneGrad.addColorStop(1, "#c8d4e6");
+    ctx.fillStyle = vaneGrad;
+    ctx.strokeStyle = "#261a14";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, -6);
+    ctx.bezierCurveTo(-14, -18, -15, -40, 0, -54);
+    ctx.bezierCurveTo(13, -40, 12, -18, 0, -6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Muescas sutiles de las barbas
+    ctx.strokeStyle = "rgba(110, 125, 148, 0.5)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-2, -16); ctx.lineTo(-9, -20);
+    ctx.moveTo(1, -24); ctx.lineTo(8, -28);
+    ctx.moveTo(-1, -32); ctx.lineTo(-9, -37);
+    ctx.moveTo(1, -38); ctx.lineTo(7, -43);
+    ctx.stroke();
+
+    // Raquis dorado/marfil y plumín metálico con gota de tinta
+    ctx.strokeStyle = "#b98d4b";
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(0, 6);
+    ctx.quadraticCurveTo(-1, -22, 0, -52);
+    ctx.stroke();
+    ctx.fillStyle = "#242c3d";
+    ctx.beginPath();
+    ctx.moveTo(-2.5, 1);
+    ctx.lineTo(2.5, 1);
+    ctx.lineTo(0, 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#4d78d4";
+    ctx.beginPath();
+    ctx.arc(0, 8.5, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
     ctx.restore();
   }
 
-  // 5. Tintero de cristal oscuro sobre la mesa escritorio (si no lo hemos cogido)
+  // 5. Tintero facetado de cristal azul noche con collarín de latón y corcho (si no lo hemos cogido)
   if (!state.taken.tintero) {
     ctx.save();
     const ix = 874;
-    const iy = 254;
-    // Sombra en la mesa
-    ctx.fillStyle = "rgba(20, 10, 6, 0.5)";
-    ctx.fillRect(ix - 2, iy + 22, 28, 6);
-    // Cuerpo de cristal azul noche
-    ctx.fillStyle = "#131e3d";
-    ctx.fillRect(ix, iy + 6, 24, 18);
-    ctx.fillStyle = "#253b78";
-    ctx.fillRect(ix + 3, iy + 9, 18, 12);
-    // Brillo del cristal
-    ctx.fillStyle = "#78aaff";
-    ctx.fillRect(ix + 5, iy + 10, 4, 8);
-    // Cuello y tapón de corcho dorado
-    ctx.fillStyle = "#2c3f70";
-    ctx.fillRect(ix + 5, iy, 14, 7);
-    ctx.fillStyle = "#d9a95b";
-    ctx.fillRect(ix + 8, iy - 5, 8, 6);
-    ctx.strokeStyle = "#0b0f1c";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(ix, iy + 6, 24, 18);
+    const iy = 250;
+    // Sombra suave en el escritorio
+    ctx.fillStyle = "rgba(12, 6, 3, 0.5)";
+    ctx.beginPath();
+    ctx.ellipse(ix + 13, iy + 27, 17, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cuerpo octogonal de cristal cortado
+    const inkGrad = ctx.createLinearGradient(ix, iy + 6, ix + 26, iy + 26);
+    inkGrad.addColorStop(0, "#101a38");
+    inkGrad.addColorStop(0.32, "#2d4c9c");
+    inkGrad.addColorStop(0.68, "#162652");
+    inkGrad.addColorStop(1, "#090f24");
+    ctx.fillStyle = inkGrad;
+    ctx.strokeStyle = "#080c1a";
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.moveTo(ix + 5, iy + 8);
+    ctx.lineTo(ix + 21, iy + 8);
+    ctx.lineTo(ix + 26, iy + 14);
+    ctx.lineTo(ix + 26, iy + 23);
+    ctx.lineTo(ix + 21, iy + 27);
+    ctx.lineTo(ix + 5, iy + 27);
+    ctx.lineTo(ix, iy + 23);
+    ctx.lineTo(ix, iy + 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Facetas y brillos especulares del cristal
+    ctx.strokeStyle = "rgba(142, 194, 255, 0.45)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(ix + 7, iy + 10);
+    ctx.lineTo(ix + 7, iy + 25);
+    ctx.moveTo(ix + 19, iy + 10);
+    ctx.lineTo(ix + 19, iy + 25);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(182, 224, 255, 0.85)";
+    ctx.beginPath();
+    ctx.ellipse(ix + 6, iy + 15, 2.2, 5.2, -0.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Collarín de latón bruñido
+    const brassGrad = ctx.createLinearGradient(ix + 6, iy + 2, ix + 20, iy + 2);
+    brassGrad.addColorStop(0, "#7a5317");
+    brassGrad.addColorStop(0.5, "#f0c965");
+    brassGrad.addColorStop(1, "#6b4712");
+    ctx.fillStyle = brassGrad;
+    ctx.strokeStyle = "#2b1b06";
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(ix + 6, iy + 2, 14, 7);
+    ctx.strokeRect(ix + 6, iy + 2, 14, 7);
+
+    // Tapón de corcho cónico con relieve
+    ctx.fillStyle = "#c99652";
+    ctx.strokeStyle = "#3d260c";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(ix + 8, iy + 2);
+    ctx.lineTo(ix + 9.5, iy - 5);
+    ctx.lineTo(ix + 16.5, iy - 5);
+    ctx.lineTo(ix + 18, iy + 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#e6ba78";
+    ctx.fillRect(ix + 10, iy - 4, 3, 4);
     ctx.restore();
   }
 
