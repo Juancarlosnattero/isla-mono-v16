@@ -2581,7 +2581,20 @@ function openBatcuevaScene() {
     batcuevaActors.male.ty = dest.y;
   });
 
-  showBatcuevaSpeech("¡Madre mía! ¡Una auténtica Batcueva secreta debajo del camarote!", 3200);
+  if (!state.batcuevaIntroSeen) {
+    state.batcuevaIntroSeen = true;
+    const maleName = (state.chars && state.chars.male && state.chars.male.name) || "Juancalimocho";
+    const femaleName = (state.chars && state.chars.female && state.chars.female.name) || "Cristina";
+    if (typeof SFX.speakMale === "function") SFX.speakMale();
+    showBatcuevaSpeech(`${maleName}: «No soy quien para juzgar al guionista... Pero que c#j!s es esto?»`, 4200);
+    setTimeout(() => {
+      if (!batcuevaOpen) return;
+      if (typeof SFX.speakFemale === "function") SFX.speakFemale();
+      showBatcuevaSpeech(`${femaleName}: «En este juego, siempre que haya algo raro... Lo hizo un mago»`, 4200);
+    }, 4350);
+  } else {
+    showBatcuevaSpeech("¡De vuelta en la Batcueva secreta!", 2200);
+  }
   drawBatcuevaFrame();
 }
 
