@@ -159,6 +159,10 @@ const EXTRA_ASSETS = {
   pacoDanceRobot: "./assets/images/sprites/paco_dance_robot.png",
   pacoDanceSalsa: "./assets/images/sprites/paco_dance_salsa.png",
   pacoDanceMoonwalk: "./assets/images/sprites/paco_dance_moonwalk.png",
+  puertaBatcueva: "./assets/images/sprites/puerta_batcueva.png",
+  batcuevaBg: "./assets/images/scenes/batcueva.jpg",
+  maleBatman: "./assets/images/sprites/male_batman.png",
+  femaleRobin: "./assets/images/sprites/female_robin.png",
 };
 
 const images = {};

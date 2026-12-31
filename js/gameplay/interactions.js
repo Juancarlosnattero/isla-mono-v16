@@ -136,6 +136,15 @@ function interactWithTarget(target, wx, wy) {
       inspectLoosePlankAction();
       return;
     }
+    if (id === "puerta_batcueva") {
+      runSequence([{
+        who: activeId,
+        text: state.batcuevaUnlocked
+          ? "La pesada puerta de hierro está abierta. ¡Unas escaleras oscuras bajan hacia la batcueva!"
+          : "Una enorme puerta de hierro remachado con un teclado numérico. Encima hay un cartel que pone: «Acceso secreto a la batcueva»."
+      }]);
+      return;
+    }
     if (id === "estanteria") {
       commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
         openBookshelfMenu();
@@ -959,6 +968,20 @@ function interactWithTarget(target, wx, wy) {
     }
     if (id === "puerta_calavera") {
       tryInteractSkullDoor(false);
+      return;
+    }
+    if (id === "puerta_batcueva") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (state.batcuevaUnlocked) {
+          SFX.click();
+          if (typeof openBatcuevaScene === "function") openBatcuevaScene();
+          return;
+        }
+        SFX.click();
+        runSequence([{ who: activeId, text: "Vaya, es un código numérico" }], () => {
+          openBatcuevaKeypadModal(activeId);
+        });
+      }, false, true);
       return;
     }
 
@@ -1883,5 +1906,685 @@ if (typeof handleLechuckRoomClick === "function") {
     return _origHandleLechuckRoomClick(hs);
   };
 }
+
+function openBatcuevaKeypadModal(activeId) {
+  const existing = document.getElementById("batcueva-keypad-overlay");
+  if (existing) existing.remove();
+
+  let code = "";
+  const overlay = document.createElement("div");
+  overlay.id = "batcueva-keypad-overlay";
+  overlay.style.cssText = [
+    "position:fixed",
+    "inset:0",
+    "background:rgba(4,8,16,0.82)",
+    "display:flex",
+    "align-items:center",
+    "justify-content:center",
+    "z-index:9999",
+    "padding:20px",
+    "backdrop-filter:blur(4px)"
+  ].join(";");
+
+  overlay.innerHTML = `
+    <div id="batcueva-keypad-box" style="background:linear-gradient(180deg,#2d3138,#181b20);border:3px solid #b88c38;border-radius:14px;padding:22px 24px;width:min(330px,92vw);box-shadow:0 24px 64px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,230,150,0.25);text-align:center;font-family:Georgia,serif;">
+      <div style="font-size:13px;color:#d6b05c;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px;">Acceso secreto a la batcueva</div>
+      <div style="font-size:16px;color:#f3e6c8;font-weight:bold;margin-bottom:14px;">Código numérico (año de 4 cifras)</div>
+      <div id="batcueva-display" style="background:#0a121a;border:2px solid #596575;border-radius:8px;padding:12px 10px;font-family:monospace;font-size:30px;letter-spacing:12px;color:#ffe26a;text-shadow:0 0 8px rgba(255,215,80,0.45);margin-bottom:10px;min-height:56px;display:flex;align-items:center;justify-content:center;">_ _ _ _</div>
+      <div id="batcueva-msg" style="min-height:20px;font-size:13px;color:#ff8080;margin-bottom:12px;"></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+        ${["1","2","3","4","5","6","7","8","9","⌫","0","OK"].map((k) => {
+          const isOk = k === "OK";
+          const isDel = k === "⌫";
+          const bg = isOk
+            ? "linear-gradient(180deg,#52c46c,#2c8c42)"
+            : isDel
+              ? "linear-gradient(180deg,#8a3d3d,#5c2222)"
+              : "linear-gradient(180deg,#48505c,#2c323b)";
+          const col = isOk ? "#fff" : "#f3e6c8";
+          return `<button type="button" data-key="${k}" style="cursor:pointer;background:${bg};color:${col};border:1px solid #8a7342;border-radius:8px;padding:12px 0;font-size:20px;font-weight:bold;box-shadow:0 3px 0 rgba(0,0,0,0.45);">${k}</button>`;
+        }).join("")}
+      </div>
+      <button type="button" id="batcueva-cancel" style="cursor:pointer;background:rgba(20,24,30,0.9);color:#c8bca6;border:1px solid #59606b;border-radius:7px;padding:8px 20px;font-size:14px;">Cancelar</button>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+  const display = overlay.querySelector("#batcueva-display");
+  const msg = overlay.querySelector("#batcueva-msg");
+  const box = overlay.querySelector("#batcueva-keypad-box");
+
+  function renderCode() {
+    const padded = code.padEnd(4, "_").split("").join(" ");
+    if (display) display.textContent = padded;
+  }
+
+  function closeModal() {
+    document.removeEventListener("keydown", onKey);
+    overlay.remove();
+  }
+
+  function submitCode() {
+    if (code.length < 4) {
+      if (msg) msg.textContent = "Introduce un año de 4 cifras.";
+      SFX.nope();
+      return;
+    }
+    if (code === "1981") {
+      state.batcuevaUnlocked = true;
+      SFX.treasureFanfare();
+      if (msg) {
+        msg.style.color = "#6dff96";
+        msg.textContent = "¡Código correcto!";
+      }
+      setTimeout(() => {
+        closeModal();
+        showToast("★ ¡Acceso secreto a la batcueva desbloqueado! ★");
+        runSequence([{ who: activeId, text: "¡1981! ¡Código correcto! ¡La puerta de hierro se ha abierto!" }]);
+      }, 450);
+    } else {
+      SFX.nope();
+      if (msg) {
+        msg.style.color = "#ff8080";
+        msg.textContent = "Código incorrecto. Prueba otro año...";
+      }
+      if (box) {
+        box.style.borderColor = "#ff4d4d";
+        setTimeout(() => { if (box) box.style.borderColor = "#b88c38"; }, 360);
+      }
+      code = "";
+      renderCode();
+    }
+  }
+
+  function pressKey(k) {
+    if (k === "⌫") {
+      code = code.slice(0, -1);
+      if (msg) msg.textContent = "";
+      SFX.click();
+      renderCode();
+    } else if (k === "OK") {
+      submitCode();
+    } else if (/^\d$/.test(k) && code.length < 4) {
+      code += k;
+      if (msg) msg.textContent = "";
+      SFX.click();
+      renderCode();
+      if (code.length === 4) {
+        setTimeout(() => { if (code.length === 4 && overlay.parentNode) submitCode(); }, 180);
+      }
+    }
+  }
+
+  function onKey(e) {
+    if (!overlay.parentNode) return;
+    if (e.key === "Escape") { e.preventDefault(); closeModal(); }
+    else if (e.key === "Backspace") { e.preventDefault(); pressKey("⌫"); }
+    else if (e.key === "Enter") { e.preventDefault(); submitCode(); }
+    else if (/^\d$/.test(e.key)) { e.preventDefault(); pressKey(e.key); }
+  }
+
+  overlay.querySelectorAll("[data-key]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      pressKey(btn.dataset.key);
+    });
+  });
+  const cancelBtn = overlay.querySelector("#batcueva-cancel");
+  if (cancelBtn) cancelBtn.addEventListener("click", (e) => { e.stopPropagation(); SFX.click(); closeModal(); });
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) closeModal(); });
+  document.addEventListener("keydown", onKey);
+}
+
+// =========================================================
+// ESCENA INTERACTIVA: LA BATCUEVA SECRETA (CON PERCHERO DE TRAJES)
+// =========================================================
+let batcuevaOpen = false;
+let batcuevaRafId = null;
+let batcuevaActors = {
+  male:   { id: "male",   x: 340, y: 454, tx: 340, ty: 454, facing: 1, moving: false, stride: 0 },
+  female: { id: "female", x: 258, y: 460, tx: 258, ty: 460, facing: 1, moving: false, stride: 0 }
+};
+let batcuevaSparkles = [];
+let batcuevaSpeech = { text: "", until: 0 };
+let batcuevaPendingCb = null;
+
+const BATCUEVA_OBSTACLES = [
+  // Perchero de trajes (los personajes rodean la base sin pisarlo)
+  { x: 486, y: 392, w: 238, h: 102 },
+  // Consola / Batordenador a la izquierda
+  { x: 164, y: 270, w: 256, h: 102 },
+  // Estalagmitas del primer plano izquierdo
+  { x: 0, y: 432, w: 120, h: 108 }
+];
+
+const BATCUEVA_HOTSPOTS = [
+  { id: "perchero_trajes", name: "Perchero de trajes",       x: 472, y: 158, w: 270, h: 336, walkTo: { x: 432, y: 454 } },
+  { id: "batordenador",    name: "Batordenador pirata",      x: 178, y: 184, w: 230, h: 156, walkTo: { x: 320, y: 410 } },
+  { id: "salir_batcueva",  name: "Volver al camarote",       x: 742, y: 176, w: 148, h: 224, walkTo: { x: 794, y: 418 } }
+];
+
+function isBatcuevaBlocked(x, y) {
+  if (x < 72 || x > 888 || y < 354 || y > 518) return true;
+  for (const ob of BATCUEVA_OBSTACLES) {
+    if (x >= ob.x && x <= ob.x + ob.w && y >= ob.y && y <= ob.y + ob.h) return true;
+  }
+  return false;
+}
+
+function clampBatcuevaTarget(x, y) {
+  let tx = Math.max(76, Math.min(882, x));
+  let ty = Math.max(358, Math.min(514, y));
+  // Empujar suavemente fuera del perchero o consola si hicieron clic encima
+  const rack = BATCUEVA_OBSTACLES[0];
+  if (tx >= rack.x && tx <= rack.x + rack.w && ty >= rack.y && ty <= rack.y + rack.h) {
+    const dl = Math.abs(tx - rack.x);
+    const dr = Math.abs(rack.x + rack.w - tx);
+    const db = Math.abs(rack.y + rack.h - ty);
+    if (db <= dl && db <= dr) ty = Math.min(514, rack.y + rack.h + 10);
+    else if (dl <= dr) tx = rack.x - 16;
+    else tx = rack.x + rack.w + 16;
+  }
+  const desk = BATCUEVA_OBSTACLES[1];
+  if (tx >= desk.x && tx <= desk.x + desk.w && ty >= desk.y && ty <= desk.y + desk.h) {
+    ty = desk.y + desk.h + 12;
+  }
+  const rock = BATCUEVA_OBSTACLES[2];
+  if (tx >= rock.x && tx <= rock.x + rock.w && ty >= rock.y && ty <= rock.y + rock.h) {
+    tx = rock.x + rock.w + 14;
+  }
+  return { x: tx, y: ty };
+}
+
+function spawnBatcuevaSparkles() {
+  const now = performance.now();
+  const pts = [
+    { x: batcuevaActors.male.x, y: batcuevaActors.male.y - 84 },
+    { x: batcuevaActors.female.x, y: batcuevaActors.female.y - 80 }
+  ];
+  pts.forEach((pt) => {
+    for (let i = 0; i < 18; i++) {
+      const ang = (Math.PI * 2 * i) / 18 + Math.random() * 0.25;
+      const spd = 48 + Math.random() * 90;
+      batcuevaSparkles.push({
+        x: pt.x,
+        y: pt.y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 20,
+        born: now,
+        life: 650 + Math.random() * 350,
+        r: 3 + Math.random() * 3.5,
+        col: i % 3 === 0 ? "#ffe566" : (i % 3 === 1 ? "#6be2ff" : "#ffffff")
+      });
+    }
+  });
+}
+
+function showBatcuevaSpeech(text, ms = 3000) {
+  batcuevaSpeech = { text, until: performance.now() + ms };
+}
+
+function drawBatcuevaPirateSuitsOnRack(rctx, t) {
+  // Limpiar suavemente los dos trajes de superhéroe dentro del perchero con el tono piedra oscuro de la cueva
+  rctx.save();
+  const backGrad = rctx.createLinearGradient(505, 210, 505, 456);
+  backGrad.addColorStop(0, "#1d2633");
+  backGrad.addColorStop(0.55, "#232e3c");
+  backGrad.addColorStop(1, "#3b4754");
+  rctx.fillStyle = backGrad;
+  rctx.beginPath();
+  rctx.roundRect(496, 208, 232, 260, 6);
+  rctx.fill();
+
+  // Suelo de piedra tras la base del perchero
+  rctx.fillStyle = "rgba(74, 88, 102, 0.55)";
+  rctx.fillRect(496, 404, 232, 64);
+
+  // Barra cromada superior del perchero
+  rctx.fillStyle = "#9aa8b8";
+  rctx.fillRect(494, 198, 238, 7);
+  rctx.fillStyle = "#d8e2ed";
+  rctx.fillRect(494, 199, 238, 2);
+
+  // 1. Traje de pirata de la capitana Cristina (izquierda: camisa blanca, chaleco rojo, pañuelo carmesí, pantalón oscuro)
+  const fx = 556, fy = 204;
+  // Percha de madera
+  rctx.strokeStyle = "#8a5a2c";
+  rctx.lineWidth = 4;
+  rctx.beginPath();
+  rctx.moveTo(fx - 26, fy + 16);
+  rctx.lineTo(fx, fy + 2);
+  rctx.lineTo(fx + 26, fy + 16);
+  rctx.stroke();
+  // Pañuelo carmesí colgado arriba
+  rctx.fillStyle = "#c92a2a";
+  rctx.strokeStyle = "#2b0d0d";
+  rctx.lineWidth = 2;
+  rctx.beginPath();
+  rctx.moveTo(fx - 18, fy - 4);
+  rctx.quadraticCurveTo(fx, fy - 24, fx + 18, fy - 4);
+  rctx.lineTo(fx + 24, fy + 12);
+  rctx.lineTo(fx + 10, fy + 4);
+  rctx.closePath();
+  rctx.fill();
+  rctx.stroke();
+  // Camisa blanca pirata y mangas
+  rctx.fillStyle = "#f2ece1";
+  rctx.strokeStyle = "#1d222b";
+  rctx.beginPath();
+  rctx.roundRect(fx - 34, fy + 18, 68, 76, 6);
+  rctx.fill();
+  rctx.stroke();
+  // Chaleco / corpiño burdeos con cordones dorados
+  rctx.fillStyle = "#9b1f2e";
+  rctx.fillRect(fx - 20, fy + 22, 40, 72);
+  rctx.strokeStyle = "#f2c85b";
+  rctx.lineWidth = 2;
+  rctx.beginPath();
+  rctx.moveTo(fx - 6, fy + 32); rctx.lineTo(fx + 6, fy + 44);
+  rctx.moveTo(fx + 6, fy + 32); rctx.lineTo(fx - 6, fy + 44);
+  rctx.stroke();
+  // Cinturón con hebilla de oro
+  rctx.fillStyle = "#3d2616";
+  rctx.fillRect(fx - 22, fy + 82, 44, 11);
+  rctx.fillStyle = "#f5c84c";
+  rctx.fillRect(fx - 6, fy + 82, 12, 11);
+  // Pantalón pirata oscuro
+  rctx.fillStyle = "#26303d";
+  rctx.strokeStyle = "#11161d";
+  rctx.lineWidth = 2;
+  rctx.fillRect(fx - 22, fy + 94, 20, 78);
+  rctx.strokeRect(fx - 22, fy + 94, 20, 78);
+  rctx.fillRect(fx + 2, fy + 94, 20, 78);
+  rctx.strokeRect(fx + 2, fy + 94, 20, 78);
+
+  // 2. Traje de capitán pirata de Juancalimocho (derecha: casaca azul marina, galones dorados, fajín rojo, sombrero tricornio)
+  const mx = 666, my = 204;
+  // Percha de madera
+  rctx.strokeStyle = "#8a5a2c";
+  rctx.lineWidth = 4;
+  rctx.beginPath();
+  rctx.moveTo(mx - 30, my + 16);
+  rctx.lineTo(mx, my + 2);
+  rctx.lineTo(mx + 30, my + 16);
+  rctx.stroke();
+  // Tricornio pirata colgado
+  rctx.fillStyle = "#1d222b";
+  rctx.strokeStyle = "#0a0d12";
+  rctx.lineWidth = 2;
+  rctx.beginPath();
+  rctx.moveTo(mx - 28, my + 6);
+  rctx.quadraticCurveTo(mx, my - 26, mx + 28, my + 6);
+  rctx.closePath();
+  rctx.fill();
+  rctx.stroke();
+  rctx.fillStyle = "#f5c84c";
+  rctx.fillRect(mx - 20, my + 1, 40, 3);
+  // Casaca larga azul marino con faldones
+  rctx.fillStyle = "#1f3c66";
+  rctx.strokeStyle = "#0e1c33";
+  rctx.lineWidth = 2;
+  rctx.beginPath();
+  rctx.moveTo(mx - 34, my + 20);
+  rctx.lineTo(mx + 34, my + 20);
+  rctx.lineTo(mx + 42, my + 148);
+  rctx.lineTo(mx + 8, my + 148);
+  rctx.lineTo(mx, my + 112);
+  rctx.lineTo(mx - 8, my + 148);
+  rctx.lineTo(mx - 42, my + 148);
+  rctx.closePath();
+  rctx.fill();
+  rctx.stroke();
+  // Camisa interior blanca y fajín rojo
+  rctx.fillStyle = "#f2ece1";
+  rctx.fillRect(mx - 10, my + 22, 20, 62);
+  rctx.fillStyle = "#b8232d";
+  rctx.fillRect(mx - 24, my + 78, 48, 13);
+  // Galones y botones dorados
+  rctx.fillStyle = "#f5c84c";
+  for (let b = 0; b < 4; b++) {
+    rctx.beginPath();
+    rctx.arc(mx - 16, my + 34 + b * 14, 2.5, 0, Math.PI * 2);
+    rctx.arc(mx + 16, my + 34 + b * 14, 2.5, 0, Math.PI * 2);
+    rctx.fill();
+  }
+  // Etiqueta sutil luminosa
+  rctx.font = "bold 12px Georgia, serif";
+  rctx.textAlign = "center";
+  rctx.fillStyle = `rgba(255, 226, 106, ${(0.78 + Math.sin(t * 4) * 0.16).toFixed(2)})`;
+  rctx.fillText("Trajes de pirata", 611, 462);
+  rctx.restore();
+}
+
+function drawBatcuevaFrame(now = performance.now()) {
+  if (!batcuevaOpen) return;
+  const overlay = document.getElementById("batcueva-overlay");
+  if (!overlay) return;
+  const canvas = overlay.querySelector("#batcueva-canvas");
+  if (!canvas) return;
+  const rctx = canvas.getContext("2d");
+  const t = now * 0.001;
+
+  // Actualizar movimiento fluido de ambos personajes (el capitán guía y la capitana le sigue)
+  const dt = 0.016;
+  const male = batcuevaActors.male;
+  const female = batcuevaActors.female;
+
+  function stepActor(a, speed) {
+    const dx = a.tx - a.x;
+    const dy = a.ty - a.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 4) {
+      const move = Math.min(dist, speed * dt);
+      const nx = a.x + (dx / dist) * move;
+      const ny = a.y + (dy / dist) * move;
+      if (!isBatcuevaBlocked(nx, ny)) {
+        a.x = nx;
+        a.y = ny;
+      } else if (!isBatcuevaBlocked(nx, a.y)) {
+        a.x = nx;
+      } else if (!isBatcuevaBlocked(a.x, ny)) {
+        a.y = ny;
+      } else {
+        a.tx = a.x;
+        a.ty = a.y;
+      }
+      if (Math.abs(dx) > 1.5) a.facing = dx >= 0 ? 1 : -1;
+      a.moving = true;
+      a.stride += move;
+    } else {
+      a.moving = false;
+      if (a.id === "male" && batcuevaPendingCb) {
+        const cb = batcuevaPendingCb;
+        batcuevaPendingCb = null;
+        cb();
+      }
+    }
+  }
+
+  stepActor(male, 210);
+  // Seguidora natural detrás de él
+  const wantFx = male.x - male.facing * 64;
+  const wantFy = Math.min(510, Math.max(362, male.y + 8));
+  if (Math.hypot(wantFx - female.x, wantFy - female.y) > 22 && !isBatcuevaBlocked(wantFx, wantFy)) {
+    female.tx = wantFx;
+    female.ty = wantFy;
+  }
+  stepActor(female, 195);
+
+  rctx.clearRect(0, 0, 960, 540);
+  const bg = images.batcuevaBg;
+  if (bg && bg.complete && bg.naturalWidth > 0) {
+    rctx.drawImage(bg, 0, 0, 960, 540);
+  } else {
+    rctx.fillStyle = "#0e151f";
+    rctx.fillRect(0, 0, 960, 540);
+  }
+
+  // Radar animado sutil en el Batordenador
+  rctx.save();
+  const rx = 278, ry = 224, rr = 22;
+  rctx.strokeStyle = "rgba(95, 255, 190, 0.45)";
+  rctx.lineWidth = 1.5;
+  rctx.beginPath();
+  rctx.arc(rx, ry, rr, 0, Math.PI * 2);
+  rctx.stroke();
+  const ra = (t * 2.2) % (Math.PI * 2);
+  rctx.beginPath();
+  rctx.moveTo(rx, ry);
+  rctx.lineTo(rx + Math.cos(ra) * rr, ry + Math.sin(ra) * rr);
+  rctx.stroke();
+  rctx.restore();
+
+  // Si ya llevan los trajes de superhéroe, mostrar los antiguos trajes de pirata colgados en el perchero
+  if (state.wearingBatSuits) {
+    drawBatcuevaPirateSuitsOnRack(rctx, t);
+  }
+
+  // Ordenar personajes por Y para profundidad natural
+  const list = [male, female].sort((a, b) => a.y - b.y);
+  list.forEach((a) => {
+    const sc = 0.72 + ((a.y - 350) / 170) * 0.22;
+    let img = null;
+    if (state.wearingBatSuits) {
+      img = a.id === "male" ? images.maleBatman : images.femaleRobin;
+    } else {
+      img = a.id === "male" ? images.maleIdle : images.femaleIdle;
+    }
+    if (!img || !img.complete || img.naturalWidth === 0) return;
+    const h = (a.id === "male" ? 202 : 188) * sc;
+    const w = h * (img.naturalWidth / img.naturalHeight);
+    const bob = a.moving ? -Math.abs(Math.sin(a.stride * 0.14)) * 6.5 * sc : Math.sin(t * 2.4 + (a.id === "female" ? 1.5 : 0)) * 1.4;
+    const tilt = a.moving ? Math.sin(a.stride * 0.14) * 0.055 : 0;
+
+    rctx.save();
+    // Sombra de contacto
+    rctx.fillStyle = "rgba(6, 10, 18, 0.48)";
+    rctx.beginPath();
+    rctx.ellipse(a.x, a.y - 2, w * 0.30, 8 * sc, 0, 0, Math.PI * 2);
+    rctx.fill();
+
+    rctx.translate(Math.round(a.x), Math.round(a.y + bob));
+    if (tilt) rctx.rotate(tilt);
+    rctx.scale(a.facing === -1 ? -1 : 1, 1);
+    rctx.imageSmoothingEnabled = true;
+    rctx.imageSmoothingQuality = "high";
+    rctx.drawImage(img, -w * 0.5, -h, w, h);
+    rctx.restore();
+  });
+
+  // Destellos mágicos al cambiarse de traje
+  if (batcuevaSparkles.length > 0) {
+    batcuevaSparkles = batcuevaSparkles.filter((sp) => now - sp.born < sp.life);
+    batcuevaSparkles.forEach((sp) => {
+      const p = (now - sp.born) / sp.life;
+      const sx = sp.x + sp.vx * (now - sp.born) * 0.001;
+      const sy = sp.y + sp.vy * (now - sp.born) * 0.001 + p * p * 36;
+      rctx.save();
+      rctx.globalAlpha = Math.max(0, 1 - p);
+      rctx.fillStyle = sp.col;
+      rctx.beginPath();
+      rctx.arc(sx, sy, sp.r * (1 - p * 0.4), 0, Math.PI * 2);
+      rctx.fill();
+      rctx.restore();
+    });
+  }
+
+  // Globo de texto dentro de la Batcueva
+  if (batcuevaSpeech.text && now < batcuevaSpeech.until) {
+    rctx.save();
+    rctx.font = "bold 17px Georgia, serif";
+    const metrics = rctx.measureText(batcuevaSpeech.text);
+    const bw = Math.min(820, metrics.width + 36);
+    const bx = (960 - bw) * 0.5;
+    const by = 22;
+    rctx.fillStyle = "rgba(8, 16, 28, 0.88)";
+    rctx.strokeStyle = "#f2c85b";
+    rctx.lineWidth = 2;
+    rctx.beginPath();
+    rctx.roundRect(bx, by, bw, 42, 10);
+    rctx.fill();
+    rctx.stroke();
+    rctx.fillStyle = "#ffe57f";
+    rctx.textAlign = "center";
+    rctx.textBaseline = "middle";
+    rctx.fillText(batcuevaSpeech.text, 480, by + 21);
+    rctx.restore();
+  }
+
+  batcuevaRafId = requestAnimationFrame(drawBatcuevaFrame);
+}
+
+function openBatcuevaRackChoiceModal() {
+  const existing = document.getElementById("batcueva-rack-choice");
+  if (existing) existing.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "batcueva-rack-choice";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(4,8,16,0.68);display:flex;align-items:center;justify-content:center;z-index:10002;padding:20px;backdrop-filter:blur(3px);";
+
+  const isWearing = Boolean(state.wearingBatSuits);
+  const title = isWearing
+    ? "En el perchero están vuestros antiguos trajes de pirata"
+    : "Bonitos trajes, ¿nos los ponemos?";
+  const optYes = isWearing
+    ? "1. Sí, volver a los trajes de pirata"
+    : "1. ¡Sí, ponernos los trajes!";
+  const optNo = isWearing
+    ? "2. No, seguir con los trajes de superhéroes"
+    : "2. No, mejor seguir de piratas";
+
+  overlay.innerHTML = `
+    <div style="background:linear-gradient(180deg,#1a2433,#0e1520);border:2px solid #f2c85b;border-radius:12px;padding:22px 26px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 56px rgba(0,0,0,0.85);font-family:Georgia,serif;">
+      <div style="color:#ffe26a;font-size:19px;font-weight:bold;margin-bottom:18px;">${title}</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button id="btn-bat-suit-yes" type="button" style="cursor:pointer;background:linear-gradient(180deg,#f2c85b,#c99024);color:#1d1106;border:2px solid #fff0b0;border-radius:8px;padding:11px 16px;font-size:15px;font-weight:bold;">${optYes}</button>
+        <button id="btn-bat-suit-no" type="button" style="cursor:pointer;background:rgba(36,46,62,0.92);color:#e6dcc8;border:1px solid #6c7c94;border-radius:8px;padding:10px 16px;font-size:14px;">${optNo}</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  const yesBtn = overlay.querySelector("#btn-bat-suit-yes");
+  const noBtn = overlay.querySelector("#btn-bat-suit-no");
+  if (yesBtn) {
+    yesBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      overlay.remove();
+      state.wearingBatSuits = !isWearing;
+      spawnBatcuevaSparkles();
+      if (state.wearingBatSuits) {
+        SFX.treasureFanfare();
+        showBatcuevaSpeech("¡Qué estilazo! ¡Ahora somos los héroes de la Isla del Mono!", 3200);
+        showToast("★ ¡Trajes de superhéroes equipados! Los de pirata están en el perchero ★");
+      } else {
+        SFX.pickup();
+        showBatcuevaSpeech("¡De vuelta a nuestros clásicos trajes de pirata!", 2800);
+        showToast("★ Habéis vuelto a poneros los trajes de pirata ★");
+      }
+    });
+  }
+  if (noBtn) {
+    noBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.click();
+      overlay.remove();
+    });
+  }
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.remove(); });
+}
+
+function closeBatcuevaScene() {
+  batcuevaOpen = false;
+  batcuevaPendingCb = null;
+  if (batcuevaRafId) { cancelAnimationFrame(batcuevaRafId); batcuevaRafId = null; }
+  const choice = document.getElementById("batcueva-rack-choice");
+  if (choice) choice.remove();
+  const overlay = document.getElementById("batcueva-overlay");
+  if (overlay) overlay.remove();
+  document.removeEventListener("keydown", onBatcuevaKeydown);
+}
+
+function onBatcuevaKeydown(e) {
+  if (e.key === "Escape" && batcuevaOpen) {
+    e.preventDefault();
+    closeBatcuevaScene();
+  }
+}
+
+function openBatcuevaScene() {
+  if (document.getElementById("batcueva-overlay")) return;
+  batcuevaOpen = true;
+  batcuevaPendingCb = null;
+  batcuevaSparkles = [];
+  batcuevaActors.male   = { id: "male",   x: 720, y: 468, tx: 720, ty: 468, facing: -1, moving: false, stride: 0 };
+  batcuevaActors.female = { id: "female", x: 786, y: 472, tx: 786, ty: 472, facing: -1, moving: false, stride: 0 };
+
+  const overlay = document.createElement("div");
+  overlay.id = "batcueva-overlay";
+  overlay.style.cssText = "position:fixed;inset:0;background:#05080e;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9990;padding:12px;";
+  overlay.innerHTML = `
+    <div style="position:relative;width:min(960px,96vw);aspect-ratio:16/9;border:2px solid #5c7494;border-radius:10px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,0.9);background:#000;">
+      <canvas id="batcueva-canvas" width="960" height="540" style="width:100%;height:100%;display:block;cursor:pointer;"></canvas>
+      <button id="btn-batcueva-back" type="button" style="position:absolute;top:12px;left:12px;cursor:pointer;background:rgba(12,20,32,0.88);color:#ffe26a;border:1px solid #8aa4c7;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:bold;font-family:Georgia,serif;">↩ Volver al camarote</button>
+      <div id="batcueva-hover-label" style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(8,14,24,0.84);color:#ffe580;padding:5px 14px;border-radius:999px;border:1px solid #6b88ab;font-size:13px;font-family:Georgia,serif;pointer-events:none;opacity:0;transition:opacity 0.14s;"></div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  document.addEventListener("keydown", onBatcuevaKeydown);
+
+  const canvas = overlay.querySelector("#batcueva-canvas");
+  const backBtn = overlay.querySelector("#btn-batcueva-back");
+  const hoverLbl = overlay.querySelector("#batcueva-hover-label");
+
+  if (backBtn) backBtn.addEventListener("click", (e) => { e.stopPropagation(); SFX.click(); closeBatcuevaScene(); });
+
+  function canvasCoords(e) {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * (960 / r.width),
+      y: (e.clientY - r.top) * (540 / r.height)
+    };
+  }
+
+  function findHotspot(x, y) {
+    for (const hs of BATCUEVA_HOTSPOTS) {
+      if (x >= hs.x && x <= hs.x + hs.w && y >= hs.y && y <= hs.y + hs.h) return hs;
+    }
+    return null;
+  }
+
+  canvas.addEventListener("mousemove", (e) => {
+    const pt = canvasCoords(e);
+    const hs = findHotspot(pt.x, pt.y);
+    if (hoverLbl) {
+      if (hs) {
+        hoverLbl.textContent = hs.id === "perchero_trajes" && state.wearingBatSuits
+          ? "Perchero (trajes de pirata)"
+          : hs.name;
+        hoverLbl.style.opacity = "1";
+      } else {
+        hoverLbl.style.opacity = "0";
+      }
+    }
+  });
+
+  canvas.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const pt = canvasCoords(e);
+    const hs = findHotspot(pt.x, pt.y);
+    if (hs) {
+      const dest = clampBatcuevaTarget(hs.walkTo.x, hs.walkTo.y);
+      batcuevaActors.male.tx = dest.x;
+      batcuevaActors.male.ty = dest.y;
+      batcuevaPendingCb = () => {
+        if (hs.id === "salir_batcueva") {
+          SFX.click();
+          closeBatcuevaScene();
+        } else if (hs.id === "perchero_trajes") {
+          SFX.click();
+          if (!state.wearingBatSuits) {
+            showBatcuevaSpeech("Bonitos trajes, ¿nos los ponemos?", 2600);
+          }
+          openBatcuevaRackChoiceModal();
+        } else if (hs.id === "batordenador") {
+          SFX.pickup();
+          showBatcuevaSpeech("¡El Batordenador pirata! Marca: «Alerta máxima: exceso de grog en el Caribe».", 3600);
+        }
+      };
+      return;
+    }
+    // Caminar libremente respetando obstáculos
+    batcuevaPendingCb = null;
+    const dest = clampBatcuevaTarget(pt.x, pt.y);
+    batcuevaActors.male.tx = dest.x;
+    batcuevaActors.male.ty = dest.y;
+  });
+
+  showBatcuevaSpeech("¡Madre mía! ¡Una auténtica Batcueva secreta debajo del camarote!", 3200);
+  drawBatcuevaFrame();
+}
+
+
 
 

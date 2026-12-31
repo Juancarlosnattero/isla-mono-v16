@@ -1425,9 +1425,15 @@ function drawLechuckRoomActors(rctx, t) {
 
     if (a.id === "male" || a.id === "female") {
       const meta = SPRITE_META[a.id];
+      const batSuit = state.wearingBatSuits ? (a.id === "male" ? images.maleBatman : images.femaleRobin) : null;
       const walkImg = a.id === "male" ? images.maleWalk : images.femaleWalk;
       const idleImg = a.id === "male" ? images.maleIdle : images.femaleIdle;
-      if (a.moving && walkImg && walkImg.complete && walkImg.naturalWidth > 0) {
+      if (batSuit && batSuit.complete && batSuit.naturalWidth > 0) {
+        img = batSuit;
+        dh = meta.idleH;
+        dw = dh * (batSuit.naturalWidth / batSuit.naturalHeight);
+        anchorX = 0.5;
+      } else if (a.moving && walkImg && walkImg.complete && walkImg.naturalWidth > 0) {
         const frameIdx = Math.floor(a.stride * 0.055) % 4;
         const cellW = walkImg.naturalWidth / 4;
         sx = Math.floor(frameIdx * cellW);
@@ -2369,9 +2375,15 @@ function drawTronoLechuckActors(rctx, t) {
 
     if (a.id === "male" || a.id === "female") {
       const meta = SPRITE_META[a.id];
+      const batSuit = state.wearingBatSuits ? (a.id === "male" ? images.maleBatman : images.femaleRobin) : null;
       const walkImg = a.id === "male" ? images.maleWalk : images.femaleWalk;
       const idleImg = a.id === "male" ? images.maleIdle : images.femaleIdle;
-      if (a.moving && walkImg && walkImg.complete && walkImg.naturalWidth > 0) {
+      if (batSuit && batSuit.complete && batSuit.naturalWidth > 0) {
+        img = batSuit;
+        dh = meta.idleH;
+        dw = dh * (batSuit.naturalWidth / batSuit.naturalHeight);
+        anchorX = 0.5;
+      } else if (a.moving && walkImg && walkImg.complete && walkImg.naturalWidth > 0) {
         const frameIdx = Math.floor(a.stride * 0.055) % 4;
         const cellW = walkImg.naturalWidth / 4;
         sx = Math.floor(frameIdx * cellW);
@@ -4203,9 +4215,15 @@ function drawCofaMastilActors(rctx, t) {
 
     if (a.id === "male" || a.id === "female") {
       const meta = SPRITE_META[a.id];
+      const batSuit = state.wearingBatSuits ? (a.id === "male" ? images.maleBatman : images.femaleRobin) : null;
       const walkImg = a.id === "male" ? images.maleWalk : images.femaleWalk;
       const idleImg = a.id === "male" ? images.maleIdle : images.femaleIdle;
-      if (a.moving && walkImg && walkImg.complete && walkImg.naturalWidth > 0) {
+      if (batSuit && batSuit.complete && batSuit.naturalWidth > 0) {
+        img = batSuit;
+        dh = meta.idleH;
+        dw = dh * (batSuit.naturalWidth / batSuit.naturalHeight);
+        anchorX = 0.5;
+      } else if (a.moving && walkImg && walkImg.complete && walkImg.naturalWidth > 0) {
         const frameIdx = Math.floor(a.stride * 0.055) % 4;
         const cellW = walkImg.naturalWidth / 4;
         sx = Math.floor(frameIdx * cellW);

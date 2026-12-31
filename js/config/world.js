@@ -220,7 +220,7 @@ const CABIN_HOTSPOTS = [
   { id: "vela",            name: "Vela encendida",          x: 902,  y: 196, w: 38,  h: 78,  walkTo: { x: 868,  y: 424 } },
   { id: "loro",                name: "Loro verde en la jaula",  x: 658,  y: 114, w: 116, h: 164, walkTo: { x: 678,  y: 406 } },
   { id: "cuadro_perros_poker", name: "Cuadro",                  x: 812,  y: 96,  w: 114, h: 92,  walkTo: { x: 868,  y: 424 } },
-  { id: "estanteria",          name: "Estantería de libros",    x: 222,  y: 74,  w: 196, h: 264, walkTo: { x: 320,  y: 396 } },
+  { id: "puerta_batcueva",     name: "Acceso secreto a la batcueva", x: 216,  y: 36,  w: 207, h: 304, walkTo: { x: 320,  y: 404 } },
   { id: "escaleras_subir", name: "Escaleras a cubierta",    x: 12,   y: 18,  w: 196, h: 392, walkTo: { x: 196,  y: 424 } },
   { id: "mesa_capitan",    name: "Mesa del capitán",        x: 734,  y: 264, w: 220, h: 144, walkTo: { x: 750,  y: 424 } },
   { id: "ojo_buey",        name: "Ojo de buey",             x: 1052, y: 92,  w: 108, h: 112, walkTo: { x: 1106, y: 432 } },

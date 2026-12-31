@@ -1044,7 +1044,23 @@ function drawPirateSprite(c) {
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
 
-  if (isKicking && images.femaleKick.complete && images.femaleKick.naturalWidth > 0) {
+  const heroSuitImg = state.wearingBatSuits
+    ? (c.id === "male" ? images.maleBatman : images.femaleRobin)
+    : null;
+  if (!isKicking && heroSuitImg && heroSuitImg.complete && heroSuitImg.naturalWidth > 0) {
+    const sh = (c.id === "male" ? meta.idleH : meta.idleH) * sc;
+    const sw = sh * (heroSuitImg.naturalWidth / heroSuitImg.naturalHeight);
+    const wBob = isWalking ? -Math.abs(Math.sin(c.strideDist * 0.14)) * 6.5 * sc : Math.sin(tick * 0.055 + (c.id === "female" ? 1.4 : 0)) * 1.2 * sc;
+    const wTilt = isWalking ? Math.sin(c.strideDist * 0.14) * 0.06 : 0;
+    const wSx = isWalking ? 1 + Math.sin(c.strideDist * 0.28) * 0.03 : 1;
+    const wSy = isWalking ? 1 - Math.sin(c.strideDist * 0.28) * 0.03 : 1;
+    ctx.save();
+    ctx.translate(0, wBob);
+    if (wTilt) ctx.rotate(wTilt);
+    ctx.scale(wSx, wSy);
+    ctx.drawImage(heroSuitImg, -sw * 0.5, -sh, sw, sh);
+    ctx.restore();
+  } else if (isKicking && images.femaleKick.complete && images.femaleKick.naturalWidth > 0) {
     const w = meta.kickW * sc;
     const h = meta.kickH * sc;
     ctx.drawImage(images.femaleKick, -w * meta.kickAnchorX, -h, w, h);
@@ -3336,20 +3352,74 @@ function drawGuardSprite() {
 }
 
 function drawCabinProps() {
-  // 1. Hueco oscuro en la estantería si ya cogimos el libro "Las aventuras de Batmal y Bobin"
-  if (state.taken.libro) {
+  // 1. Puerta de hierro remachado: «Acceso secreto a la batcueva» (izquierda del camarote, donde estaba la librería)
+  const batImg = images.puertaBatcueva;
+  if (batImg && batImg.complete && batImg.naturalWidth > 0) {
+    const dx = 216, dy = 36, dw = 207, dh = 304;
     ctx.save();
-    ctx.fillStyle = "#1a0e09";
-    ctx.fillRect(306, 144, 18, 48);
-    ctx.restore();
-  } else {
-    // Sutil brillo en el lomo del libro que sobresale para guiar al jugador al observar
-    if (Math.sin(tick * 0.08) > 0.76) {
-      ctx.save();
-      ctx.fillStyle = "rgba(255, 232, 112, 0.85)";
-      ctx.fillRect(313, 159, 4, 4);
-      ctx.restore();
+    // Listón de madera oscuro detrás del hueco entre el cartel y el dintel (oculta lomos de la antigua librería)
+    ctx.fillStyle = "#3a2214";
+    ctx.fillRect(dx + 32, dy + 42, dw - 64, 24);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(batImg, dx, dy, dw, dh);
+
+    if (state.batcuevaUnlocked) {
+      // Interior abierto: escaleras secretas descendiendo con neblina azul misteriosa de la Batcueva
+      const ix = dx + 56, iy = dy + 106, iw = 94, ih = 178;
+      const cavGrad = ctx.createLinearGradient(ix, iy, ix, iy + ih);
+      cavGrad.addColorStop(0, "#050912");
+      cavGrad.addColorStop(0.55, "#0d223d");
+      cavGrad.addColorStop(1, "#1a4a7a");
+      ctx.fillStyle = cavGrad;
+      ctx.fillRect(ix, iy, iw, ih);
+
+      // Escalones de piedra descendiendo hacia la oscuridad
+      for (let st = 0; st < 7; st++) {
+        const sy = iy + 68 + st * 15;
+        const inset = st * 2;
+        ctx.fillStyle = st % 2 === 0 ? "rgba(38, 66, 98, 0.85)" : "rgba(22, 42, 68, 0.88)";
+        ctx.fillRect(ix + inset, sy, iw - inset * 2, 10);
+        ctx.fillStyle = "rgba(120, 200, 255, 0.25)";
+        ctx.fillRect(ix + inset, sy, iw - inset * 2, 2);
+      }
+
+      // Neblina azul brillante en la base del acceso
+      const fogA = 0.24 + 0.1 * Math.sin(tick * 0.08);
+      const fg = ctx.createRadialGradient(ix + iw * 0.5, iy + ih - 18, 6, ix + iw * 0.5, iy + ih - 18, 68);
+      fg.addColorStop(0, `rgba(90, 195, 255, ${fogA.toFixed(2)})`);
+      fg.addColorStop(1, "rgba(20, 90, 180, 0)");
+      ctx.fillStyle = fg;
+      ctx.fillRect(ix, iy, iw, ih);
+
+      // Ojos brillantes de un pequeño murciélago parpadeando en lo alto de la cueva
+      if (Math.sin(tick * 0.045) > -0.78) {
+        ctx.fillStyle = "#ffe570";
+        ctx.fillRect(ix + 40, iy + 26, 3, 2);
+        ctx.fillRect(ix + 48, iy + 26, 3, 2);
+      }
+
+      // Hoja de la puerta entreabierta hacia la izquierda
+      ctx.fillStyle = "#2b2f36";
+      ctx.strokeStyle = "#101216";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(ix, iy);
+      ctx.lineTo(ix - 22, iy + 12);
+      ctx.lineTo(ix - 22, iy + ih + 10);
+      ctx.lineTo(ix, iy + ih);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      // LED verde/ámbar sutil parpadeando en el teclado numérico para indicar que pide código
+      const led = 0.45 + 0.5 * Math.sin(tick * 0.14);
+      ctx.fillStyle = `rgba(255, 210, 75, ${led.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(dx + 167, dy + 178, 3.2, 0, Math.PI * 2);
+      ctx.fill();
     }
+    ctx.restore();
   }
 
   // 2. Destellos del mar Caribe a través de los ventanales de popa
