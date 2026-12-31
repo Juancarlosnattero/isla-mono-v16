@@ -974,138 +974,41 @@ function drawFemaleIdleMirror(targetCtx, idleImg, w, h, anchorX, sc, tSec, el, d
   targetCtx.restore();
 }
 
-// Estado de suavizado para transición fluida reposo <-> caminata de Batman y Robin
-const _batSuitWalkBlend = { male: 0, female: 0 };
-
-// Animación fluida compartida para los trajes de Batman y Robin (zancada pendular + capa con física + transición suave)
+// Animación fluida compartida para los trajes de Batman y Robin (ciclo real de 4 frames al caminar + respiración en reposo)
 function drawHeroBatSuit(targetCtx, id, img, sh, isWalking, stride, tSec) {
-  if (!img || !img.complete || img.naturalWidth === 0) return;
   const key = id === "female" ? "female" : "male";
-  const targetBlend = isWalking ? 1 : 0;
-  // Aceleración/frenado orgánico para que nunca dé saltos al arrancar o parar
-  _batSuitWalkBlend[key] += (targetBlend - _batSuitWalkBlend[key]) * 0.16;
-  const b = _batSuitWalkBlend[key];
-
-  const sw = sh * (img.naturalWidth / img.naturalHeight);
-  const phase = stride * 0.155;
-  const stepSin = Math.sin(phase);
-  const stepCos = Math.cos(phase);
-  const stepAbs = Math.abs(stepSin);
-  const doubleWave = Math.sin(phase * 2 - Math.PI * 0.35);
+  const walkSheet = key === "male" ? images.maleBatmanWalk : images.femaleRobinWalk;
   const breath = Math.sin(tSec * 2.3 + (key === "female" ? 1.5 : 0));
-
-  // Biomecánica natural: doble rebote suave por paso, inclinación hacia delante y compresión al apoyar
-  const bob = (-stepAbs * (sh * 0.042) + doubleWave * (sh * 0.008)) * b + breath * (sh * 0.0065) * (1 - b * 0.6);
-  const lean = (0.048 + stepCos * 0.022) * b + breath * 0.007 * (1 - b);
-  const torsoSx = 1 + doubleWave * 0.016 * b - breath * 0.005 * (1 - b);
-  const torsoSy = 1 - doubleWave * 0.020 * b + breath * 0.011 * (1 - b);
-
-  // Pequeños soplos de polvo bajo las botas al caminar con energía
-  if (b > 0.35) {
-    const puffT = (stride * 0.08) % 1;
-    const puffAlpha = (1 - puffT) * 0.32 * b;
-    targetCtx.save();
-    targetCtx.fillStyle = `rgba(235, 224, 198, ${puffAlpha.toFixed(3)})`;
-    targetCtx.beginPath();
-    targetCtx.arc(-sw * (0.14 + puffT * 0.24), -2 - puffT * 8, 2.2 + puffT * 3.8, 0, Math.PI * 2);
-    targetCtx.fill();
-    targetCtx.restore();
-  }
-
-  // Capa dinámica trasera con física de onda (solo sobresale al caminar o con suave brisa)
-  if (b > 0.04) {
-    targetCtx.save();
-    const capeLen = (sh * 0.24) * b;
-    const wave1 = Math.sin(tSec * 9.5 + (key === "female" ? 1.1 : 0)) * (sh * 0.042) * b;
-    const wave2 = Math.sin(tSec * 12.2 + 0.9) * (sh * 0.032) * b;
-    const topY = -sh * 0.72 + bob;
-    const midY = -sh * 0.44 + bob * 0.7;
-    const hemY = -sh * 0.14 + bob * 0.25 + wave2 * 0.5;
-    const backX = -sw * 0.24 - capeLen;
-
-    const cg = targetCtx.createLinearGradient(-sw * 0.1, topY, backX, hemY);
-    if (key === "male") {
-      cg.addColorStop(0, "rgba(255, 244, 196, 0.90)");
-      cg.addColorStop(0.7, "rgba(238, 210, 132, 0.72)");
-      cg.addColorStop(1, "rgba(205, 172, 92, 0.12)");
-    } else {
-      cg.addColorStop(0, "rgba(255, 224, 82, 0.92)");
-      cg.addColorStop(0.7, "rgba(235, 180, 32, 0.72)");
-      cg.addColorStop(1, "rgba(195, 138, 12, 0.10)");
-    }
-    targetCtx.fillStyle = cg;
-    targetCtx.strokeStyle = key === "male"
-      ? `rgba(42, 34, 18, ${(0.45 * b).toFixed(2)})`
-      : `rgba(74, 48, 8, ${(0.45 * b).toFixed(2)})`;
-    targetCtx.lineWidth = 1.6;
-    targetCtx.beginPath();
-    targetCtx.moveTo(-sw * 0.16, topY);
-    targetCtx.bezierCurveTo(
-      -sw * 0.34 - capeLen * 0.55, midY - wave1,
-      -sw * 0.42 - capeLen * 0.95, hemY - sh * 0.08 + wave2,
-      backX, hemY
-    );
-    targetCtx.quadraticCurveTo(-sw * 0.18 - capeLen * 0.45, hemY + sh * 0.045, -sw * 0.08, hemY - sh * 0.03);
-    targetCtx.closePath();
-    targetCtx.fill();
-    targetCtx.stroke();
-    targetCtx.restore();
-  }
 
   targetCtx.imageSmoothingEnabled = true;
   targetCtx.imageSmoothingQuality = "high";
 
-  // División natural en la cadera (66% tronco/cabeza, 34% piernas/botas) con solapamiento limpio
-  const splitFrac = 0.66;
-  const srcSplitY = img.naturalHeight * splitFrac;
-  const dstSplitY = -sh * (1 - splitFrac);
-  const legSrcH = img.naturalHeight - srcSplitY;
-  const legDstH = sh * (1 - splitFrac);
-  const overlapSrc = 6;
-  const overlapDst = overlapSrc * (sh / img.naturalHeight);
+  if (isWalking && walkSheet && walkSheet.complete && walkSheet.naturalWidth > 0) {
+    const frame = Math.floor(stride / 32) % 4;
+    const cellW = walkSheet.naturalWidth / 4;
+    const cellH = walkSheet.naturalHeight;
+    const dw = sh * (cellW / cellH);
+    // Leve vaivén vertical y respiración para dar aún más fluidez al ciclo de 4 frames
+    const bob = -Math.abs(Math.sin(stride * 0.095)) * (sh * 0.012);
+    targetCtx.save();
+    targetCtx.translate(0, bob);
+    targetCtx.drawImage(
+      walkSheet,
+      Math.floor(frame * cellW), 0, Math.floor(cellW), cellH,
+      -dw * 0.5, -sh, dw, sh
+    );
+    targetCtx.restore();
+    return;
+  }
 
-  // 1. Piernas con balanceo pendular pivoteado en cada cadera (sin costuras)
-  const legHalfW = img.naturalWidth * 0.5;
-  const dstHalfW = sw * 0.5;
-  const hipLeftX = -sw * 0.18;
-  const hipRightX = sw * 0.18;
-
-  const swingAngle = stepSin * 0.115 * b;
-  const leftLift = Math.max(0, stepSin) * (sh * 0.032) * b;
-  const rightLift = Math.max(0, -stepSin) * (sh * 0.032) * b;
-
-  // Pierna izquierda (pivote en la cadera izquierda)
+  if (!img || !img.complete || img.naturalWidth === 0) return;
+  const sw = sh * (img.naturalWidth / img.naturalHeight);
+  const idleSy = 1 + breath * 0.011;
+  const idleSx = 1 - breath * 0.005;
   targetCtx.save();
-  targetCtx.translate(hipLeftX, dstSplitY + bob * 0.4 - leftLift * 0.5);
-  targetCtx.rotate(swingAngle);
-  targetCtx.drawImage(
-    img,
-    0, srcSplitY - overlapSrc, legHalfW + 4, legSrcH + overlapSrc,
-    -dstHalfW - hipLeftX, -overlapDst, dstHalfW + 2, legDstH + overlapDst
-  );
-  targetCtx.restore();
-
-  // Pierna derecha (pivote en la cadera derecha, contrafase)
-  targetCtx.save();
-  targetCtx.translate(hipRightX, dstSplitY + bob * 0.4 - rightLift * 0.5);
-  targetCtx.rotate(-swingAngle);
-  targetCtx.drawImage(
-    img,
-    legHalfW - 4, srcSplitY - overlapSrc, legHalfW + 4, legSrcH + overlapSrc,
-    -hipRightX - 2, -overlapDst, dstHalfW + 2, legDstH + overlapDst
-  );
-  targetCtx.restore();
-
-  // 2. Torso, emblema, capa impresa y cabeza (inclinación heroica estable, cara nítida)
-  targetCtx.save();
-  targetCtx.translate(0, dstSplitY + bob);
-  targetCtx.rotate(lean);
-  targetCtx.scale(torsoSx, torsoSy);
-  targetCtx.drawImage(
-    img,
-    0, 0, img.naturalWidth, srcSplitY + 8,
-    -sw * 0.5, -sh * splitFrac, sw, sh * splitFrac + 6
-  );
+  targetCtx.translate(0, breath * (sh * 0.004));
+  targetCtx.scale(idleSx, idleSy);
+  targetCtx.drawImage(img, -sw * 0.5, -sh, sw, sh);
   targetCtx.restore();
 }
 

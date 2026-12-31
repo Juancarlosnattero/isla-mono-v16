@@ -160,9 +160,12 @@ const EXTRA_ASSETS = {
   pacoDanceSalsa: "./assets/images/sprites/paco_dance_salsa.png",
   pacoDanceMoonwalk: "./assets/images/sprites/paco_dance_moonwalk.png",
   puertaBatcueva: "./assets/images/sprites/puerta_batcueva.png",
-  batcuevaBg: "./assets/images/scenes/batcueva.jpg",
+  batcuevaBg: "./assets/images/scenes/batcueva.jpg?v=16.68",
+  batcuevaPiratasBg: "./assets/images/scenes/batcueva_piratas.jpg?v=16.68",
   maleBatman: "./assets/images/sprites/male_batman.png",
   femaleRobin: "./assets/images/sprites/female_robin.png",
+  maleBatmanWalk: "./assets/images/sprites/male_batman_walk.png",
+  femaleRobinWalk: "./assets/images/sprites/female_robin_walk.png",
 };
 
 const images = {};

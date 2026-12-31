@@ -2079,7 +2079,7 @@ let batcuevaPendingCb = null;
 
 const BATCUEVA_OBSTACLES = [
   // Perchero de trajes (los personajes rodean la base sin pisarlo)
-  { x: 486, y: 392, w: 238, h: 102 },
+  { x: 494, y: 416, w: 220, h: 72 },
   // Consola / Batordenador a la izquierda
   { x: 164, y: 270, w: 256, h: 102 },
   // Estalagmitas del primer plano izquierdo
@@ -2087,7 +2087,7 @@ const BATCUEVA_OBSTACLES = [
 ];
 
 const BATCUEVA_HOTSPOTS = [
-  { id: "perchero_trajes", name: "Perchero de trajes",       x: 472, y: 158, w: 270, h: 336, walkTo: { x: 432, y: 454 } },
+  { id: "perchero_trajes", name: "Perchero de trajes",       x: 492, y: 205, w: 222, h: 280, walkTo: { x: 446, y: 458 } },
   { id: "batordenador",    name: "Batordenador pirata",      x: 178, y: 184, w: 230, h: 156, walkTo: { x: 320, y: 410 } },
   { id: "salir_batcueva",  name: "Volver al camarote",       x: 742, y: 176, w: 148, h: 224, walkTo: { x: 794, y: 418 } }
 ];
@@ -2341,7 +2341,8 @@ function drawBatcuevaFrame(now = performance.now()) {
   stepActor(female, 195);
 
   rctx.clearRect(0, 0, 960, 540);
-  const bg = images.batcuevaBg;
+  const usePirateRackBg = state.wearingBatSuits && images.batcuevaPiratasBg && images.batcuevaPiratasBg.complete && images.batcuevaPiratasBg.naturalWidth > 0;
+  const bg = usePirateRackBg ? images.batcuevaPiratasBg : images.batcuevaBg;
   if (bg && bg.complete && bg.naturalWidth > 0) {
     rctx.drawImage(bg, 0, 0, 960, 540);
   } else {
@@ -2364,9 +2365,20 @@ function drawBatcuevaFrame(now = performance.now()) {
   rctx.stroke();
   rctx.restore();
 
-  // Si ya llevan los trajes de superhéroe, mostrar los antiguos trajes de pirata colgados en el perchero
+  // Si ya llevan los trajes de superhéroe, mostrar etiqueta luminosa sobre el perchero HD (o fallback procedural si aún carga)
   if (state.wearingBatSuits) {
-    drawBatcuevaPirateSuitsOnRack(rctx, t);
+    if (usePirateRackBg) {
+      rctx.save();
+      rctx.font = "bold 12px Georgia, serif";
+      rctx.textAlign = "center";
+      rctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+      rctx.shadowBlur = 4;
+      rctx.fillStyle = `rgba(255, 226, 106, ${(0.82 + Math.sin(t * 4) * 0.14).toFixed(2)})`;
+      rctx.fillText("Trajes de pirata", 604, 496);
+      rctx.restore();
+    } else {
+      drawBatcuevaPirateSuitsOnRack(rctx, t);
+    }
   }
 
   // Ordenar personajes por Y para profundidad natural
