@@ -1280,8 +1280,11 @@ function startPiraTuxConversation(opener = "") {
   if (state.isBusy) return;
   activeCloseupNpc = "piratux";
   pourataNameplate.textContent = CLOSEUP_PROFILES.piratux.nameplate;
+  pourataSpeaking = false;
+  pourataMouthOpen = 0;
+  pourataMouthVel = 0;
   if (pourataOverlay) pourataOverlay.classList.add("visible");
-  renderPourataPortrait(0.016, performance.now());
+  renderPourataCloseup(0.016, performance.now());
   const introLine = state.guardMopping
     ? opener + "¿Qué tal va esa limpieza del charco?"
     : opener + "Hola, grandullón... ¿nos dejas pasar por esa puerta?";
@@ -1295,7 +1298,11 @@ function openPiraTuxDialogue() {
   if (state.isBusy) return;
   activeCloseupNpc = "piratux";
   pourataNameplate.textContent = CLOSEUP_PROFILES.piratux.nameplate;
+  pourataSpeaking = false;
+  pourataMouthOpen = 0;
+  pourataMouthVel = 0;
   if (pourataOverlay) pourataOverlay.classList.add("visible");
+  renderPourataCloseup(0.016, performance.now());
   state.dialogueOpen = true;
   dialogueMenu.innerHTML = "";
 
@@ -1319,6 +1326,12 @@ function openPiraTuxDialogue() {
     });
   }
 
+  opts.push({
+    label: "¿Me das la fregona?",
+    reply: "No me pises lo fregao",
+    exit: false
+  });
+
   if (state.taken.espada_madera || hasItem("espada_madera")) {
     opts.push({
       label: "Desafiar a un duelo",
@@ -1332,8 +1345,8 @@ function openPiraTuxDialogue() {
   }
 
   opts.push({
-    label: "Mejor me voy...",
-    reply: state.guardMopping ? "¡Y no pises lo fregado!" : "Eso pensaba. ¡Y mantén el suelo seco!",
+    label: "A cascarla",
+    reply: "¿A que te casco yo?",
     exit: true
   });
 
