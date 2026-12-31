@@ -157,6 +157,8 @@ function ensureSwordMasterChar() {
   if (!state.swordMasterChar) {
     state.swordMasterChar = createChar("swordmaster", "Maestra de la Espada", SWORD_MASTER_NPC.x, SWORD_MASTER_NPC.y, -1);
     state.swordMasterChar.boardGameTimer = 0;
+    state.swordMasterChar.volleyTimer = 0;
+    state.swordMasterChar.volleyCount = 0;
   }
   return state.swordMasterChar;
 }

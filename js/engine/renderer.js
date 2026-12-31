@@ -1508,6 +1508,64 @@ function drawActiveCesarCrewSprite(c) {
   ctx.restore();
 }
 
+function drawVolleyballGraphic(ctx, x, y, r, rot) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  // Cuerpo blanco marfil sombreado
+  const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.32, r * 0.12, 0, 0, r);
+  grad.addColorStop(0, "#ffffff");
+  grad.addColorStop(0.68, "#eef1f5");
+  grad.addColorStop(1, "#bfc8d4");
+  ctx.fillStyle = grad;
+  ctx.strokeStyle = "#182430";
+  ctx.lineWidth = Math.max(1.2, r * 0.12);
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Clip para franjas azul y amarilla clásicas de vóley
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(0, 0, r - 0.5, 0, Math.PI * 2);
+  ctx.clip();
+
+  ctx.strokeStyle = "#1d6fd6";
+  ctx.lineWidth = r * 0.34;
+  ctx.beginPath();
+  ctx.moveTo(-r * 1.1, -r * 0.25);
+  ctx.quadraticCurveTo(-r * 0.1, -r * 0.55, r * 0.9, r * 0.65);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#f2c12e";
+  ctx.lineWidth = r * 0.32;
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.65, r * 1.0);
+  ctx.quadraticCurveTo(0, -r * 0.1, r * 1.05, -r * 0.45);
+  ctx.stroke();
+
+  // Costuras finas oscuras entre paneles
+  ctx.strokeStyle = "rgba(24, 36, 48, 0.55)";
+  ctx.lineWidth = Math.max(0.8, r * 0.08);
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.95, 0.1 * r);
+  ctx.quadraticCurveTo(0, -0.1 * r, r * 0.95, 0.2 * r);
+  ctx.stroke();
+  ctx.restore();
+
+  // Contorno y brillo especular
+  ctx.strokeStyle = "#182430";
+  ctx.lineWidth = Math.max(1.2, r * 0.13);
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = "rgba(255,255,255,0.68)";
+  ctx.beginPath();
+  ctx.ellipse(-r * 0.32, -r * 0.36, r * 0.26, r * 0.16, -0.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawActiveSwordMasterCrewSprite(c) {
   const img = images.swordMaster;
   if (!img || !img.complete || img.naturalWidth === 0) return;
@@ -1516,17 +1574,57 @@ function drawActiveSwordMasterCrewSprite(c) {
   const h = SWORD_MASTER_NPC.idleH * sc;
   const isWalking = c.moving && c.speedCur > 14;
   const isPlaying = (c.boardGameTimer || 0) > 0;
+  const isVolley = (c.volleyTimer || 0) > 0;
   const mot = computeCrewMotion(c, isWalking, sc, 0.6);
-  const dx = isPlaying ? 0 : mot.dx;
-  const dy = isPlaying ? -Math.abs(Math.sin(tick * 0.25)) * 4 * sc : mot.dy;
-  const tilt = isPlaying ? 0 : mot.rot;
-  const sx = isPlaying ? 1 : mot.sx;
-  const sy = isPlaying ? 1 : mot.sy;
+
+  let dx = (isPlaying || isVolley) ? 0 : mot.dx;
+  let dy = mot.dy;
+  let tilt = mot.rot;
+  let sx = mot.sx;
+  let sy = mot.sy;
+  let shadowScale = mot.shadowScale;
+
+  // Movimiento natural al sacar cartas del bolsillo
+  const cardProg = isPlaying ? Math.max(0, Math.min(1, 1 - (c.boardGameTimer / 3.2))) : 0;
+  if (isPlaying) {
+    const reach = cardProg < 0.22 ? Math.sin((cardProg / 0.22) * Math.PI) : 0;
+    dy = -Math.sin(cardProg * Math.PI) * 3 * sc;
+    tilt = reach * -0.055 + Math.sin(tick * 0.14) * 0.018;
+    sx = 1 + reach * 0.03;
+    sy = 1 - reach * 0.03;
+  }
+
+  // Movimiento natural de saque / remate de vóley (agacharse -> salto -> impacto -> aterrizaje suave)
+  const volleyProg = isVolley ? Math.max(0, Math.min(1, 1 - (c.volleyTimer / 2.2))) : 0;
+  if (isVolley) {
+    if (volleyProg < 0.28) {
+      const prep = Math.sin((volleyProg / 0.28) * Math.PI);
+      dy = prep * 6 * sc;
+      sx = 1 + prep * 0.045;
+      sy = 1 - prep * 0.05;
+      tilt = -0.05 * prep;
+    } else if (volleyProg < 0.56) {
+      const jumpT = (volleyProg - 0.28) / 0.28;
+      const arc = Math.sin(jumpT * Math.PI);
+      dy = -arc * 24 * sc;
+      tilt = Math.sin(jumpT * Math.PI) * 0.11;
+      sx = 0.96 + (1 - arc) * 0.04;
+      sy = 1.05 - (1 - arc) * 0.05;
+      shadowScale = 1 - arc * 0.25;
+    } else {
+      const landT = (volleyProg - 0.56) / 0.44;
+      const settle = Math.max(0, 1 - landT * 2.2);
+      dy = settle * 4 * sc;
+      sx = 1 + settle * 0.04;
+      sy = 1 - settle * 0.04;
+      tilt = settle * 0.04;
+    }
+  }
 
   ctx.save();
   ctx.fillStyle = "rgba(25, 12, 5, 0.44)";
   ctx.beginPath();
-  ctx.ellipse(c.x + dx * 0.3, c.y - 2, 30 * sc * mot.shadowScale, 8.5 * sc * mot.shadowScale, 0, 0, Math.PI * 2);
+  ctx.ellipse(c.x + dx * 0.3, c.y - 2, 30 * sc * shadowScale, 8.5 * sc * shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.translate(Math.round(c.x + dx), Math.round(c.y + dy));
@@ -1536,40 +1634,124 @@ function drawActiveSwordMasterCrewSprite(c) {
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, -w * 0.5, -h, w, h);
 
-  // Efecto animado de tablero y dados al usar "Juegos de mesa"
+  // === "Jugar juegos de mesa": saca un abanico de cartas del bolsillo ===
   if (isPlaying) {
-    // Tablero flotante delante de ella
+    const pullEase = cardProg < 0.26
+      ? cardProg / 0.26
+      : (cardProg > 0.86 ? Math.max(0, (1 - cardProg) / 0.14) : 1);
+    const fanOpen = cardProg < 0.26
+      ? Math.pow(cardProg / 0.26, 0.8)
+      : (cardProg > 0.86 ? Math.max(0, (1 - cardProg) / 0.14) : 1);
+    const anchorX = (10 + pullEase * 18) * sc;
+    const anchorY = (-h * 0.34 - pullEase * h * 0.24);
+    const suits = [
+      { sym: "♥", col: "#c1121f", label: "A" },
+      { sym: "♠", col: "#1d2633", label: "K" },
+      { sym: "♦", col: "#c1121f", label: "Q" },
+      { sym: "♣", col: "#1d2633", label: "J" },
+      { sym: "♥", col: "#c1121f", label: "7" }
+    ];
     ctx.save();
-    ctx.translate(0, -h * 0.46);
-    ctx.fillStyle = "#5c3419";
-    ctx.strokeStyle = "#f2cf74";
-    ctx.lineWidth = Math.max(1.2, 2 * sc);
-    ctx.fillRect(-30 * sc, -6 * sc, 60 * sc, 16 * sc);
-    ctx.strokeRect(-30 * sc, -6 * sc, 60 * sc, 16 * sc);
-    // Casillas
-    for (let i = 0; i < 6; i++) {
-      ctx.fillStyle = i % 2 === 0 ? "#f5ebd6" : "#2e6b3a";
-      ctx.fillRect((-27 + i * 9) * sc, -3 * sc, 8 * sc, 10 * sc);
+    ctx.translate(anchorX, anchorY);
+    suits.forEach((card, i) => {
+      const spread = (i - 2) * 0.24 * fanOpen + Math.sin(tick * 0.16 + i * 0.5) * 0.025 * fanOpen;
+      const cw = 18 * sc;
+      const ch = 26 * sc;
+      ctx.save();
+      ctx.rotate(spread);
+      ctx.translate(0, -ch * 0.65);
+      // Sombra de cada carta
+      ctx.fillStyle = "rgba(12, 6, 3, 0.3)";
+      ctx.beginPath();
+      ctx.roundRect(-cw * 0.5 + 1.5 * sc, -ch * 0.5 + 1.5 * sc, cw, ch, 2.6 * sc);
+      ctx.fill();
+      // Carta crema con borde elegante
+      ctx.fillStyle = "#fffdf6";
+      ctx.strokeStyle = "#2b1d12";
+      ctx.lineWidth = Math.max(1.1, 1.5 * sc);
+      ctx.beginPath();
+      ctx.roundRect(-cw * 0.5, -ch * 0.5, cw, ch, 2.6 * sc);
+      ctx.fill();
+      ctx.stroke();
+      // Marco interior fino dorado
+      ctx.strokeStyle = "rgba(198, 152, 58, 0.45)";
+      ctx.lineWidth = Math.max(0.7, 0.9 * sc);
+      ctx.strokeRect(-cw * 0.38, -ch * 0.4, cw * 0.76, ch * 0.8);
+      // Valor y palo
+      ctx.fillStyle = card.col;
+      ctx.font = `bold ${Math.max(7, Math.round(7.5 * sc))}px serif`;
+      ctx.textAlign = "left";
+      ctx.fillText(card.label, -cw * 0.36, -ch * 0.16);
+      ctx.font = `${Math.max(8, Math.round(10.5 * sc))}px serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(card.sym, 0, ch * 0.22);
+      ctx.restore();
+    });
+    // Pequeños destellos dorados al desplegar la mano
+    if (fanOpen > 0.75) {
+      ctx.fillStyle = "#ffe57a";
+      for (let k = 0; k < 2; k++) {
+        const sp = tick * 0.18 + k * 3.1;
+        const sx2 = Math.cos(sp) * 28 * sc;
+        const sy2 = -22 * sc + Math.sin(sp * 1.3) * 10 * sc;
+        ctx.beginPath();
+        ctx.arc(sx2, sy2, 2 * sc, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.restore();
+  }
 
-    // Dados saltando
-    for (let d = 0; d < 2; d++) {
-      const a = tick * 0.22 + d * 2.8;
-      const dx = (d === 0 ? -18 : 18) * sc + Math.cos(a) * 6 * sc;
-      const dy = -h * 0.72 - Math.abs(Math.sin(a * 1.4)) * 22 * sc;
+  // === "Jugar a voley": saca pelota, la lanza arriba, remata y sale disparada ===
+  if (isVolley) {
+    const ballR = 13 * sc;
+    let bx = 0, by = 0, brot = 0, bAlpha = 1;
+    if (volleyProg < 0.36) {
+      // Lanzamiento vertical suave antes del remate
+      const tossT = volleyProg / 0.36;
+      bx = (24 + tossT * 10) * sc;
+      by = -h * 0.48 - Math.sin(tossT * Math.PI * 0.92) * h * 0.56;
+      brot = tossT * 3.2;
+    } else if (volleyProg < 0.86) {
+      // Remate potente en parábola hacia lejos (se sale de pantalla)
+      const flyT = (volleyProg - 0.36) / 0.5;
+      bx = (34 + flyT * 420) * sc;
+      by = -h * 0.88 - Math.sin(flyT * Math.PI * 0.7) * 58 * sc + flyT * flyT * 28 * sc;
+      brot = 3.2 + flyT * 18;
+      bAlpha = flyT > 0.72 ? Math.max(0, 1 - (flyT - 0.72) / 0.28) : 1;
+
+      // Estela de velocidad detrás del balón
       ctx.save();
-      ctx.translate(dx, dy);
-      ctx.rotate(a);
-      ctx.fillStyle = d === 0 ? "#fffdf5" : "#ffe066";
-      ctx.strokeStyle = "#2b1a0c";
-      ctx.lineWidth = 1.4;
-      ctx.fillRect(-7 * sc, -7 * sc, 14 * sc, 14 * sc);
-      ctx.strokeRect(-7 * sc, -7 * sc, 14 * sc, 14 * sc);
-      ctx.fillStyle = "#b81d24";
-      ctx.beginPath();
-      ctx.arc(0, 0, 2 * sc, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.globalAlpha = bAlpha * 0.72;
+      ctx.strokeStyle = "#fff6cf";
+      ctx.lineWidth = Math.max(1.4, 2.8 * sc);
+      ctx.lineCap = "round";
+      for (let ln = -1; ln <= 1; ln++) {
+        ctx.beginPath();
+        ctx.moveTo(bx - 16 * sc, by + ln * 6.5 * sc);
+        ctx.lineTo(bx - (48 + Math.abs(ln) * 14) * sc, by + ln * 7.5 * sc + 8 * sc);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Onda de impacto justo en el instante del remate
+      if (flyT < 0.18) {
+        const ringT = flyT / 0.18;
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 240, 150, ${(1 - ringT).toFixed(2)})`;
+        ctx.lineWidth = Math.max(1.5, 3.2 * (1 - ringT) * sc);
+        ctx.beginPath();
+        ctx.arc(34 * sc, -h * 0.88, (12 + ringT * 34) * sc, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else {
+      bAlpha = 0;
+    }
+    if (bAlpha > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = bAlpha;
+      drawVolleyballGraphic(ctx, bx, by, ballR, brot);
       ctx.restore();
     }
   }

@@ -349,8 +349,13 @@ function updateCharactersAndCamera(dt) {
   if (state.cesarChar && state.cesarChar.drinkTimer > 0) {
     state.cesarChar.drinkTimer = Math.max(0, state.cesarChar.drinkTimer - dt);
   }
-  if (state.swordMasterChar && state.swordMasterChar.boardGameTimer > 0) {
-    state.swordMasterChar.boardGameTimer = Math.max(0, state.swordMasterChar.boardGameTimer - dt);
+  if (state.swordMasterChar) {
+    if (state.swordMasterChar.boardGameTimer > 0) {
+      state.swordMasterChar.boardGameTimer = Math.max(0, state.swordMasterChar.boardGameTimer - dt);
+    }
+    if (state.swordMasterChar.volleyTimer > 0) {
+      state.swordMasterChar.volleyTimer = Math.max(0, state.swordMasterChar.volleyTimer - dt);
+    }
   }
   if (state.piratuxChar) {
     if (state.piratuxChar.weightsTimer > 0) {

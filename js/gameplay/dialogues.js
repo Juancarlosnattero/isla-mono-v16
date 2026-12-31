@@ -157,22 +157,24 @@ const CLOSEUP_PROFILES = {
     imageKey: "pourataCloseup",
     nameplate: "☠ Pourata",
     alignY: 0.22,
-    mouthX: 0.5225,
-    mouthY: 0.3265,
-    mouthClipTop: 0.317,
-    mouthRx: 0.032,
+    hasGlasses: true,
+    mouthX: 0.522,
+    mouthY: 0.324,
+    mouthClipTop: 0.312,
+    mouthRx: 0.036,
     jawCenterY: 0.360,
     jawRx: 0.056,
-    jawRy: 0.044,
-    jawPatchX: 0.464,
-    jawPatchY: 0.326,
-    jawPatchW: 0.118,
-    jawPatchH: 0.092,
+    jawRy: 0.045,
+    jawPatchX: 0.460,
+    jawPatchY: 0.324,
+    jawPatchW: 0.124,
+    jawPatchH: 0.095,
     eyes: [
-      { x: 0.490, y: 0.233, rx: 0.0175, ry: 0.0105 },
-      { x: 0.556, y: 0.236, rx: 0.0175, ry: 0.0105 }
+      { x: 0.491, y: 0.237, rx: 0.0155, ry: 0.0085 },
+      { x: 0.554, y: 0.240, rx: 0.0155, ry: 0.0085 }
     ],
-    lidColor: "rgba(186, 132, 104, 0.92)",
+    lidColor: "rgba(196, 144, 118, 0.96)",
+    lidHighlight: "rgba(228, 182, 152, 0.48)",
     lanterns: [
       { x: 0.095, y: 0.215, p: 0.3 },
       { x: 0.920, y: 0.215, p: 2.1 }
@@ -232,65 +234,71 @@ const CLOSEUP_PROFILES = {
     imageKey: "femaleCloseup",
     nameplate: "☠ Pirata",
     alignY: 0.25,
-    mouthX: 0.5075,
-    mouthY: 0.5156,
-    mouthClipTop: 0.500,
-    mouthRx: 0.036,
+    softLid: true,
+    mouthX: 0.508,
+    mouthY: 0.515,
+    mouthClipTop: 0.499,
+    mouthRx: 0.038,
     jawCenterY: 0.556,
-    jawRx: 0.060,
-    jawRy: 0.052,
-    jawPatchX: 0.445,
-    jawPatchY: 0.516,
-    jawPatchW: 0.125,
-    jawPatchH: 0.115,
+    jawRx: 0.064,
+    jawRy: 0.054,
+    jawPatchX: 0.440,
+    jawPatchY: 0.515,
+    jawPatchW: 0.136,
+    jawPatchH: 0.118,
     eyes: [
-      { x: 0.4700, y: 0.3733, rx: 0.019, ry: 0.012 }
+      { x: 0.469, y: 0.377, rx: 0.0175, ry: 0.0105 }
     ],
-    lidColor: "rgba(212, 156, 128, 0.92)",
+    lidColor: "rgba(212, 156, 128, 0.96)",
+    lidHighlight: "rgba(238, 192, 166, 0.48)",
     lanterns: []
   },
   male: {
     imageKey: "maleCloseup",
     nameplate: "☠ Capitán",
     alignY: 0.25,
-    mouthX: 0.5025,
-    mouthY: 0.4289,
-    mouthClipTop: 0.418,
-    mouthRx: 0.032,
-    jawCenterY: 0.464,
-    jawRx: 0.052,
-    jawRy: 0.046,
-    jawPatchX: 0.450,
-    jawPatchY: 0.429,
-    jawPatchW: 0.105,
-    jawPatchH: 0.095,
+    softLid: true,
+    mouthX: 0.502,
+    mouthY: 0.434,
+    mouthClipTop: 0.422,
+    mouthRx: 0.034,
+    jawCenterY: 0.468,
+    jawRx: 0.058,
+    jawRy: 0.048,
+    jawPatchX: 0.444,
+    jawPatchY: 0.434,
+    jawPatchW: 0.118,
+    jawPatchH: 0.100,
     eyes: [
-      { x: 0.4750, y: 0.3378, rx: 0.015, ry: 0.010 },
-      { x: 0.5300, y: 0.3356, rx: 0.015, ry: 0.010 }
+      { x: 0.475, y: 0.343, rx: 0.016, ry: 0.0105 },
+      { x: 0.530, y: 0.341, rx: 0.016, ry: 0.0105 }
     ],
-    lidColor: "rgba(196, 144, 118, 0.92)",
+    lidColor: "rgba(196, 144, 118, 0.96)",
+    lidHighlight: "rgba(228, 184, 156, 0.48)",
     lanterns: []
   },
   cerveza: {
     imageKey: "cervezaCloseup",
     nameplate: "⚓ Grumetillo cervecero",
     alignY: 0.20,
+    softLid: true,
     mouthX: 0.502,
     mouthY: 0.515,
-    mouthClipTop: 0.495,
+    mouthClipTop: 0.496,
     mouthRx: 0.044,
     jawCenterY: 0.568,
-    jawRx: 0.072,
-    jawRy: 0.062,
-    jawPatchX: 0.430,
+    jawRx: 0.075,
+    jawRy: 0.064,
+    jawPatchX: 0.424,
     jawPatchY: 0.515,
-    jawPatchW: 0.145,
-    jawPatchH: 0.130,
+    jawPatchW: 0.156,
+    jawPatchH: 0.134,
     eyes: [
-      { x: 0.452, y: 0.365, rx: 0.024, ry: 0.015 },
-      { x: 0.538, y: 0.352, rx: 0.024, ry: 0.015 }
+      { x: 0.452, y: 0.368, rx: 0.023, ry: 0.0125 },
+      { x: 0.538, y: 0.356, rx: 0.023, ry: 0.0125 }
     ],
-    lidColor: "rgba(190, 134, 102, 0.92)",
+    lidColor: "rgba(190, 134, 102, 0.96)",
+    lidHighlight: "rgba(222, 174, 142, 0.48)",
     lanterns: [
       { x: 0.242, y: 0.310, p: 0.4 },
       { x: 0.840, y: 0.245, p: 2.1 }
@@ -300,22 +308,24 @@ const CLOSEUP_PROFILES = {
     imageKey: "lechugaCloseup",
     nameplate: "⚓ Grumetillo de la lechuga",
     alignY: 0.18,
-    mouthX: 0.508,
-    mouthY: 0.398,
+    softLid: true,
+    mouthX: 0.509,
+    mouthY: 0.399,
     mouthClipTop: 0.382,
-    mouthRx: 0.038,
+    mouthRx: 0.039,
     jawCenterY: 0.440,
-    jawRx: 0.060,
-    jawRy: 0.052,
-    jawPatchX: 0.448,
-    jawPatchY: 0.398,
-    jawPatchW: 0.122,
-    jawPatchH: 0.108,
+    jawRx: 0.064,
+    jawRy: 0.054,
+    jawPatchX: 0.443,
+    jawPatchY: 0.399,
+    jawPatchW: 0.132,
+    jawPatchH: 0.112,
     eyes: [
-      { x: 0.480, y: 0.285, rx: 0.020, ry: 0.012 },
-      { x: 0.542, y: 0.292, rx: 0.020, ry: 0.012 }
+      { x: 0.480, y: 0.288, rx: 0.0195, ry: 0.0108 },
+      { x: 0.542, y: 0.295, rx: 0.0195, ry: 0.0108 }
     ],
-    lidColor: "rgba(202, 148, 118, 0.92)",
+    lidColor: "rgba(202, 148, 118, 0.96)",
+    lidHighlight: "rgba(232, 184, 154, 0.48)",
     lanterns: [
       { x: 0.236, y: 0.205, p: 0.8 },
       { x: 0.810, y: 0.238, p: 2.4 }
@@ -477,16 +487,16 @@ function renderPourataCloseup(dt, now) {
     ? computeVisemeFromText(pourataSpeechText, (now - pourataSpeakStart) / 1000)
     : { open: 0, wide: 0, round: 0, brow: 0 };
 
-  const springForce = (vis.open - pourataMouthOpen) * 125;
-  pourataMouthVel = (pourataMouthVel + springForce * dt) * Math.exp(-15.5 * dt);
+  const springForce = (vis.open - pourataMouthOpen) * 145;
+  pourataMouthVel = (pourataMouthVel + springForce * dt) * Math.exp(-14.5 * dt);
   pourataMouthOpen = Math.max(0, Math.min(1, pourataMouthOpen + pourataMouthVel * dt));
 
-  const smoothK = 1 - Math.exp(-13 * dt);
+  const smoothK = 1 - Math.exp(-15 * dt);
   pourataMouthWide += (vis.wide - pourataMouthWide) * smoothK;
   pourataMouthRound += (vis.round - pourataMouthRound) * smoothK;
-  pourataBrowLift += (vis.brow - pourataBrowLift) * (1 - Math.exp(-7.5 * dt));
-  const targetNod = pourataSpeaking ? (pourataMouthOpen * 1.45 + Math.sin(t * 2.7) * 0.55) : 0;
-  pourataNodSmooth += (targetNod - pourataNodSmooth) * (1 - Math.exp(-6.5 * dt));
+  pourataBrowLift += (vis.brow - pourataBrowLift) * (1 - Math.exp(-8.5 * dt));
+  const targetNod = pourataSpeaking ? (pourataMouthOpen * 1.65 + Math.sin(t * 2.9) * 0.65) : 0;
+  pourataNodSmooth += (targetNod - pourataNodSmooth) * (1 - Math.exp(-7.2 * dt));
 
   // Encuadre cover + respiración humana orgánica y micro-asentimientos al hablar
   const sc = Math.max(cw / img.naturalWidth, ch / img.naturalHeight) * 1.024;
@@ -495,9 +505,9 @@ function renderPourataCloseup(dt, now) {
   const baseX = (cw - drawW) * 0.5;
   const baseY = (ch - drawH) * prof.alignY;
 
-  const breathY = Math.sin(t * 1.48) * 1.25 + Math.sin(t * 0.62) * 0.4 + pourataNodSmooth * 1.35;
-  const swayX = Math.sin(t * 0.68) * 0.85 + (pourataSpeaking ? Math.sin(t * 1.85) * 0.55 : 0);
-  const headTilt = Math.sin(t * 0.58) * 0.0020 + (pourataSpeaking ? Math.sin(t * 1.65) * 0.0032 + pourataMouthWide * 0.0014 : 0);
+  const breathY = Math.sin(t * 1.48) * 1.25 + Math.sin(t * 0.62) * 0.4 + pourataNodSmooth * 1.4;
+  const swayX = Math.sin(t * 0.68) * 0.85 + (pourataSpeaking ? Math.sin(t * 1.95) * 0.72 : 0);
+  const headTilt = Math.sin(t * 0.58) * 0.0020 + (pourataSpeaking ? Math.sin(t * 1.75) * 0.0038 + pourataMouthWide * 0.0018 : 0);
 
   const px = (nx) => baseX + nx * drawW;
   const py = (ny) => baseY + ny * drawH;
@@ -514,8 +524,8 @@ function renderPourataCloseup(dt, now) {
   // 1. Retrato HD base sin pixelar
   pourataCtx.drawImage(img, baseX, baseY, drawW, drawH);
 
-  // 2. Micro-elevación expresiva de cejas y frente al enfatizar sílabas
-  if (pourataBrowLift > 0.06) {
+  // 2. Micro-elevación expresiva de cejas y frente al enfatizar sílabas (no desplaza montura si lleva gafas)
+  if (pourataBrowLift > 0.06 && !prof.hasGlasses) {
     const browShift = pourataBrowLift * drawH * 0.0042;
     prof.eyes.forEach((eye) => {
       const bx = px(eye.x);
@@ -710,7 +720,7 @@ function renderPourataCloseup(dt, now) {
       const upperEdgeY = (ey - ery * 1.15) + (meetY - (ey - ery * 1.15)) * blinkAmt;
       const lowerEdgeY = (ey + ery * 1.12) - ((ey + ery * 1.12) - meetY) * (blinkAmt * 0.32);
 
-      // 4a. Párpado superior con textura real de piel muestreada justo encima del ojo
+      // 4a. Párpado superior: si lleva gafas, usar tono suave de piel para no arrastrar la montura negra sobre los ojos
       const upperSpanH = Math.max(1, upperEdgeY - (ey - ery * 1.35));
       pourataCtx.save();
       pourataCtx.beginPath();
@@ -721,34 +731,51 @@ function renderPourataCloseup(dt, now) {
       const skinSrcY = img.naturalHeight * eye.y - (ery * 2.15) / sc;
       const skinSrcW = (erx * 2.16) / sc;
       const skinSrcH = (ery * 1.15) / sc;
-      pourataCtx.drawImage(
-        img,
-        skinSrcX, skinSrcY, skinSrcW, skinSrcH,
-        ex - erx * 1.08, ey - ery * 1.35, erx * 2.16, upperSpanH + 2.5
-      );
+      if (prof.hasGlasses || prof.softLid) {
+        const skinGrad = pourataCtx.createRadialGradient(
+          ex, ey - ery * 0.15, erx * 0.1,
+          ex, ey - ery * 0.25, erx * 1.15
+        );
+        skinGrad.addColorStop(0, prof.lidHighlight || "rgba(228, 182, 152, 0.52)");
+        skinGrad.addColorStop(0.55, prof.lidColor || "rgba(196, 144, 118, 0.96)");
+        skinGrad.addColorStop(1, "rgba(128, 86, 66, 0.96)");
+        pourataCtx.fillStyle = skinGrad;
+        pourataCtx.fillRect(ex - erx - 3, ey - ery * 1.35, erx * 2 + 6, upperSpanH + 2.5);
+      } else {
+        pourataCtx.drawImage(
+          img,
+          skinSrcX, skinSrcY, skinSrcW, skinSrcH,
+          ex - erx * 1.08, ey - ery * 1.35, erx * 2.16, upperSpanH + 2.5
+        );
+      }
 
       // Sombreado esférico muy suave del globo ocular bajo el párpado + pliegue palpebral
       const lidShade = pourataCtx.createLinearGradient(ex, ey - ery * 1.25, ex, upperEdgeY);
       lidShade.addColorStop(0, "rgba(32, 16, 10, 0.24)");
-      lidShade.addColorStop(0.45, "rgba(255, 226, 200, 0.06)");
-      lidShade.addColorStop(0.85, "rgba(28, 14, 10, 0.14)");
-      lidShade.addColorStop(1, "rgba(22, 10, 8, 0.38)");
+      lidShade.addColorStop(0.45, "rgba(255, 226, 200, 0.08)");
+      lidShade.addColorStop(0.85, "rgba(28, 14, 10, 0.12)");
+      lidShade.addColorStop(1, "rgba(22, 10, 8, 0.34)");
       pourataCtx.fillStyle = lidShade;
       pourataCtx.fillRect(ex - erx - 3, ey - ery * 1.35, erx * 2 + 6, upperSpanH + 2.5);
       pourataCtx.restore();
 
-      // 4b. Ligera elevación del párpado inferior (piel real muestreada justo debajo del ojo)
+      // 4b. Ligera elevación del párpado inferior (piel suave si lleva gafas o cejas marcadas)
       const lowerSpanH = Math.max(0, (ey + ery * 1.25) - lowerEdgeY);
       if (lowerSpanH > 0.5) {
         pourataCtx.save();
         pourataCtx.beginPath();
         pourataCtx.rect(ex - erx - 3, lowerEdgeY, erx * 2 + 6, lowerSpanH + 2);
         pourataCtx.clip();
-        pourataCtx.drawImage(
-          img,
-          skinSrcX, img.naturalHeight * eye.y + (ery * 1.02) / sc, skinSrcW, (ery * 0.95) / sc,
-          ex - erx * 1.08, lowerEdgeY - 1, erx * 2.16, lowerSpanH + 3
-        );
+        if (prof.hasGlasses || prof.softLid) {
+          pourataCtx.fillStyle = prof.lidColor || "rgba(196, 144, 118, 0.94)";
+          pourataCtx.fillRect(ex - erx - 3, lowerEdgeY - 1, erx * 2 + 6, lowerSpanH + 3);
+        } else {
+          pourataCtx.drawImage(
+            img,
+            skinSrcX, img.naturalHeight * eye.y + (ery * 1.02) / sc, skinSrcW, (ery * 0.95) / sc,
+            ex - erx * 1.08, lowerEdgeY - 1, erx * 2.16, lowerSpanH + 3
+          );
+        }
         pourataCtx.restore();
       }
 

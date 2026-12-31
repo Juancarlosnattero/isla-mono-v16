@@ -125,7 +125,9 @@ const VIDEO_CATALOG = [
   { id: "pirarti",      title: "PirArti se une a la tripulación",         src: "./assets/media/pirarti_join.mp4",        tag: "Tripulación" },
   { id: "sword_master", title: "Aparición de la Maestra de la Espada",    src: "./assets/media/sword_master_intro.mp4",  tag: "Cinemática" },
   { id: "piratux",      title: "PiraTux se une a la tripulación",         src: "./assets/media/piratux_join.mp4",        tag: "Tripulación" },
-  { id: "cofa_catalejo",title: "Catalejo de la cofa",                     src: "./assets/media/cofa_catalejo.mp4",       tag: "Easter egg" }
+  { id: "cofa_catalejo",title: "Catalejo de la cofa",                     src: "./assets/media/cofa_catalejo.mp4",       tag: "Easter egg" },
+  { id: "lechuck_confession", title: "La confesión de LeChuck",             src: "./assets/media/lechuck_confession.mp4",  tag: "Final" },
+  { id: "lechuck_defeat",     title: "El destino de LeChuck",               src: "./assets/media/lechuck_defeat.mp4",      tag: "Final" }
 ];
 
 function getUnlockedVideoIds() {

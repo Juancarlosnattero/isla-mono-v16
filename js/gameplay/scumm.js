@@ -213,20 +213,43 @@ function performSwordMasterBoardGame() {
   const sm = ensureSwordMasterChar();
   state.verbLocked = false;
   clearSelectedItem();
-  sm.boardGameTimer = 3.0;
+  sm.boardGameTimer = 3.2;
+  sm.volleyTimer = 0;
   SFX.pickup();
   const line = SWORD_MASTER_BOARDGAME_LINES[smBoardIdx % SWORD_MASTER_BOARDGAME_LINES.length];
   smBoardIdx++;
   runSequence([{ who: "swordmaster", text: line, duration: 2900 }]);
 }
 
-function performSwordMasterDuel() {
+const SWORD_MASTER_VOLLEY_LINES = [
+  "*¡CRAAAASH!* ¡Oops! ¡Creo que ese remate se ha cargado el ojo de buey del capitán!",
+  "*¡PAAAM! ¡CRASSSHH!* ¡Punto de partido! ...Y otra ventana menos en el barco.",
+  "*¡CRAAAASH!* ¡No fui yo! ¡Fue el viento del Caribe!",
+  "*¡CRASSSHH!* ¡Ups! Bueno, así ventila mejor el camarote..."
+];
+
+function performSwordMasterVolley() {
   if (!isSwordMasterActive()) return;
+  const sm = ensureSwordMasterChar();
   state.verbLocked = false;
   clearSelectedItem();
-  if (typeof startSwordDuel === "function") {
-    startSwordDuel("swordmaster");
-  }
+  sm.boardGameTimer = 0;
+  sm.volleyTimer = 2.2;
+  const line = SWORD_MASTER_VOLLEY_LINES[(sm.volleyCount || 0) % SWORD_MASTER_VOLLEY_LINES.length];
+  sm.volleyCount = (sm.volleyCount || 0) + 1;
+
+  // Impacto del remate justo cuando salta (~790ms)
+  setTimeout(() => {
+    if (!isSwordMasterActive()) return;
+    SFX.kick();
+  }, 790);
+
+  // Ruido de cristales rotos cuando el balón sale volando lejos (~1380ms)
+  setTimeout(() => {
+    if (!isSwordMasterActive()) return;
+    if (typeof SFX.glassBreak === "function") SFX.glassBreak();
+    runSequence([{ who: "swordmaster", text: line, duration: 3000 }]);
+  }, 1380);
 }
 
 const PIRATUX_WEIGHTS_LINES = [
@@ -467,7 +490,7 @@ function ensureCrewSwitcherButton() {
     smBtn.id = "btn-char-swordmaster";
     smBtn.className = "char-card";
     smBtn.type = "button";
-    smBtn.title = "Controlar a la Maestra de la Espada (Juegos de mesa y Duelo)";
+    smBtn.title = "Controlar a la Maestra de la Espada (Jugar juegos de mesa y Jugar a voley)";
     smBtn.innerHTML = `<img src="${SWORD_MASTER_NPC.portraitSrc}" alt="Cara de Maestra de la Espada" /><span class="char-star" aria-hidden="true">★</span><span class="char-tag">Sword M.</span>`;
     switcher.appendChild(smBtn);
   }
@@ -553,7 +576,7 @@ function ensureCrewSwitcherButton() {
       } else if (isSwordMasterActive()) {
         e.stopPropagation();
         SFX.click();
-        performSwordMasterDuel();
+        performSwordMasterVolley();
       } else if (isPiratuxActive()) {
         e.stopPropagation();
         SFX.click();
@@ -770,6 +793,7 @@ function switchToSwordMaster() {
   sm.speedCur = 0;
   sm.onArrive = null;
   sm.boardGameTimer = 0;
+  sm.volleyTimer = 0;
   m.moving = false; m.speedCur = 0; m.followDelay = 0;
   f.moving = false; f.speedCur = 0; f.followDelay = 0;
   state.leaderTrail = [];
@@ -779,7 +803,7 @@ function switchToSwordMaster() {
   setVerb("Moverse", false);
   SFX.switchChar(true);
   selectRings.push({ x: sm.x, y: sm.y, life: 28, maxLife: 28 });
-  showToast("★ Ahora controlas a Maestra de la Espada (acciones: Juegos de mesa y Duelo · sin inventario) ★");
+  showToast("★ Ahora controlas a Maestra de la Espada (acciones: Jugar juegos de mesa y Jugar a voley · sin inventario) ★");
 }
 
 function switchToPiratux() {
@@ -955,13 +979,13 @@ function syncCharacterUI() {
       const keep = b === btnTalkVerb || b === btnSpecialVerb;
       b.style.display = keep ? "" : "none";
     });
-    btnTalkVerb.dataset.verb = "Juegos de mesa";
-    talkVerbLabel.textContent = "Juegos de mesa";
+    btnTalkVerb.dataset.verb = "Jugar juegos de mesa";
+    talkVerbLabel.textContent = "Jugar juegos de mesa";
     talkVerbIcon.innerHTML = SPECIAL_ICONS.JuegosDeMesa;
 
-    btnSpecialVerb.dataset.verb = "Duelo";
-    specialVerbLabel.textContent = "Duelo";
-    specialVerbIcon.innerHTML = SPECIAL_ICONS.Duelo;
+    btnSpecialVerb.dataset.verb = "Jugar a voley";
+    specialVerbLabel.textContent = "Jugar a voley";
+    specialVerbIcon.innerHTML = SPECIAL_ICONS.JugarVoley;
     return;
   }
 
@@ -1087,6 +1111,7 @@ function switchActiveCharacter(newId) {
     sm.speedCur = 0;
     sm.onArrive = null;
     sm.boardGameTimer = 0;
+    sm.volleyTimer = 0;
     sm.x = SWORD_MASTER_NPC.x;
     sm.y = SWORD_MASTER_NPC.y;
     sm.tx = sm.x;

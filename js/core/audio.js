@@ -213,6 +213,49 @@ const SFX = {
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
       setTimeout(() => playTone(f, 0.14, "triangle", 0.08), i * 85);
     });
+  },
+  glassBreak() {
+    if (!sfxEnabled) return;
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      // Estallido inicial de ruido agudo (impacto del cristal)
+      const bufSize = Math.floor(audioCtx.sampleRate * 0.28);
+      const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.24));
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buf;
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(1900, now);
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.24, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      noise.connect(hp);
+      hp.connect(g);
+      g.connect(audioCtx.destination);
+      noise.start(now);
+      // Cascada de cristales cayendo y tintineando
+      const shards = [2450, 3120, 4050, 2890, 5120, 3680, 4620, 2180, 5780, 3340];
+      shards.forEach((freq, i) => {
+        const delay = 0.025 + i * 0.032 + Math.random() * 0.02;
+        const osc = audioCtx.createOscillator();
+        const sg = audioCtx.createGain();
+        osc.type = i % 2 === 0 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq + (Math.random() - 0.5) * 280, now + delay);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + delay + 0.14);
+        sg.gain.setValueAtTime(0.055, now + delay);
+        sg.gain.exponentialRampToValueAtTime(0.0008, now + delay + 0.16);
+        osc.connect(sg);
+        sg.connect(audioCtx.destination);
+        osc.start(now + delay);
+        osc.stop(now + delay + 0.17);
+      });
+    } catch (_) {}
   }
 };
 

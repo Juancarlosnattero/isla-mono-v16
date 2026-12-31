@@ -2031,6 +2031,7 @@ let tronoLechuckHoverId = null;
 let tronoLechuckActors = [];
 let tronoLechuckLastTs = 0;
 let tronoLechuckStandStart = 0;
+let tronoLechuckFadeStart = 0;
 
 function getTronoLechuckEls() {
   return {
@@ -2409,14 +2410,36 @@ function drawTronoLechuckFallen(rctx, t) {
   const cy = 472;
   const groanBob = Math.sin(t * 7.5) * 1.8;
 
+  let fadeAlpha = 1;
+  let fadeP = 0;
+  if (tronoLechuckFadeStart > 0) {
+    fadeP = Math.max(0, Math.min(1, (performance.now() - tronoLechuckFadeStart) / 2600));
+    fadeAlpha = Math.max(0, 1 - fadeP);
+    // Niebla y chispas verdes fantasmagóricas subiendo al desvanecerse
+    rctx.save();
+    for (let i = 0; i < 10; i++) {
+      const p = (t * 0.65 + i * 0.1) % 1;
+      const sx = cx + Math.sin(t * 3.1 + i * 1.7) * (18 + p * 52);
+      const sy = cy - p * 145;
+      const sa = (0.42 * (1 - p)) * Math.sin(Math.min(1, fadeP * 1.4) * Math.PI * 0.5 + 0.3);
+      rctx.fillStyle = `rgba(110, 255, 185, ${Math.max(0, sa).toFixed(3)})`;
+      rctx.beginPath();
+      rctx.arc(sx, sy, 5 + p * 11, 0, Math.PI * 2);
+      rctx.fill();
+    }
+    rctx.restore();
+  }
+  if (fadeAlpha <= 0.01) return;
+
   // Sombra oscura del cuerpo caído en el suelo
   rctx.save();
+  rctx.globalAlpha = fadeAlpha;
   rctx.fillStyle = "rgba(10, 4, 2, 0.68)";
   rctx.beginPath();
   rctx.ellipse(cx, cy + 16, 72, 18, -0.05, 0, Math.PI * 2);
   rctx.fill();
 
-  rctx.translate(cx, cy + groanBob);
+  rctx.translate(cx, cy + groanBob - fadeP * 18);
   rctx.rotate(-0.12);
 
   // Casaca roja maldita tirada en el suelo
@@ -3048,19 +3071,51 @@ function openLechuckEndingChoiceMenu() {
 
   addChoice("Acabar con LeChuck", () => {
     state.lechuckDefeated = true;
-    tronoDuelPhase = "ended";
-    tronoShakeTimer = 0.35;
-    SFX.treasureFanfare();
-    showToast("⚔ ¡Has acabado con LeChuck! El barco es vuestro.");
-    showTronoLechuckSpeech("Capitán: «¡Toma espadazo de madera! ¡*BOING*! ¡Se acabó el reinado de LeChuck! ¡El motín ha triunfado!»", 6200);
+    tronoDuelPhase = "lechuck_down";
+    tronoLechuckFadeStart = performance.now();
+    tronoShakeTimer = 0.25;
+    SFX.speakGarrapata();
+    showTronoLechuckSpeech("LeChuck: «¡JA, JA, JA! Has elegido tu propio destino»", 2800);
+
+    tronoDuelTimers.push(setTimeout(() => {
+      if (!tronoLechuckOpen) return;
+      hideTronoLechuckSpeech();
+      const afterVideo = () => {
+        showLechuckForgiveEndScreen("Has acabado con el Capitán LeChuck");
+      };
+      if (typeof playCinematicVideo === "function" && typeof LECHUCK_FINISH_VIDEO_SRC === "string") {
+        playCinematicVideo(LECHUCK_FINISH_VIDEO_SRC, afterVideo);
+      } else {
+        afterVideo();
+      }
+    }, 2850));
   });
 
   addChoice("Perdonar a LeChuck", () => {
     state.lechuckDefeated = true;
-    tronoDuelPhase = "ended";
-    SFX.treasureFanfare();
-    showToast("🕊 ¡Has perdonado a LeChuck! Fin de la aventura.");
-    showTronoLechuckSpeech("LeChuck: «¡Gracias! Os prometo que apagaré la chimenea... ¡y os nombro capitanes honorarios!»", 6200);
+    tronoDuelPhase = "lechuck_down";
+    const maleName = (state.chars && state.chars.male && state.chars.male.name) || "Juancalimocho";
+    SFX.speakGarrapata();
+    showTronoLechuckSpeech(`LeChuck: «Gracias, ${maleName}»`, 2200);
+
+    tronoDuelTimers.push(setTimeout(() => {
+      if (!tronoLechuckOpen) return;
+      SFX.speakGarrapata();
+      showTronoLechuckSpeech("LeChuck: «Tengo que confesarte algo...»", 2200);
+    }, 2250));
+
+    tronoDuelTimers.push(setTimeout(() => {
+      if (!tronoLechuckOpen) return;
+      hideTronoLechuckSpeech();
+      const afterVideo = () => {
+        showLechuckForgiveEndScreen();
+      };
+      if (typeof playCinematicVideo === "function" && typeof LECHUCK_FORGIVE_VIDEO_SRC === "string") {
+        playCinematicVideo(LECHUCK_FORGIVE_VIDEO_SRC, afterVideo);
+      } else {
+        afterVideo();
+      }
+    }, 4500));
   });
 
   if (allEggsCompleted) {
@@ -3076,6 +3131,65 @@ function openLechuckEndingChoiceMenu() {
 
   dialogueMenu.style.display = "flex";
   statusLine.innerHTML = `<span class="verb-word">Decidir</span> el destino de LeChuck`;
+}
+
+function showLechuckForgiveEndScreen(subtitle = "Has perdonado al Capitán LeChuck") {
+  const existing = document.getElementById("lechuck-end-overlay");
+  if (existing) existing.remove();
+
+  const maleName = (state.chars && state.chars.male && state.chars.male.name) || "Juancalimocho";
+  const overlay = document.createElement("div");
+  overlay.id = "lechuck-end-overlay";
+  overlay.style.cssText = [
+    "position:fixed",
+    "inset:0",
+    "background:radial-gradient(circle at 50% 38%, rgba(28,16,10,0.92), rgba(6,4,3,0.98))",
+    "display:flex",
+    "align-items:center",
+    "justify-content:center",
+    "z-index:9999",
+    "padding:24px",
+    "backdrop-filter:blur(4px)"
+  ].join(";");
+
+  overlay.innerHTML = `
+    <div style="text-align:center;max-width:560px;width:100%;padding:36px 28px;border:2px solid #d4a644;border-radius:14px;background:linear-gradient(180deg, rgba(38,24,14,0.96), rgba(18,10,6,0.98));box-shadow:0 24px 64px rgba(0,0,0,0.75);">
+      <div style="font-size:clamp(28px,5vw,44px);font-weight:bold;color:#ffe26a;text-shadow:0 3px 14px rgba(255,190,40,0.35);letter-spacing:2px;font-family:Georgia,serif;margin-bottom:10px;">
+        FIN DEL JUEGO
+      </div>
+      <div style="font-size:clamp(15px,2.2vw,19px);color:#f3e6c8;font-family:Georgia,serif;margin-bottom:8px;">
+        ${subtitle}
+      </div>
+      <div style="font-size:13px;color:#b8a586;margin-bottom:28px;">
+        Gracias por jugar, ${maleName}. Puedes volver al momento del desafío para elegir otro final.
+      </div>
+      <button id="btn-lechuck-end-back" type="button" style="cursor:pointer;background:linear-gradient(180deg,#f2c85b,#c99024);color:#1d1106;border:2px solid #fff0b0;border-radius:8px;padding:12px 30px;font-size:16px;font-weight:bold;letter-spacing:0.5px;box-shadow:0 6px 18px rgba(0,0,0,0.45);">
+        ↩ Volver
+      </button>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+  const backBtn = overlay.querySelector("#btn-lechuck-end-back");
+  if (backBtn) {
+    backBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.click();
+      overlay.remove();
+      clearTronoDuelTimers();
+      closeDialogue();
+      hideTronoLechuckSpeech();
+      state.lechuckDefeated = false;
+      tronoDuelPhase = "none";
+      tronoLechuckStandStart = 0;
+      tronoLechuckFadeStart = 0;
+      tronoShakeTimer = 0;
+      positionActorsForLechuckDuel(422, 432, 346, 438);
+      if (typeof openLechuckDialogue === "function") {
+        openLechuckDialogue();
+      }
+    });
+  }
 }
 
 function openPelotaFutbolMenu() {
@@ -3246,6 +3360,7 @@ function exitTronoLechuck() {
   clearTronoDuelTimers();
   tronoDuelPhase = "none";
   tronoLechuckStandStart = 0;
+  tronoLechuckFadeStart = 0;
   tronoShakeTimer = 0;
   tronoLechuckOpen = false;
   tronoLechuckHoverId = null;
