@@ -2032,6 +2032,8 @@ let tronoLechuckActors = [];
 let tronoLechuckLastTs = 0;
 let tronoLechuckStandStart = 0;
 let tronoLechuckFadeStart = 0;
+let tronoRealSmRunStart = 0;
+let tronoRealCrewStart = 0;
 
 function getTronoLechuckEls() {
   return {
@@ -2304,11 +2306,45 @@ function drawTronoLechuckActors(rctx, t) {
     rctx.scale((a.facing === -1 ? -1 : 1) * sxScale, syScale);
     rctx.imageSmoothingEnabled = true;
     rctx.imageSmoothingQuality = "high";
-    if (useSlice) {
+    const isMaleDuelPose =
+      a.id === "male" &&
+      (tronoDuelPhase === "male_draw" ||
+       tronoDuelPhase === "lechuck_reply" ||
+       tronoDuelPhase === "male_reply" ||
+       tronoDuelPhase === "female_kick" ||
+       tronoDuelPhase === "lechuck_down" ||
+       tronoDuelPhase === "choice");
+
+    if (
+      isMaleDuelPose &&
+      images.maleWoodenSword && images.maleWoodenSword.complete && images.maleWoodenSword.naturalWidth > 0
+    ) {
+      const mImg = images.maleWoodenSword;
+      const mh = h * 1.02;
+      const mw = mh * (mImg.naturalWidth / mImg.naturalHeight);
+      const lungeX = tronoDuelPhase === "male_reply" ? Math.sin(t * 14) * 4 * sc : 0;
+      const pointTilt = (tronoDuelPhase === "lechuck_down" || tronoDuelPhase === "choice") ? 0.14 : 0;
+      rctx.save();
+      rctx.translate(lungeX, 0);
+      rctx.rotate(pointTilt);
+      rctx.imageSmoothingEnabled = true;
+      rctx.imageSmoothingQuality = "high";
+      rctx.drawImage(mImg, -mw * 0.34, -mh, mw, mh);
+      rctx.restore();
+    } else if (
+      a.id === "female" &&
+      tronoDuelPhase === "female_kick" &&
+      images.femaleKick && images.femaleKick.complete && images.femaleKick.naturalWidth > 0
+    ) {
+      const kw = SPRITE_META.female.kickW * sc;
+      const kh = SPRITE_META.female.kickH * sc;
+      rctx.drawImage(images.femaleKick, -kw * SPRITE_META.female.kickAnchorX, -kh, kw, kh);
+    } else if (useSlice) {
       rctx.drawImage(img, sx, sy, sw, sh, -w * anchorX, -h, w, h);
     } else if (
       a.id === "male" &&
       !a.moving &&
+      tronoDuelPhase === "none" &&
       typeof maleIdleMode !== "undefined" &&
       maleIdleMode === "rum" &&
       state.taken.botella_ron &&
@@ -2318,40 +2354,14 @@ function drawTronoLechuckActors(rctx, t) {
     } else if (
       a.id === "female" &&
       !a.moving &&
+      tronoDuelPhase === "none" &&
       typeof femaleIdleMode !== "undefined" &&
       femaleIdleMode === "mirror" &&
       typeof drawFemaleIdleMirror === "function"
     ) {
       drawFemaleIdleMirror(rctx, img, w, h, anchorX, sc, t, femaleIdleElapsed, FEMALE_IDLE_DUR);
-    } else if (
-      a.id === "female" &&
-      tronoDuelPhase === "female_kick" &&
-      images.femaleKick && images.femaleKick.complete && images.femaleKick.naturalWidth > 0
-    ) {
-      const kw = SPRITE_META.female.kickW * sc;
-      const kh = SPRITE_META.female.kickH * sc;
-      rctx.drawImage(images.femaleKick, -kw * SPRITE_META.female.kickAnchorX, -kh, kw, kh);
     } else {
       rctx.drawImage(img, -w * anchorX, -h, w, h);
-    }
-
-    // Espada de madera apuntando a LeChuck durante el duelo y la decisión final
-    if (
-      a.id === "male" &&
-      (tronoDuelPhase === "male_draw" ||
-       tronoDuelPhase === "lechuck_reply" ||
-       tronoDuelPhase === "male_reply" ||
-       tronoDuelPhase === "female_kick" ||
-       tronoDuelPhase === "lechuck_down" ||
-       tronoDuelPhase === "choice")
-    ) {
-      const pointDown = tronoDuelPhase === "lechuck_down" || tronoDuelPhase === "choice";
-      const shakeAng = tronoDuelPhase === "male_reply" ? Math.sin(t * 20) * 0.14 : Math.sin(t * 3.2) * 0.04;
-      rctx.save();
-      rctx.translate(22 * sc, -h * 0.56);
-      rctx.rotate((pointDown ? 0.42 : -0.14) + shakeAng);
-      drawTronoWoodenSword(rctx, sc);
-      rctx.restore();
     }
     rctx.restore();
   });
@@ -2360,6 +2370,16 @@ function drawTronoLechuckActors(rctx, t) {
 let tronoDuelPhase = "none"; // "none" | "male_draw" | "lechuck_reply" | "male_reply" | "female_kick" | "lechuck_down" | "choice" | "ended"
 let tronoDuelTimers = [];
 let tronoShakeTimer = 0;
+
+function isTronoDuelLocked() {
+  return (
+    tronoDuelPhase === "male_draw" ||
+    tronoDuelPhase === "lechuck_reply" ||
+    tronoDuelPhase === "male_reply" ||
+    tronoDuelPhase === "female_kick" ||
+    (typeof tronoDuelPhase === "string" && tronoDuelPhase.startsWith("real_"))
+  );
+}
 
 function clearTronoDuelTimers() {
   tronoDuelTimers.forEach((id) => clearTimeout(id));
@@ -2434,12 +2454,35 @@ function drawTronoLechuckFallen(rctx, t) {
   // Sombra oscura del cuerpo caído en el suelo
   rctx.save();
   rctx.globalAlpha = fadeAlpha;
-  rctx.fillStyle = "rgba(10, 4, 2, 0.68)";
+  rctx.fillStyle = "rgba(10, 4, 2, 0.56)";
   rctx.beginPath();
-  rctx.ellipse(cx, cy + 16, 72, 18, -0.05, 0, Math.PI * 2);
+  rctx.ellipse(cx + 4, cy + 20, 92, 20, -0.04, 0, Math.PI * 2);
   rctx.fill();
 
   rctx.translate(cx, cy + groanBob - fadeP * 18);
+
+  if (images.lechuckFallen && images.lechuckFallen.complete && images.lechuckFallen.naturalWidth > 0) {
+    const fImg = images.lechuckFallen;
+    const fh = 136;
+    const fw = fh * (fImg.naturalWidth / fImg.naturalHeight);
+    rctx.imageSmoothingEnabled = true;
+    rctx.imageSmoothingQuality = "high";
+    rctx.drawImage(fImg, -fw * 0.5, -fh * 0.72, fw, fh);
+
+    // Estrellas de dolor girando sobre la cabeza
+    for (let i = 0; i < 3; i++) {
+      const a = t * 5.2 + i * ((Math.PI * 2) / 3);
+      const sx = -46 + Math.cos(a) * 28;
+      const sy = -58 + Math.sin(a) * 8;
+      rctx.fillStyle = i % 2 === 0 ? "#ffe066" : "#80ffbd";
+      rctx.beginPath();
+      rctx.arc(sx, sy, 4.4, 0, Math.PI * 2);
+      rctx.fill();
+    }
+    rctx.restore();
+    return;
+  }
+
   rctx.rotate(-0.12);
 
   // Casaca roja maldita tirada en el suelo
@@ -2536,11 +2579,11 @@ function drawTronoLechuckCharacter(rctx, t, now) {
     ? 4 * rawP * rawP * rawP
     : 1 - Math.pow(-2 * rawP + 2, 3) / 2;
 
-  // Alturas proporcionadas a los protagonistas (~181px en y=430)
-  const seatedH = 160;
-  const seatedW = hasSeated ? seatedH * (seatedImg.naturalWidth / seatedImg.naturalHeight) : 98;
-  const standH = 192;
-  const standW = hasStanding ? standH * (standingImg.naturalWidth / standingImg.naturalHeight) : 129;
+  // Alturas proporcionadas pero imponentes junto a los protagonistas (~181px en y=430)
+  const seatedH = 186;
+  const seatedW = hasSeated ? seatedH * (seatedImg.naturalWidth / seatedImg.naturalHeight) : 114;
+  const standH = 224;
+  const standW = hasStanding ? standH * (standingImg.naturalWidth / standingImg.naturalHeight) : 150;
 
   // Posición anclada al sillón rojo -> paso natural hacia delante al levantarse
   const seatX = 594;
@@ -2647,6 +2690,162 @@ function drawTronoLechuckCharacter(rctx, t, now) {
   }
 }
 
+function drawTronoRealEndingCast(rctx, t, now) {
+  // 1. Maestra de la Espada: entra corriendo estilo Naruto y se frena delante de los capitanes
+  const smActive = tronoDuelPhase !== "real_lechuck_laugh";
+  if (smActive) {
+    const runDur = 980;
+    const elapsed = tronoRealSmRunStart > 0 ? Math.max(0, now - tronoRealSmRunStart) : runDur;
+    const rawP = Math.min(1, elapsed / runDur);
+    // Ease-out cúbico para una frenada en seco muy natural
+    const ease = 1 - Math.pow(1 - rawP, 3);
+    const startX = 118, startY = 416;
+    const endX = 472, endY = 438;
+    const smX = startX + (endX - startX) * ease;
+    const smY = startY + (endY - startY) * ease;
+    const isRunning = rawP < 0.96;
+
+    // Sombra en el suelo
+    rctx.save();
+    rctx.fillStyle = "rgba(18, 8, 3, 0.46)";
+    rctx.beginPath();
+    rctx.ellipse(smX, smY - 2, isRunning ? 38 : 30, 8.5, 0, 0, Math.PI * 2);
+    rctx.fill();
+    rctx.restore();
+
+    if (isRunning && images.swordMasterNarutoRun && images.swordMasterNarutoRun.complete && images.swordMasterNarutoRun.naturalWidth > 0) {
+      const rImg = images.swordMasterNarutoRun;
+      const rh = 158;
+      const rw = rh * (rImg.naturalWidth / rImg.naturalHeight);
+      const bob = -Math.abs(Math.sin(t * 24)) * 7;
+
+      // Líneas de velocidad y polvo estilo anime
+      rctx.save();
+      rctx.strokeStyle = "rgba(255, 248, 210, 0.72)";
+      rctx.lineWidth = 2.4;
+      rctx.lineCap = "round";
+      for (let i = 0; i < 4; i++) {
+        const lx = smX - 42 - i * 18;
+        const ly = smY - 46 - i * 26 + Math.sin(t * 32 + i) * 4;
+        rctx.beginPath();
+        rctx.moveTo(lx, ly);
+        rctx.lineTo(lx - (28 + i * 10), ly);
+        rctx.stroke();
+      }
+      for (let d = 0; d < 3; d++) {
+        const dp = (t * 3.8 + d * 0.33) % 1;
+        rctx.fillStyle = `rgba(226, 200, 160, ${(0.45 * (1 - dp)).toFixed(2)})`;
+        rctx.beginPath();
+        rctx.arc(smX - 24 - dp * 46, smY - 4 - dp * 12, 6 + dp * 10, 0, Math.PI * 2);
+        rctx.fill();
+      }
+      rctx.restore();
+
+      rctx.save();
+      rctx.translate(Math.round(smX), Math.round(smY + bob));
+      rctx.imageSmoothingEnabled = true;
+      rctx.imageSmoothingQuality = "high";
+      rctx.drawImage(rImg, -rw * 0.5, -rh, rw, rh);
+      rctx.restore();
+    } else if (images.swordMaster && images.swordMaster.complete && images.swordMaster.naturalWidth > 0) {
+      const sImg = images.swordMaster;
+      const sh = 178;
+      const sw = sh * (sImg.naturalWidth / sImg.naturalHeight);
+      const stopAge = Math.max(0, (elapsed - runDur) / 1000);
+      const settle = stopAge < 0.25 ? Math.sin((stopAge / 0.25) * Math.PI) * 0.04 : 0;
+      const breath = Math.sin(t * 2.5) * 1.4;
+
+      // Nube breve de polvo al frenar
+      if (stopAge < 0.45) {
+        const da = 1 - stopAge / 0.45;
+        rctx.save();
+        rctx.fillStyle = `rgba(232, 210, 172, ${(0.52 * da).toFixed(2)})`;
+        rctx.beginPath();
+        rctx.arc(smX + 20 + stopAge * 36, smY - 6, 8 + stopAge * 20, 0, Math.PI * 2);
+        rctx.arc(smX - 18 - stopAge * 20, smY - 5, 6 + stopAge * 14, 0, Math.PI * 2);
+        rctx.fill();
+        rctx.restore();
+      }
+
+      rctx.save();
+      rctx.translate(Math.round(smX), Math.round(smY + breath));
+      rctx.scale(1 + settle, 1 - settle);
+      rctx.imageSmoothingEnabled = true;
+      rctx.imageSmoothingQuality = "high";
+      rctx.drawImage(sImg, -sw * 0.5, -sh, sw, sh);
+      rctx.restore();
+    }
+  }
+
+  // 2. Resto de la tripulación (Pourata, Paco, PirArti, César, Garrapata y PiraTux) en formación escalonada muy visible
+  const crewActive =
+    tronoDuelPhase === "real_crew_enter" ||
+    tronoDuelPhase === "real_crew_shout" ||
+    tronoDuelPhase === "real_lechuck_aghhh";
+  if (crewActive && tronoRealCrewStart > 0) {
+    const squad = [
+      // Fila trasera (algo más altos en pantalla, y menor)
+      { id: "garrapata", img: images.garrapataIdle,   tx: 136, ty: 410, h: 152, delay: 0.00 },
+      { id: "paco",      img: images.pacoIdle,        tx: 204, ty: 408, h: 152, delay: 0.12 },
+      { id: "pirarti",   img: images.pirartiIdle,     tx: 268, ty: 410, h: 152, delay: 0.24 },
+      // Fila delantera (muy nítidos, y mayor)
+      { id: "pourata",   img: images.pourata,         tx: 112, ty: 462, h: 168, delay: 0.34 },
+      { id: "cesar",     img: images.cesarIdle,       tx: 186, ty: 466, h: 168, delay: 0.46 },
+      { id: "piratux",   img: images.piratuxCamera || images.guardMopIdle, tx: 260, ty: 462, h: 170, delay: 0.58 }
+    ];
+
+    const elapsedSec = Math.max(0, (now - tronoRealCrewStart) / 1000);
+    const drawList = squad
+      .map((m) => {
+        const localT = elapsedSec - m.delay;
+        if (localT <= 0) return null;
+        const p = Math.min(1, localT / 0.92);
+        const ease = 1 - Math.pow(1 - p, 3);
+        const x = 62 + (m.tx - 62) * ease;
+        const y = m.ty - (1 - ease) * 10;
+        const walking = p < 0.98;
+        const bob = walking ? -Math.abs(Math.sin(t * 15 + m.delay * 9)) * 5 : Math.sin(t * 2.4 + m.delay * 5) * 1.2;
+        const tilt = walking ? Math.sin(t * 15 + m.delay * 9) * 0.045 : 0;
+        return { ...m, x, y, bob, tilt, alpha: Math.min(1, localT * 4.5) };
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.y - b.y);
+
+    drawList.forEach((m) => {
+      if (!m.img || !m.img.complete || m.img.naturalWidth === 0) return;
+      const w = m.h * (m.img.naturalWidth / m.img.naturalHeight);
+      rctx.save();
+      rctx.globalAlpha = m.alpha;
+      // Sombra en el suelo
+      rctx.fillStyle = "rgba(18, 8, 3, 0.44)";
+      rctx.beginPath();
+      rctx.ellipse(m.x, m.y - 2, w * 0.34, 8, 0, 0, Math.PI * 2);
+      rctx.fill();
+
+      rctx.translate(Math.round(m.x), Math.round(m.y + m.bob));
+      if (m.tilt) rctx.rotate(m.tilt);
+      rctx.imageSmoothingEnabled = true;
+      rctx.imageSmoothingQuality = "high";
+      rctx.drawImage(m.img, -w * 0.5, -m.h, w, m.h);
+      rctx.restore();
+    });
+  }
+
+  // 3. Efecto cómico de exclamación/pánico cuando LeChuck dice "¡Aghhh!"
+  if (tronoDuelPhase === "real_lechuck_aghhh") {
+    rctx.save();
+    rctx.translate(556, 232 + Math.sin(t * 36) * 4);
+    rctx.font = "bold 28px Georgia, serif";
+    rctx.textAlign = "center";
+    rctx.strokeStyle = "#1a0606";
+    rctx.lineWidth = 4;
+    rctx.strokeText("¡AGHHH!", 0, 0);
+    rctx.fillStyle = "#ffe066";
+    rctx.fillText("¡AGHHH!", 0, 0);
+    rctx.restore();
+  }
+}
+
 function drawTronoLechuck(now = performance.now()) {
   const { canvas: tCanvas } = getTronoLechuckEls();
   if (!tCanvas) return;
@@ -2708,6 +2907,11 @@ function drawTronoLechuck(now = performance.now()) {
 
   // Personajes caminando con naturalidad por la madera (sin pisar muebles ni sillón)
   drawTronoLechuckActors(rctx, t);
+
+  // Secuencia del Final Real: entrada de la Maestra de la Espada (estilo Naruto) y toda la tripulación
+  if (typeof tronoDuelPhase === "string" && tronoDuelPhase.startsWith("real_")) {
+    drawTronoRealEndingCast(rctx, t, now);
+  }
 
   // Explosión cómica de impacto durante la patada en la entrepierna
   if (tronoDuelPhase === "female_kick") {
@@ -3118,19 +3322,104 @@ function openLechuckEndingChoiceMenu() {
     }, 4500));
   });
 
+  const realBtn = document.createElement("button");
+  realBtn.type = "button";
+  realBtn.className = "dlg-option";
+  realBtn.dataset.num = String(num);
   if (allEggsCompleted) {
-    addChoice("Final real", () => {
-      state.lechuckDefeated = true;
-      tronoDuelPhase = "ended";
-      tronoShakeTimer = 0.25;
-      SFX.treasureFanfare();
-      showToast(`🏆 ¡FINAL REAL DESBLOQUEADO! (${foundEggs}/${totalEggs} Easter eggs)`);
-      showTronoLechuckSpeech("¡ENHORABUENA! Has encontrado todos los Easter eggs y vencido a LeChuck. ¡La verdadera leyenda pirata de Isla Mono eres tú!", 7600);
-    }, true);
+    realBtn.style.color = "#ffe26a";
+    realBtn.style.fontWeight = "bold";
+    realBtn.innerHTML = `<span class="dlg-num">${num}.</span>Final real`;
+    realBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.click();
+      closeDialogue();
+      startLechuckRealEnding();
+    });
+  } else {
+    realBtn.disabled = true;
+    realBtn.style.opacity = "0.48";
+    realBtn.style.cursor = "not-allowed";
+    realBtn.style.color = "#9aa7b8";
+    realBtn.innerHTML = `<span class="dlg-num">${num}.</span>🔒 Final real (${foundEggs}/${totalEggs} Easter eggs)`;
   }
+  dialogueMenu.appendChild(realBtn);
+  num++;
 
   dialogueMenu.style.display = "flex";
   statusLine.innerHTML = `<span class="verb-word">Decidir</span> el destino de LeChuck`;
+}
+
+function startLechuckRealEnding() {
+  clearTronoDuelTimers();
+  closeDialogue();
+  state.lechuckDefeated = true;
+  tronoLechuckFadeStart = 0;
+  tronoRealSmRunStart = 0;
+  tronoRealCrewStart = 0;
+  tronoDuelPhase = "real_lechuck_laugh";
+  // Colocar a los protagonistas con sitio delante para la Maestra de la Espada y toda la tripulación detrás
+  positionActorsForLechuckDuel(392, 438, 326, 444);
+
+  // 1. LeChuck se ríe y se burla
+  SFX.speakGarrapata();
+  showTronoLechuckSpeech("LeChuck: «¡JA, JA, JA! Nunca podréis acabar conmigo vosotros solos»", 2800);
+
+  // 2. Entra la Maestra de la Espada corriendo estilo Naruto
+  tronoDuelTimers.push(setTimeout(() => {
+    if (!tronoLechuckOpen) return;
+    tronoDuelPhase = "real_sm_run";
+    tronoRealSmRunStart = performance.now();
+    SFX.kick();
+  }, 2800));
+
+  // 3. Frena delante y dice: "No están solos"
+  tronoDuelTimers.push(setTimeout(() => {
+    if (!tronoLechuckOpen) return;
+    tronoDuelPhase = "real_sm_stop";
+    SFX.speakFemale();
+    showTronoLechuckSpeech("Maestra de la Espada: «No están solos»", 2200);
+  }, 3850));
+
+  // 4. LeChuck responde confiado
+  tronoDuelTimers.push(setTimeout(() => {
+    if (!tronoLechuckOpen) return;
+    tronoDuelPhase = "real_lechuck_three";
+    SFX.speakGarrapata();
+    showTronoLechuckSpeech("LeChuck: «Bueno, no hay dos sin tres. Podré con tres sin problemas»", 2800);
+  }, 6150));
+
+  // 5. Entra el resto de la tripulación (Pourata, Paco, PirArti, César, Garrapata y PiraTux)
+  tronoDuelTimers.push(setTimeout(() => {
+    if (!tronoLechuckOpen) return;
+    tronoDuelPhase = "real_crew_enter";
+    tronoRealCrewStart = performance.now();
+    SFX.stairsStep();
+  }, 9050));
+
+  // 6. Todos juntos gritan: "¡No somos tres!"
+  tronoDuelTimers.push(setTimeout(() => {
+    if (!tronoLechuckOpen) return;
+    tronoDuelPhase = "real_crew_shout";
+    SFX.treasureFanfare();
+    showTronoLechuckSpeech("Tripulación: «¡No somos tres!»", 2300);
+  }, 10750));
+
+  // 7. LeChuck entra en pánico: "¡Aghhh!"
+  tronoDuelTimers.push(setTimeout(() => {
+    if (!tronoLechuckOpen) return;
+    tronoDuelPhase = "real_lechuck_aghhh";
+    tronoShakeTimer = 0.55;
+    SFX.nope();
+    showTronoLechuckSpeech("LeChuck: «¡Aghhh!»", 2500);
+  }, 13150));
+
+  // 8. Pantalla final celebrando el Final Real
+  tronoDuelTimers.push(setTimeout(() => {
+    if (!tronoLechuckOpen) return;
+    hideTronoLechuckSpeech();
+    showLechuckForgiveEndScreen("🏆 ¡FINAL REAL! Toda la tripulación ha unido fuerzas contra LeChuck");
+  }, 15900));
 }
 
 function showLechuckForgiveEndScreen(subtitle = "Has perdonado al Capitán LeChuck") {
@@ -3183,6 +3472,8 @@ function showLechuckForgiveEndScreen(subtitle = "Has perdonado al Capitán LeChu
       tronoDuelPhase = "none";
       tronoLechuckStandStart = 0;
       tronoLechuckFadeStart = 0;
+      tronoRealSmRunStart = 0;
+      tronoRealCrewStart = 0;
       tronoShakeTimer = 0;
       positionActorsForLechuckDuel(422, 432, 346, 438);
       if (typeof openLechuckDialogue === "function") {
@@ -3236,6 +3527,49 @@ function openPelotaFutbolMenu() {
   statusLine.innerHTML = `<span class="verb-word">Mirar</span> Pelota de fútbol — ¿Abrir el enlace?`;
 }
 
+function openJarraPonyMenu() {
+  registerEasterEgg("jarra_pony", "Jarra «El Pony Pisador»");
+  state.dialogueOpen = true;
+  dialogueMenu.innerHTML = "";
+
+  const hdr = document.createElement("div");
+  hdr.style.cssText = "color:#ffe26a;font-weight:bold;font-size:clamp(12px,1.4vw,15px);padding:2px 8px 4px;border-bottom:1px solid #23466c;margin-bottom:2px;";
+  hdr.textContent = "Una jarra de la mítica taberna El Pony Pisador — ¿Quieres ir al enlace?";
+  dialogueMenu.appendChild(hdr);
+
+  const yesLink = document.createElement("a");
+  yesLink.className = "dlg-option";
+  yesLink.href = typeof JARRA_PONY_URL !== "undefined" ? JARRA_PONY_URL : "https://www.youtube.com/watch?v=2O4Y108MUcg";
+  yesLink.target = "_blank";
+  yesLink.rel = "noopener noreferrer";
+  yesLink.dataset.num = "1";
+  yesLink.style.textDecoration = "none";
+  yesLink.style.display = "block";
+  yesLink.innerHTML = `<span class="dlg-num">1.</span>Sí, ir al enlace`;
+  yesLink.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    closeDialogue();
+    showToast("★ Abriendo el enlace de El Pony Pisador... ★");
+  });
+  dialogueMenu.appendChild(yesLink);
+
+  const noBtn = document.createElement("button");
+  noBtn.type = "button";
+  noBtn.className = "dlg-option";
+  noBtn.dataset.num = "2";
+  noBtn.innerHTML = `<span class="dlg-num">2.</span>No, mejor sigo jugando`;
+  noBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    SFX.click();
+    closeDialogue();
+  });
+  dialogueMenu.appendChild(noBtn);
+
+  dialogueMenu.style.display = "flex";
+  statusLine.innerHTML = `<span class="verb-word">Mirar</span> Jarra «El Pony Pisador» — ¿Abrir el enlace?`;
+}
+
 function handleTronoLechuckClick(hs) {
   if (!hs) return;
   const verb = state.verbLocked ? state.currentVerb : (
@@ -3285,6 +3619,12 @@ function initTronoLechuckEvents() {
 
   tCanvas.addEventListener("mousemove", (e) => {
     if (!tronoLechuckOpen) return;
+    if (isTronoDuelLocked()) {
+      tronoLechuckHoverId = null;
+      tCanvas.style.cursor = "wait";
+      updateStatus("⚔ Duelo en curso...");
+      return;
+    }
     const hit = hitTestTronoLechuck(e);
     tronoLechuckHoverId = hit ? hit.id : null;
     tCanvas.style.cursor = hit ? "pointer" : "crosshair";
@@ -3294,6 +3634,7 @@ function initTronoLechuckEvents() {
   tCanvas.addEventListener("click", (e) => {
     if (!tronoLechuckOpen) return;
     e.stopPropagation();
+    if (isTronoDuelLocked()) return;
     const pt = getTronoLechuckCoords(e);
     const hit = hitTestTronoLechuck(e);
     if (!hit) {
@@ -3316,6 +3657,7 @@ function initTronoLechuckEvents() {
   if (backBtn) {
     backBtn.addEventListener("click", (e) => {
       e.stopPropagation();
+      if (isTronoDuelLocked()) return;
       SFX.stairsStep();
       exitTronoLechuck();
     });
@@ -3325,6 +3667,7 @@ function initTronoLechuckEvents() {
     if (!tronoLechuckOpen) return;
     if (e.key === "Escape") {
       e.preventDefault();
+      if (isTronoDuelLocked()) return;
       if (state.dialogueOpen) {
         closeDialogue();
       } else {
@@ -3361,6 +3704,8 @@ function exitTronoLechuck() {
   tronoDuelPhase = "none";
   tronoLechuckStandStart = 0;
   tronoLechuckFadeStart = 0;
+  tronoRealSmRunStart = 0;
+  tronoRealCrewStart = 0;
   tronoShakeTimer = 0;
   tronoLechuckOpen = false;
   tronoLechuckHoverId = null;

@@ -1512,57 +1512,33 @@ function drawVolleyballGraphic(ctx, x, y, r, rot) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rot);
-  // Cuerpo blanco marfil sombreado
+  const vImg = images.pelotaVoley;
+  if (vImg && vImg.complete && vImg.naturalWidth > 0) {
+    // Haló sutil para que destaque con claridad sobre cualquier fondo
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 252, 225, 0.24)";
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(vImg, -r, -r, r * 2, r * 2);
+    ctx.restore();
+    return;
+  }
+  // Fallback procedural mientras carga el sprite HD
   const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.32, r * 0.12, 0, 0, r);
   grad.addColorStop(0, "#ffffff");
   grad.addColorStop(0.68, "#eef1f5");
   grad.addColorStop(1, "#bfc8d4");
   ctx.fillStyle = grad;
   ctx.strokeStyle = "#182430";
-  ctx.lineWidth = Math.max(1.2, r * 0.12);
+  ctx.lineWidth = Math.max(1.4, r * 0.12);
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, Math.PI * 2);
   ctx.fill();
-
-  // Clip para franjas azul y amarilla clásicas de vóley
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(0, 0, r - 0.5, 0, Math.PI * 2);
-  ctx.clip();
-
-  ctx.strokeStyle = "#1d6fd6";
-  ctx.lineWidth = r * 0.34;
-  ctx.beginPath();
-  ctx.moveTo(-r * 1.1, -r * 0.25);
-  ctx.quadraticCurveTo(-r * 0.1, -r * 0.55, r * 0.9, r * 0.65);
   ctx.stroke();
-
-  ctx.strokeStyle = "#f2c12e";
-  ctx.lineWidth = r * 0.32;
-  ctx.beginPath();
-  ctx.moveTo(-r * 0.65, r * 1.0);
-  ctx.quadraticCurveTo(0, -r * 0.1, r * 1.05, -r * 0.45);
-  ctx.stroke();
-
-  // Costuras finas oscuras entre paneles
-  ctx.strokeStyle = "rgba(24, 36, 48, 0.55)";
-  ctx.lineWidth = Math.max(0.8, r * 0.08);
-  ctx.beginPath();
-  ctx.moveTo(-r * 0.95, 0.1 * r);
-  ctx.quadraticCurveTo(0, -0.1 * r, r * 0.95, 0.2 * r);
-  ctx.stroke();
-  ctx.restore();
-
-  // Contorno y brillo especular
-  ctx.strokeStyle = "#182430";
-  ctx.lineWidth = Math.max(1.2, r * 0.13);
-  ctx.beginPath();
-  ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.fillStyle = "rgba(255,255,255,0.68)";
-  ctx.beginPath();
-  ctx.ellipse(-r * 0.32, -r * 0.36, r * 0.26, r * 0.16, -0.5, 0, Math.PI * 2);
-  ctx.fill();
   ctx.restore();
 }
 
@@ -1584,40 +1560,76 @@ function drawActiveSwordMasterCrewSprite(c) {
   let sy = mot.sy;
   let shadowScale = mot.shadowScale;
 
-  // Movimiento natural al sacar cartas del bolsillo
-  const cardProg = isPlaying ? Math.max(0, Math.min(1, 1 - (c.boardGameTimer / 3.2))) : 0;
+  // Movimiento natural y fluido al sacar, mirar y guardar la baraja española
+  const cardProg = isPlaying ? Math.max(0, Math.min(1, 1 - (c.boardGameTimer / 3.6))) : 0;
+  const wonBoard = c.lastBoardWon !== false;
   if (isPlaying) {
     const reach = cardProg < 0.22 ? Math.sin((cardProg / 0.22) * Math.PI) : 0;
-    dy = -Math.sin(cardProg * Math.PI) * 3 * sc;
-    tilt = reach * -0.055 + Math.sin(tick * 0.14) * 0.018;
-    sx = 1 + reach * 0.03;
-    sy = 1 - reach * 0.03;
+    const tuck = cardProg > 0.78 ? Math.sin(((cardProg - 0.78) / 0.22) * Math.PI) : 0;
+    if (cardProg >= 0.30 && cardProg <= 0.78) {
+      if (wonBoard) {
+        // Pequeño saltito alegre al ganar
+        const cheer = Math.sin(((cardProg - 0.30) / 0.48) * Math.PI * 2);
+        dy = -Math.abs(cheer) * 7.5 * sc;
+        tilt = cheer * 0.045;
+      } else {
+        // Suspiro / caída suave al perder
+        const droop = Math.sin(((cardProg - 0.30) / 0.48) * Math.PI);
+        dy = droop * 4.5 * sc;
+        tilt = droop * -0.055;
+      }
+    } else {
+      dy = -(reach + tuck) * 2.5 * sc;
+      tilt = (reach - tuck) * -0.065;
+    }
+    sx = 1 + (reach + tuck) * 0.03;
+    sy = 1 - (reach + tuck) * 0.03;
   }
 
-  // Movimiento natural de saque / remate de vóley (agacharse -> salto -> impacto -> aterrizaje suave)
-  const volleyProg = isVolley ? Math.max(0, Math.min(1, 1 - (c.volleyTimer / 2.2))) : 0;
+  // Movimiento natural y fluido de vóley (coger -> lanzamiento -> salto y remate -> aterrizaje -> disculpa avergonzada)
+  const volleyProg = isVolley ? Math.max(0, Math.min(1, 1 - (c.volleyTimer / 3.6))) : 0;
   if (isVolley) {
-    if (volleyProg < 0.28) {
-      const prep = Math.sin((volleyProg / 0.28) * Math.PI);
-      dy = prep * 6 * sc;
-      sx = 1 + prep * 0.045;
-      sy = 1 - prep * 0.05;
-      tilt = -0.05 * prep;
-    } else if (volleyProg < 0.56) {
-      const jumpT = (volleyProg - 0.28) / 0.28;
+    if (volleyProg < 0.18) {
+      // Anticipación sosteniendo el balón
+      const holdT = volleyProg / 0.18;
+      const prep = Math.sin(holdT * Math.PI * 0.85);
+      dy = prep * 6.5 * sc;
+      sx = 1 + prep * 0.04;
+      sy = 1 - prep * 0.045;
+      tilt = -0.04 * prep;
+    } else if (volleyProg < 0.44) {
+      // Agacharse y lanzar hacia arriba con impulso fluido
+      const tossT = (volleyProg - 0.18) / 0.26;
+      const dip = Math.sin(tossT * Math.PI);
+      dy = (1 - dip) * 4 * sc - Math.pow(tossT, 1.4) * 5 * sc;
+      tilt = -0.055 + tossT * 0.09;
+      sx = 1 - dip * 0.025;
+      sy = 1 + dip * 0.03;
+    } else if (volleyProg < 0.58) {
+      // Salto atlético y remate contundente
+      const jumpT = (volleyProg - 0.44) / 0.14;
       const arc = Math.sin(jumpT * Math.PI);
-      dy = -arc * 24 * sc;
-      tilt = Math.sin(jumpT * Math.PI) * 0.11;
-      sx = 0.96 + (1 - arc) * 0.04;
-      sy = 1.05 - (1 - arc) * 0.05;
-      shadowScale = 1 - arc * 0.25;
+      dy = -arc * 28 * sc;
+      tilt = Math.sin(jumpT * Math.PI) * 0.14;
+      sx = 0.95 + (1 - arc) * 0.05;
+      sy = 1.06 - (1 - arc) * 0.06;
+      shadowScale = 1 - arc * 0.28;
+    } else if (volleyProg < 0.72) {
+      // Aterrizaje elástico siguiendo la mirada hacia el balón
+      const landT = (volleyProg - 0.58) / 0.14;
+      const settle = Math.sin(landT * Math.PI) * (1 - landT * 0.5);
+      dy = settle * 5.5 * sc;
+      sx = 1 + settle * 0.05;
+      sy = 1 - settle * 0.05;
+      tilt = 0.06 * (1 - landT);
     } else {
-      const landT = (volleyProg - 0.56) / 0.44;
-      const settle = Math.max(0, 1 - landT * 2.2);
-      dy = settle * 4 * sc;
-      sx = 1 + settle * 0.04;
-      sy = 1 - settle * 0.04;
-      tilt = settle * 0.04;
+      // Disculpa avergonzada (se encoge ligeramente e inclina la cabeza pidiendo perdón)
+      const apolT = (volleyProg - 0.72) / 0.28;
+      const bow = Math.sin(Math.min(1, apolT * 1.4) * Math.PI);
+      dy = bow * 4 * sc;
+      tilt = bow * -0.085 + Math.sin(tick * 0.26) * 0.015 * bow;
+      sx = 1 + bow * 0.03;
+      sy = 1 - bow * 0.04;
     }
   }
 
@@ -1634,124 +1646,206 @@ function drawActiveSwordMasterCrewSprite(c) {
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, -w * 0.5, -h, w, h);
 
-  // === "Jugar juegos de mesa": saca un abanico de cartas del bolsillo ===
+  // === "Jugar juegos de mesa": saca la baraja española HD, la muestra y la guarda ===
   if (isPlaying) {
-    const pullEase = cardProg < 0.26
-      ? cardProg / 0.26
-      : (cardProg > 0.86 ? Math.max(0, (1 - cardProg) / 0.14) : 1);
-    const fanOpen = cardProg < 0.26
-      ? Math.pow(cardProg / 0.26, 0.8)
-      : (cardProg > 0.86 ? Math.max(0, (1 - cardProg) / 0.14) : 1);
-    const anchorX = (10 + pullEase * 18) * sc;
-    const anchorY = (-h * 0.34 - pullEase * h * 0.24);
-    const suits = [
-      { sym: "♥", col: "#c1121f", label: "A" },
-      { sym: "♠", col: "#1d2633", label: "K" },
-      { sym: "♦", col: "#c1121f", label: "Q" },
-      { sym: "♣", col: "#1d2633", label: "J" },
-      { sym: "♥", col: "#c1121f", label: "7" }
-    ];
+    const pullEase = cardProg < 0.24
+      ? 1 - Math.pow(1 - cardProg / 0.24, 3)
+      : (cardProg > 0.78 ? Math.max(0, 1 - Math.pow((cardProg - 0.78) / 0.22, 2)) : 1);
+    const scalePop = cardProg < 0.26
+      ? 0.25 + 0.75 * (1 - Math.pow(1 - cardProg / 0.26, 2.5))
+      : (cardProg > 0.78 ? 0.25 + 0.75 * Math.max(0, (1 - cardProg) / 0.22) : 1);
+    const anchorX = (14 + pullEase * 34) * sc;
+    const anchorY = (-h * 0.36 - pullEase * h * 0.26);
+    const sway = Math.sin(tick * 0.14) * 0.055;
+
     ctx.save();
     ctx.translate(anchorX, anchorY);
-    suits.forEach((card, i) => {
-      const spread = (i - 2) * 0.24 * fanOpen + Math.sin(tick * 0.16 + i * 0.5) * 0.025 * fanOpen;
-      const cw = 18 * sc;
-      const ch = 26 * sc;
+    ctx.rotate(sway + (wonBoard ? -0.04 : 0.06));
+    ctx.scale(scalePop, scalePop);
+    ctx.globalAlpha = Math.min(1, pullEase * 1.25);
+
+    const deckImg = images.barajaEspanola;
+    if (deckImg && deckImg.complete && deckImg.naturalWidth > 0) {
+      const dw = 128 * sc;
+      const dh = dw * (deckImg.naturalHeight / deckImg.naturalWidth);
+      // Sombra suave bajo la baraja española
       ctx.save();
-      ctx.rotate(spread);
-      ctx.translate(0, -ch * 0.65);
-      // Sombra de cada carta
-      ctx.fillStyle = "rgba(12, 6, 3, 0.3)";
+      ctx.fillStyle = "rgba(18, 10, 4, 0.28)";
       ctx.beginPath();
-      ctx.roundRect(-cw * 0.5 + 1.5 * sc, -ch * 0.5 + 1.5 * sc, cw, ch, 2.6 * sc);
+      ctx.ellipse(0, dh * 0.42, dw * 0.44, 10 * sc, 0, 0, Math.PI * 2);
       ctx.fill();
-      // Carta crema con borde elegante
-      ctx.fillStyle = "#fffdf6";
-      ctx.strokeStyle = "#2b1d12";
-      ctx.lineWidth = Math.max(1.1, 1.5 * sc);
-      ctx.beginPath();
-      ctx.roundRect(-cw * 0.5, -ch * 0.5, cw, ch, 2.6 * sc);
-      ctx.fill();
-      ctx.stroke();
-      // Marco interior fino dorado
-      ctx.strokeStyle = "rgba(198, 152, 58, 0.45)";
-      ctx.lineWidth = Math.max(0.7, 0.9 * sc);
-      ctx.strokeRect(-cw * 0.38, -ch * 0.4, cw * 0.76, ch * 0.8);
-      // Valor y palo
-      ctx.fillStyle = card.col;
-      ctx.font = `bold ${Math.max(7, Math.round(7.5 * sc))}px serif`;
-      ctx.textAlign = "left";
-      ctx.fillText(card.label, -cw * 0.36, -ch * 0.16);
-      ctx.font = `${Math.max(8, Math.round(10.5 * sc))}px serif`;
-      ctx.textAlign = "center";
-      ctx.fillText(card.sym, 0, ch * 0.22);
       ctx.restore();
-    });
-    // Pequeños destellos dorados al desplegar la mano
-    if (fanOpen > 0.75) {
-      ctx.fillStyle = "#ffe57a";
-      for (let k = 0; k < 2; k++) {
-        const sp = tick * 0.18 + k * 3.1;
-        const sx2 = Math.cos(sp) * 28 * sc;
-        const sy2 = -22 * sc + Math.sin(sp * 1.3) * 10 * sc;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(deckImg, -dw * 0.5, -dh * 0.55, dw, dh);
+    }
+
+    // Reacción visual acorde al resultado mientras sostiene las cartas
+    if (cardProg >= 0.28 && cardProg <= 0.78) {
+      if (wonBoard) {
+        // Destellos dorados triunfales ("¡He ganado!")
+        for (let k = 0; k < 4; k++) {
+          const sp = tick * 0.18 + k * 1.57;
+          const sx2 = Math.cos(sp) * 58 * sc;
+          const sy2 = -12 * sc + Math.sin(sp * 1.3) * 28 * sc;
+          const rSp = (2.6 + Math.sin(tick * 0.32 + k) * 1.0) * sc;
+          ctx.fillStyle = "#ffe66d";
+          ctx.beginPath();
+          ctx.moveTo(sx2, sy2 - rSp * 1.8);
+          ctx.lineTo(sx2 + rSp * 0.45, sy2 - rSp * 0.45);
+          ctx.lineTo(sx2 + rSp * 1.8, sy2);
+          ctx.lineTo(sx2 + rSp * 0.45, sy2 + rSp * 0.45);
+          ctx.lineTo(sx2, sy2 + rSp * 1.8);
+          ctx.lineTo(sx2 - rSp * 0.45, sy2 + rSp * 0.45);
+          ctx.lineTo(sx2 - rSp * 1.8, sy2);
+          ctx.lineTo(sx2 - rSp * 0.45, sy2 - rSp * 0.45);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else {
+        // Gota / nubecilla de decepción al perder ("He perdido...")
+        const sighT = Math.sin(tick * 0.22);
+        ctx.fillStyle = "rgba(110, 185, 255, 0.88)";
+        ctx.strokeStyle = "#164266";
+        ctx.lineWidth = Math.max(1, 1.3 * sc);
         ctx.beginPath();
-        ctx.arc(sx2, sy2, 2 * sc, 0, Math.PI * 2);
+        ctx.arc(-48 * sc, -36 * sc + sighT * 2.5 * sc, 5.5 * sc, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
       }
     }
     ctx.restore();
   }
 
-  // === "Jugar a voley": saca pelota, la lanza arriba, remata y sale disparada ===
+  // === "Jugar a voley": pelota HD nítida, lanzamiento claro, remate con impacto, cristales rotos y disculpa ===
   if (isVolley) {
-    const ballR = 13 * sc;
+    const ballR = 20 * sc;
     let bx = 0, by = 0, brot = 0, bAlpha = 1;
-    if (volleyProg < 0.36) {
-      // Lanzamiento vertical suave antes del remate
-      const tossT = volleyProg / 0.36;
-      bx = (24 + tossT * 10) * sc;
-      by = -h * 0.48 - Math.sin(tossT * Math.PI * 0.92) * h * 0.56;
-      brot = tossT * 3.2;
-    } else if (volleyProg < 0.86) {
-      // Remate potente en parábola hacia lejos (se sale de pantalla)
-      const flyT = (volleyProg - 0.36) / 0.5;
-      bx = (34 + flyT * 420) * sc;
-      by = -h * 0.88 - Math.sin(flyT * Math.PI * 0.7) * 58 * sc + flyT * flyT * 28 * sc;
-      brot = 3.2 + flyT * 18;
-      bAlpha = flyT > 0.72 ? Math.max(0, 1 - (flyT - 0.72) / 0.28) : 1;
+    const hitX = 36 * sc;
+    const hitY = -h * 0.84;
 
-      // Estela de velocidad detrás del balón
+    if (volleyProg < 0.18) {
+      // Sostiene la pelota de vóley claramente delante de ella
+      const holdT = volleyProg / 0.18;
+      bx = 32 * sc;
+      by = -h * 0.46 + Math.sin(holdT * Math.PI * 0.85) * 6 * sc;
+      brot = -0.15 + holdT * 0.25;
+    } else if (volleyProg < 0.44) {
+      // Lanzamiento vertical suave y bien visible sobre su cabeza
+      const tossT = (volleyProg - 0.18) / 0.26;
+      bx = (32 + tossT * 4) * sc;
+      by = -h * 0.46 - Math.sin(tossT * Math.PI * 0.82) * h * 0.46;
+      brot = 0.1 + tossT * 5.2;
+    } else if (volleyProg < 0.74) {
+      // Remate potente en parábola hacia lejos con líneas de velocidad
+      const flyT = (volleyProg - 0.44) / 0.30;
+      bx = hitX + flyT * 430 * sc;
+      by = hitY - Math.sin(flyT * Math.PI * 0.68) * 52 * sc + flyT * flyT * 34 * sc;
+      brot = 5.3 + flyT * 20;
+      bAlpha = flyT > 0.78 ? Math.max(0, 1 - (flyT - 0.78) / 0.22) : 1;
+
+      // Estela aerodinámica nítida detrás del balón
       ctx.save();
-      ctx.globalAlpha = bAlpha * 0.72;
-      ctx.strokeStyle = "#fff6cf";
-      ctx.lineWidth = Math.max(1.4, 2.8 * sc);
+      ctx.globalAlpha = bAlpha * 0.85;
+      ctx.strokeStyle = "#fff8d4";
+      ctx.lineWidth = Math.max(2, 3.6 * sc);
       ctx.lineCap = "round";
       for (let ln = -1; ln <= 1; ln++) {
         ctx.beginPath();
-        ctx.moveTo(bx - 16 * sc, by + ln * 6.5 * sc);
-        ctx.lineTo(bx - (48 + Math.abs(ln) * 14) * sc, by + ln * 7.5 * sc + 8 * sc);
+        ctx.moveTo(bx - ballR * 1.15, by + ln * 8.5 * sc);
+        ctx.lineTo(bx - (58 + Math.abs(ln) * 18) * sc, by + ln * 9.5 * sc + 11 * sc);
         ctx.stroke();
       }
       ctx.restore();
 
-      // Onda de impacto justo en el instante del remate
-      if (flyT < 0.18) {
-        const ringT = flyT / 0.18;
+      // Onda de choque + destello de estrella justo en el impacto del remate
+      if (flyT < 0.22) {
+        const ringT = flyT / 0.22;
         ctx.save();
         ctx.strokeStyle = `rgba(255, 240, 150, ${(1 - ringT).toFixed(2)})`;
-        ctx.lineWidth = Math.max(1.5, 3.2 * (1 - ringT) * sc);
+        ctx.lineWidth = Math.max(2, 4.2 * (1 - ringT) * sc);
         ctx.beginPath();
-        ctx.arc(34 * sc, -h * 0.88, (12 + ringT * 34) * sc, 0, Math.PI * 2);
+        ctx.arc(hitX, hitY, (14 + ringT * 42) * sc, 0, Math.PI * 2);
         ctx.stroke();
+        // Destello estrella cómico
+        ctx.fillStyle = `rgba(255, 250, 210, ${(1 - ringT).toFixed(2)})`;
+        ctx.beginPath();
+        const spikes = 8;
+        for (let s = 0; s < spikes * 2; s++) {
+          const ang = (s / (spikes * 2)) * Math.PI * 2;
+          const rad = (s % 2 === 0 ? 28 + ringT * 12 : 9) * sc;
+          const px = hitX + Math.cos(ang) * rad;
+          const py = hitY + Math.sin(ang) * rad;
+          if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
         ctx.restore();
       }
     } else {
       bAlpha = 0;
     }
+
     if (bAlpha > 0.02) {
       ctx.save();
       ctx.globalAlpha = bAlpha;
       drawVolleyballGraphic(ctx, bx, by, ballR, brot);
+      ctx.restore();
+    }
+
+    // Estallido visual de cristales rotos + gota de sudor avergonzada pidiendo perdón
+    if (volleyProg >= 0.72) {
+      const shT = (volleyProg - 0.72) / 0.28;
+      // Fragmentos brillantes de cristal volando en el borde donde rompió
+      if (shT < 0.75) {
+        const st = shT / 0.75;
+        const burstX = 240 * sc;
+        const burstY = -h * 0.82;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - st * 1.15);
+        for (let i = 0; i < 10; i++) {
+          const ang = (i / 10) * Math.PI * 1.6 - 0.6;
+          const dist = (18 + st * (90 + (i % 3) * 35)) * sc;
+          const sxp = burstX + Math.cos(ang) * dist;
+          const syp = burstY + Math.sin(ang) * dist + st * st * 68 * sc;
+          const sz = (5 + (i % 3) * 3.2) * sc;
+          ctx.save();
+          ctx.translate(sxp, syp);
+          ctx.rotate(st * (4 + i * 0.7));
+          ctx.fillStyle = i % 2 === 0 ? "#d6f6ff" : "#ffffff";
+          ctx.strokeStyle = "#3c8eb5";
+          ctx.lineWidth = Math.max(0.9, 1.2 * sc);
+          ctx.beginPath();
+          ctx.moveTo(0, -sz);
+          ctx.lineTo(sz * 0.65, sz * 0.3);
+          ctx.lineTo(-sz * 0.55, sz * 0.8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // Gota de sudor azul animada sobre la sien (pidiendo perdón)
+      const swDrop = Math.min(1, shT * 2.2);
+      ctx.save();
+      ctx.globalAlpha = shT > 0.85 ? Math.max(0, (1 - shT) / 0.15) : 1;
+      const sxD = -18 * sc;
+      const syD = -h * 0.88 + swDrop * 11 * sc;
+      ctx.fillStyle = "#5cc9ff";
+      ctx.strokeStyle = "#0e4d75";
+      ctx.lineWidth = Math.max(1.2, 1.6 * sc);
+      ctx.beginPath();
+      ctx.moveTo(sxD, syD - 8 * sc);
+      ctx.quadraticCurveTo(sxD + 6.5 * sc, syD + 1 * sc, sxD, syD + 6 * sc);
+      ctx.quadraticCurveTo(sxD - 6.5 * sc, syD + 1 * sc, sxD, syD - 8 * sc);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      ctx.beginPath();
+      ctx.arc(sxD - 1.8 * sc, syD + 0.5 * sc, 1.4 * sc, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
   }
@@ -1855,161 +1949,38 @@ function drawLoosePlankNearMast() {
 
 function drawOpenChestAndCoin() {
   if (!state.chestOpened) return;
-  // Cofre en (x=660..772, y=304..388): cofre pirata abierto con tapa abombada, interior forrado, herrajes y cerradura de latón
+  // Cofre en (x=660..772, y=304..388): sprite HD pixel-art de cofre pirata abierto
+  // alineado con la misma perspectiva 3/4 del cofre cerrado en deck.jpg
   ctx.save();
-  ctx.lineJoin = "round";
-  ctx.lineCap = "round";
-
-  // 1. Sombra de la tapa abierta proyectada detrás del cofre
-  ctx.fillStyle = "rgba(18, 9, 4, 0.36)";
-  ctx.beginPath();
-  ctx.ellipse(716, 336, 56, 12, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // 2. Tapa abombada levantada hacia atrás (con grosor y tablones)
-  const lidGrad = ctx.createLinearGradient(716, 272, 716, 330);
-  lidGrad.addColorStop(0, "#4f2c14");
-  lidGrad.addColorStop(0.28, "#7b4822");
-  lidGrad.addColorStop(0.75, "#5c3317");
-  lidGrad.addColorStop(1, "#351b0b");
-  ctx.fillStyle = lidGrad;
-  ctx.beginPath();
-  ctx.moveTo(664, 330);
-  ctx.lineTo(676, 286);
-  ctx.quadraticCurveTo(716, 268, 756, 286);
-  ctx.lineTo(768, 330);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = "#1f0f06";
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
-  // Revestimiento interior oscuro de la tapa (efecto profundidad)
-  const innerLidGrad = ctx.createLinearGradient(716, 284, 716, 326);
-  innerLidGrad.addColorStop(0, "#241108");
-  innerLidGrad.addColorStop(1, "#3f1e0e");
-  ctx.fillStyle = innerLidGrad;
-  ctx.beginPath();
-  ctx.moveTo(674, 326);
-  ctx.lineTo(683, 294);
-  ctx.quadraticCurveTo(716, 280, 749, 294);
-  ctx.lineTo(758, 326);
-  ctx.closePath();
-  ctx.fill();
-
-  // Listones de madera en el interior de la tapa
-  ctx.strokeStyle = "rgba(18, 8, 3, 0.55)";
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.moveTo(680, 304); ctx.lineTo(752, 304);
-  ctx.moveTo(677, 315); ctx.lineTo(755, 315);
-  ctx.stroke();
-
-  // Bandas metálicas remachadas en los extremos y centro de la tapa
-  const bandXs = [678, 748];
-  bandXs.forEach((bx) => {
-    const bGrad = ctx.createLinearGradient(bx, 286, bx + 9, 286);
-    bGrad.addColorStop(0, "#4a515c");
-    bGrad.addColorStop(0.45, "#a3adb9");
-    bGrad.addColorStop(1, "#393e47");
-    ctx.fillStyle = bGrad;
-    ctx.fillRect(bx, 286, 8, 42);
-    ctx.strokeStyle = "#1d2026";
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(bx, 286, 8, 42);
-    // Remaches de latón
-    ctx.fillStyle = "#e8bc4b";
+  const chestImg = images.cofreAbierto;
+  if (chestImg && chestImg.complete && chestImg.naturalWidth > 0) {
+    // Sombra de contacto suave bajo la base del cofre abierto
+    ctx.fillStyle = "rgba(18, 9, 4, 0.42)";
     ctx.beginPath();
-    ctx.arc(bx + 4, 295, 1.8, 0, Math.PI * 2);
-    ctx.arc(bx + 4, 312, 1.8, 0, Math.PI * 2);
+    ctx.ellipse(721, 381, 56, 11, -0.06, 0, Math.PI * 2);
     ctx.fill();
-  });
 
-  // Borde superior dorado de la tapa
-  ctx.strokeStyle = "#c99738";
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.moveTo(676, 286);
-  ctx.quadraticCurveTo(716, 268, 756, 286);
-  ctx.stroke();
+    // Sprite HD del cofre abierto cubriendo el cofre cerrado y abriendo la tapa hacia arriba
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(chestImg, 656, 260, 126, 128);
 
-  // Cierre de latón colgando en el labio superior de la tapa
-  ctx.fillStyle = "#e6b843";
-  ctx.strokeStyle = "#4d3107";
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.roundRect(709, 273, 14, 13, 3);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = "#2b1a04";
-  ctx.beginPath();
-  ctx.arc(716, 279, 2.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  // 3. Interior abierto de la base del cofre (cavidad oscura + forro carmesí gastado)
-  ctx.fillStyle = "#170b05";
-  ctx.beginPath();
-  ctx.moveTo(664, 330);
-  ctx.lineTo(768, 330);
-  ctx.lineTo(760, 352);
-  ctx.lineTo(672, 352);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = "#5c1818";
-  ctx.beginPath();
-  ctx.moveTo(674, 334);
-  ctx.lineTo(758, 334);
-  ctx.lineTo(754, 349);
-  ctx.lineTo(678, 349);
-  ctx.closePath();
-  ctx.fill();
-  // Destello dorado residual en el fondo
-  const glint = 0.25 + 0.2 * Math.sin(tick * 0.14);
-  ctx.fillStyle = `rgba(255, 224, 110, ${glint.toFixed(2)})`;
-  ctx.beginPath();
-  ctx.ellipse(716, 341, 20, 4.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // 4. Borde frontal del cofre abierto (labio de madera + bisagras + placa de cerradura)
-  const rimGrad = ctx.createLinearGradient(716, 344, 716, 358);
-  rimGrad.addColorStop(0, "#a66a38");
-  rimGrad.addColorStop(1, "#5c3317");
-  ctx.fillStyle = rimGrad;
-  ctx.fillRect(664, 346, 104, 10);
-  ctx.strokeStyle = "#1f0f06";
-  ctx.lineWidth = 2.2;
-  ctx.strokeRect(664, 346, 104, 10);
-
-  // Bisagras metálicas en la unión
-  ctx.fillStyle = "#8a94a3";
-  ctx.fillRect(686, 326, 12, 8);
-  ctx.fillRect(734, 326, 12, 8);
-  ctx.strokeStyle = "#1c1f24";
-  ctx.lineWidth = 1.2;
-  ctx.strokeRect(686, 326, 12, 8);
-  ctx.strokeRect(734, 326, 12, 8);
-
-  // Placa de cerradura de latón en el frente
-  const lockGrad = ctx.createLinearGradient(706, 345, 726, 366);
-  lockGrad.addColorStop(0, "#ffe07d");
-  lockGrad.addColorStop(1, "#a66f14");
-  ctx.fillStyle = lockGrad;
-  ctx.strokeStyle = "#3b2304";
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.roundRect(707, 345, 18, 17, 3);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = "#1f1203";
-  ctx.beginPath();
-  ctx.arc(716, 352, 2.6, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillRect(714.8, 353, 2.4, 5.5);
-
-  // Brillo especular suave sobre las esquinas de latón
-  ctx.fillStyle = "rgba(255, 245, 195, 0.55)";
-  ctx.fillRect(709, 347, 5, 2.5);
-  ctx.fillRect(711, 275, 4, 2);
+    // Destello dorado residual sutil en el interior del cofre
+    const glint = 0.22 + 0.16 * Math.sin(tick * 0.14);
+    const gGrad = ctx.createRadialGradient(724, 344, 2, 724, 344, 26);
+    gGrad.addColorStop(0, `rgba(255, 224, 110, ${glint.toFixed(2)})`);
+    gGrad.addColorStop(1, "rgba(255, 200, 70, 0)");
+    ctx.fillStyle = gGrad;
+    ctx.beginPath();
+    ctx.ellipse(724, 344, 26, 10, -0.18, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // Fallback mínimo mientras carga el sprite
+    ctx.fillStyle = "#170b05";
+    ctx.fillRect(664, 330, 104, 22);
+    ctx.fillStyle = "#5c3317";
+    ctx.fillRect(664, 346, 104, 16);
+  }
 
   // Animación de la única moneda de oro saliendo del cofre al abrirlo
   if (state.coinPopupTimer > 0) {
@@ -2953,6 +2924,48 @@ function drawCalaveraProps() {
     ctx.arc(l.x, l.y, l.r, 0, Math.PI * 2);
     ctx.fill();
   });
+
+  // 1b. Mesita rústica pegada a la pared del fondo con la jarra vacía «El Pony Pisador» (Easter egg)
+  const ponyTableImg = images.mesitaPony;
+  if (ponyTableImg && ponyTableImg.complete && ponyTableImg.naturalWidth > 0) {
+    const tx = 548, ty = 256, tw = 112;
+    const th = Math.round(tw * (ponyTableImg.naturalHeight / ponyTableImg.naturalWidth));
+    ctx.save();
+    ctx.fillStyle = "rgba(10, 5, 2, 0.48)";
+    ctx.beginPath();
+    ctx.ellipse(tx + tw * 0.5, ty + th - 6, tw * 0.48, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(ponyTableImg, tx, ty, tw, th);
+    ctx.restore();
+
+    if (!(state.taken && state.taken.jarra_pony)) {
+      const mugImg = images.jarraPony;
+      if (mugImg && mugImg.complete && mugImg.naturalWidth > 0) {
+        const mw = 46;
+        const mh = Math.round(mw * (mugImg.naturalHeight / mugImg.naturalWidth));
+        const mx = tx + 34;
+        const my = ty - 26;
+        ctx.save();
+        // Sombra suave bajo la jarra en la superficie de la mesa
+        ctx.fillStyle = "rgba(14, 7, 3, 0.46)";
+        ctx.beginPath();
+        ctx.ellipse(mx + mw * 0.44, my + mh - 3, mw * 0.40, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(mugImg, mx, my, mw, mh);
+        // Sutil destello dorado en el emblema de la jarra
+        const mg = 0.22 + 0.18 * Math.sin(tick * 0.11);
+        ctx.fillStyle = `rgba(255, 232, 130, ${mg.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(mx + mw * 0.40, my + mh * 0.58, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
 
   // 2. Si la Puerta de la Calavera está abierta: el fondo calavera_open.jpg muestra el interior real y aquí añadimos motas cálidas de luz
   if (state.skullDoorOpen) {

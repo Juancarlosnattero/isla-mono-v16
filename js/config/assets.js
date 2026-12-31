@@ -144,6 +144,14 @@ const EXTRA_ASSETS = {
   lechuckStanding: "./assets/images/sprites/lechuck_standing.png",
   mesillaRon: "./assets/images/sprites/mesilla_ron.png",
   botellaRon: "./assets/images/sprites/botella_ron.png",
+  lechuckFallen: "./assets/images/sprites/lechuck_fallen.png",
+  maleWoodenSword: "./assets/images/sprites/male_wooden_sword.png",
+  swordMasterNarutoRun: "./assets/images/sprites/swordmaster_naruto_run.png",
+  cofreAbierto: "./assets/images/sprites/cofre_abierto.png",
+  pelotaVoley: "./assets/images/sprites/pelota_voley.png",
+  barajaEspanola: "./assets/images/sprites/baraja_espanola.png",
+  mesitaPony: "./assets/images/sprites/mesita_pony.png",
+  jarraPony: "./assets/images/sprites/jarra_pony.png",
 };
 
 const images = {};

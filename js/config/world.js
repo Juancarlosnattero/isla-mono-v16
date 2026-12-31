@@ -247,8 +247,9 @@ const BODEGA_HOTSPOTS = [
 
 // Hotspots en la nueva cámara custodiada: Pasillo de la Puerta de la Calavera (0..960)
 const CALAVERA_HOTSPOTS = [
-  { id: "volver_bodega",    name: "Volver a la Bodega",     x: 82,  y: 142, w: 138, h: 268, walkTo: { x: 184, y: 432 } },
-  { id: "puerta_calavera",  name: "Puerta de la Calavera",  x: 730, y: 172, w: 146, h: 196, walkTo: { x: 742, y: 424 } }
+  { id: "volver_bodega",    name: "Volver a la Bodega",       x: 82,  y: 142, w: 138, h: 268, walkTo: { x: 184, y: 432 } },
+  { id: "jarra_pony",       name: "Jarra «El Pony Pisador»",  x: 568, y: 218, w: 68,  h: 72,  walkTo: { x: 584, y: 386 } },
+  { id: "puerta_calavera",  name: "Puerta de la Calavera",    x: 730, y: 172, w: 146, h: 196, walkTo: { x: 742, y: 424 } }
 ];
 
 // Hotspots en la Cámara interior tras la Puerta de la Calavera (0..960)
@@ -311,6 +312,6 @@ const COFA_CATALEJO_VIDEO_SRC = "./assets/media/cofa_catalejo.mp4";
 const COFA_CATALEJO_URL = "https://youtu.be/XN7qX2ywSx0?si=QAwhRGqdPFDYxzik";
 const SWORD_MASTER_NARUTO_URL = "https://youtu.be/JMDJWDBKCzg?is=z1yGQRq8ZnpBsBXX";
 const PELOTA_FUTBOL_URL = "https://youtu.be/fr0UgeIuB0E?is=idBXCAQ8AAz9CgXF";
-const TOTAL_EASTER_EGGS = 6;
+const TOTAL_EASTER_EGGS = 7;
 
 

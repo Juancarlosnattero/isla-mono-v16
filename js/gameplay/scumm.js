@@ -213,19 +213,29 @@ function performSwordMasterBoardGame() {
   const sm = ensureSwordMasterChar();
   state.verbLocked = false;
   clearSelectedItem();
-  sm.boardGameTimer = 3.2;
+  const won = Math.random() < 0.55;
+  sm.lastBoardWon = won;
+  sm.boardGameTimer = 3.6;
   sm.volleyTimer = 0;
   SFX.pickup();
-  const line = SWORD_MASTER_BOARDGAME_LINES[smBoardIdx % SWORD_MASTER_BOARDGAME_LINES.length];
-  smBoardIdx++;
-  runSequence([{ who: "swordmaster", text: line, duration: 2900 }]);
+
+  // Tras sacar y mirar la baraja española (~1050ms), anuncia si ha ganado o perdido antes de guardarla
+  setTimeout(() => {
+    if (!isSwordMasterActive()) return;
+    if (won) {
+      if (typeof SFX.pickup === "function") SFX.pickup();
+      runSequence([{ who: "swordmaster", text: "¡He ganado!", duration: 2200 }]);
+    } else {
+      runSequence([{ who: "swordmaster", text: "He perdido...", duration: 2200 }]);
+    }
+  }, 1050);
 }
 
 const SWORD_MASTER_VOLLEY_LINES = [
-  "*¡CRAAAASH!* ¡Oops! ¡Creo que ese remate se ha cargado el ojo de buey del capitán!",
-  "*¡PAAAM! ¡CRASSSHH!* ¡Punto de partido! ...Y otra ventana menos en el barco.",
-  "*¡CRAAAASH!* ¡No fui yo! ¡Fue el viento del Caribe!",
-  "*¡CRASSSHH!* ¡Ups! Bueno, así ventila mejor el camarote..."
+  "*¡CRAAAASH!* ¡Perdón, perdón! ¡Se me ha ido un poco la mano con el remate!",
+  "*¡CRASSSHH!* ¡Ay, lo siento muchísimo! ¡Prometo pagar el cristal del botín!",
+  "*¡CRAAAASH!* ¡Mil disculpas! ¡Creía que el ojo de buey estaba más lejos!",
+  "*¡CRASSSHH!* ¡Perdón, capitán! ¡El viento del Caribe desvió el saque!"
 ];
 
 function performSwordMasterVolley() {
@@ -234,22 +244,22 @@ function performSwordMasterVolley() {
   state.verbLocked = false;
   clearSelectedItem();
   sm.boardGameTimer = 0;
-  sm.volleyTimer = 2.2;
+  sm.volleyTimer = 3.6;
   const line = SWORD_MASTER_VOLLEY_LINES[(sm.volleyCount || 0) % SWORD_MASTER_VOLLEY_LINES.length];
   sm.volleyCount = (sm.volleyCount || 0) + 1;
 
-  // Impacto del remate justo cuando salta (~790ms)
+  // Impacto del remate justo cuando salta (volleyProg ~0.44 => ~1580ms)
   setTimeout(() => {
     if (!isSwordMasterActive()) return;
     SFX.kick();
-  }, 790);
+  }, 1580);
 
-  // Ruido de cristales rotos cuando el balón sale volando lejos (~1380ms)
+  // Ruido de cristales rotos + fragmentos visuales + disculpa de la Sword Master (volleyProg ~0.72 => ~2590ms)
   setTimeout(() => {
     if (!isSwordMasterActive()) return;
     if (typeof SFX.glassBreak === "function") SFX.glassBreak();
-    runSequence([{ who: "swordmaster", text: line, duration: 3000 }]);
-  }, 1380);
+    runSequence([{ who: "swordmaster", text: line, duration: 3200 }]);
+  }, 2590);
 }
 
 const PIRATUX_WEIGHTS_LINES = [
@@ -1283,7 +1293,7 @@ function renderInventory(justAddedId = null) {
       btn.dataset.itemId = item.id;
       btn.innerHTML = `${ITEM_ICONS[item.id] || ""}<span>${item.name}</span>`;
       btn.addEventListener("mouseenter", () => {
-        if (!state.verbLocked && (item.id === "catalejo" || item.id === "llave" || item.id === "llave_calavera" || item.id === "pluma" || item.id === "vaso" || item.id === "garfio")) {
+        if (!state.verbLocked && (item.id === "catalejo" || item.id === "llave" || item.id === "llave_calavera" || item.id === "pluma" || item.id === "vaso" || item.id === "garfio" || item.id === "jarra_pony")) {
           highlightVerbButton("Usar");
         } else if (!state.verbLocked && (item.id === "moneda" || item.id === "garfio_grog")) {
           highlightVerbButton("Dar");

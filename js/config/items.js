@@ -259,7 +259,8 @@ const ITEM_ICONS = {
     <circle cx="14.6" cy="16.6" r="1.4" fill="#a8e8ff" opacity="0.9"/>
     <circle cx="24" cy="12.5" r="1.5" fill="#fff4b8" stroke="#2b1014" stroke-width="0.9"/>
     <circle cx="7.5" cy="12.5" r="1.1" fill="#2b1014"/>
-  </svg>`
+  </svg>`,
+  jarra_pony: `<img src="./assets/images/sprites/jarra_pony.png" alt="Jarra El Pony Pisador" style="width:28px;height:28px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,0.45));">`
 };
 
 const DEAF_REPLIES = [
@@ -286,3 +287,4 @@ function nextFemaleInsult() {
 
 const BATMAL_LINK_URL = "https://www.youtube.com/watch?v=BGMDrLdTBnU";
 const MARIONETA_LINK_URL = "https://youtu.be/4nnXZStUoew?si=REiFfpEkMvG1rtqo";
+const JARRA_PONY_URL = "https://www.youtube.com/watch?v=2O4Y108MUcg";

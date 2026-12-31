@@ -235,6 +235,7 @@ function hitTestWorld(wx, wy) {
       }
     }
     for (const hs of CALAVERA_HOTSPOTS) {
+      if (hs.id === "jarra_pony" && state.taken && state.taken.jarra_pony) continue;
       if (wx >= hs.x && wx <= hs.x + hs.w && wy >= hs.y && wy <= hs.y + hs.h) {
         return { ...hs, kind: "object" };
       }

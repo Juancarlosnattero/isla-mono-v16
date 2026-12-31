@@ -106,6 +106,12 @@ function interactWithTarget(target, wx, wy) {
       runSequence([{ who: activeId, text: "La puerta para volver a la bodega de los barriles de grog." }]);
       return;
     }
+    if (id === "jarra_pony") {
+      runSequence([{ who: activeId, text: "Una jarra de la mítica taberna El Pony Pisador" }], () => {
+        if (typeof openJarraPonyMenu === "function") openJarraPonyMenu();
+      });
+      return;
+    }
     if (id === "guardia_fregona") {
       runSequence([{
         who: activeId,
@@ -790,6 +796,11 @@ function interactWithTarget(target, wx, wy) {
         useCupOnGrogTapSequence();
         return;
       }
+      if (usedItem.id === "jarra_pony" && (id === "grifo_grog" || id === "barriles_grog" || id === "barriles_grog_d")) {
+        SFX.nope();
+        runSequence([{ who: activeId, text: "No quiero, es una jarra muy bonita, y no quedaría nada" }]);
+        return;
+      }
       if (usedItem.id === "garfio" && (id === "grifo_grog" || id === "barriles_grog" || id === "barriles_grog_d")) {
         fillHookWithGrogSequence();
         return;
@@ -933,6 +944,17 @@ function interactWithTarget(target, wx, wy) {
     }
     if (id === "volver_bodega") {
       commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => transitionToScene("bodega", "fromCalavera"), true, true);
+      return;
+    }
+    if (id === "jarra_pony") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (state.taken && state.taken.jarra_pony) return;
+        if (!state.taken) state.taken = {};
+        state.taken.jarra_pony = true;
+        SFX.pickup();
+        addItem({ id: "jarra_pony", name: "Jarra «El Pony Pisador»" });
+        runSequence([{ who: activeId, text: "Me guardo esta jarra vacía. ¡Parece de una taberna con mucha historia!" }]);
+      });
       return;
     }
     if (id === "puerta_calavera") {
@@ -1619,10 +1641,23 @@ function handleInventoryClick(item) {
     return;
   }
 
-  // 3. USAR LLAVE, LLAVE CALAVERA, PLUMA, VASO, GARFIO, GARFIO CON GROG, CASSETTE GIGATRON, CINTA TEMAZOS O RON ALMIRANTE (seleccionar para combinar con la escena)
+  // 3. USAR LLAVE, LLAVE CALAVERA, PLUMA, VASO, GARFIO, GARFIO CON GROG, CASSETTE GIGATRON, CINTA TEMAZOS, RON ALMIRANTE O JARRA PONY (seleccionar para combinar con la escena)
+  if (
+    (item.id === "llave" || item.id === "llave_calavera" || item.id === "pluma" || item.id === "vaso" || item.id === "garfio" || item.id === "garfio_grog" || item.id === "radiocassete" || item.id === "cinta_temazos" || item.id === "botella_ron" || item.id === "jarra_pony") &&
+    v === "Usar"
+  ) {
+    SFX.click();
+    state.verbLocked = true;
+    highlightVerbButton("Usar");
+    state.selectedItem = { id: item.id, name: item.name };
+    renderInventory();
+    updateStatus("");
+    return;
+  }
+
   if (
     (item.id === "llave" || item.id === "llave_calavera" || item.id === "pluma" || item.id === "vaso" || item.id === "garfio" || item.id === "garfio_grog" || item.id === "radiocassete" || item.id === "cinta_temazos" || item.id === "botella_ron") &&
-    (v === "Usar" || !state.verbLocked)
+    !state.verbLocked
   ) {
     SFX.click();
     state.verbLocked = true;
@@ -1663,6 +1698,17 @@ function handleInventoryClick(item) {
     state.verbLocked = false;
     clearSelectedItem();
     if (typeof openPelotaFutbolMenu === "function") openPelotaFutbolMenu();
+    return;
+  }
+
+  // 4b-ter. MIRAR JARRA «EL PONY PISADOR» -> Easter egg con contador y enlace a YouTube
+  if (item.id === "jarra_pony" && (v === "Mirar" || !state.verbLocked)) {
+    SFX.click();
+    state.verbLocked = false;
+    clearSelectedItem();
+    runSequence([{ who, text: "Una jarra de la mítica taberna El Pony Pisador" }], () => {
+      if (typeof openJarraPonyMenu === "function") openJarraPonyMenu();
+    });
     return;
   }
 
