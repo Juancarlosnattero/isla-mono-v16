@@ -2386,18 +2386,25 @@ function drawBatcuevaFrame(now = performance.now()) {
     const tilt = a.moving ? Math.sin(a.stride * 0.14) * 0.055 : 0;
 
     rctx.save();
-    // Sombra de contacto
+    // Sombra de contacto dinámica
+    const stepShadow = a.moving ? (1 - Math.abs(Math.sin(a.stride * 0.145)) * 0.14) : 1;
     rctx.fillStyle = "rgba(6, 10, 18, 0.48)";
     rctx.beginPath();
-    rctx.ellipse(a.x, a.y - 2, w * 0.30, 8 * sc, 0, 0, Math.PI * 2);
+    rctx.ellipse(a.x, a.y - 2, w * 0.30 * stepShadow, 8 * sc * stepShadow, 0, 0, Math.PI * 2);
     rctx.fill();
 
-    rctx.translate(Math.round(a.x), Math.round(a.y + bob));
-    if (tilt) rctx.rotate(tilt);
-    rctx.scale(a.facing === -1 ? -1 : 1, 1);
-    rctx.imageSmoothingEnabled = true;
-    rctx.imageSmoothingQuality = "high";
-    rctx.drawImage(img, -w * 0.5, -h, w, h);
+    if (state.wearingBatSuits && typeof drawHeroBatSuit === "function") {
+      rctx.translate(Math.round(a.x), Math.round(a.y));
+      rctx.scale(a.facing === -1 ? -1 : 1, 1);
+      drawHeroBatSuit(rctx, a.id, img, h, a.moving, a.stride, t);
+    } else {
+      rctx.translate(Math.round(a.x), Math.round(a.y + bob));
+      if (tilt) rctx.rotate(tilt);
+      rctx.scale(a.facing === -1 ? -1 : 1, 1);
+      rctx.imageSmoothingEnabled = true;
+      rctx.imageSmoothingQuality = "high";
+      rctx.drawImage(img, -w * 0.5, -h, w, h);
+    }
     rctx.restore();
   });
 
@@ -2510,6 +2517,11 @@ function closeBatcuevaScene() {
   if (choice) choice.remove();
   const overlay = document.getElementById("batcueva-overlay");
   if (overlay) overlay.remove();
+  const chapterTag = document.querySelector(".chapter-tag");
+  if (chapterTag && state.scene === "cabin") chapterTag.textContent = "Habitación del Capitán";
+  if (typeof statusLine !== "undefined" && statusLine) {
+    statusLine.innerHTML = `<span class="verb-word">Moverse</span> a...`;
+  }
   document.removeEventListener("keydown", onBatcuevaKeydown);
 }
 
@@ -2528,18 +2540,23 @@ function openBatcuevaScene() {
   batcuevaActors.male   = { id: "male",   x: 720, y: 468, tx: 720, ty: 468, facing: -1, moving: false, stride: 0 };
   batcuevaActors.female = { id: "female", x: 786, y: 472, tx: 786, ty: 472, facing: -1, moving: false, stride: 0 };
 
+  const sceneHost = document.getElementById("scene") || document.body;
   const overlay = document.createElement("div");
   overlay.id = "batcueva-overlay";
-  overlay.style.cssText = "position:fixed;inset:0;background:#05080e;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9990;padding:12px;";
+  overlay.style.cssText = "position:absolute;inset:0;background:#05080e;z-index:120;overflow:hidden;";
   overlay.innerHTML = `
-    <div style="position:relative;width:min(960px,96vw);aspect-ratio:16/9;border:2px solid #5c7494;border-radius:10px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,0.9);background:#000;">
-      <canvas id="batcueva-canvas" width="960" height="540" style="width:100%;height:100%;display:block;cursor:pointer;"></canvas>
-      <button id="btn-batcueva-back" type="button" style="position:absolute;top:12px;left:12px;cursor:pointer;background:rgba(12,20,32,0.88);color:#ffe26a;border:1px solid #8aa4c7;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:bold;font-family:Georgia,serif;">↩ Volver al camarote</button>
-      <div id="batcueva-hover-label" style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(8,14,24,0.84);color:#ffe580;padding:5px 14px;border-radius:999px;border:1px solid #6b88ab;font-size:13px;font-family:Georgia,serif;pointer-events:none;opacity:0;transition:opacity 0.14s;"></div>
-    </div>
+    <canvas id="batcueva-canvas" width="960" height="540" style="width:100%;height:100%;display:block;cursor:pointer;"></canvas>
+    <button id="btn-batcueva-back" type="button" class="pan-edge-btn" style="display:inline-flex;top:12px;left:12px;bottom:auto;right:auto;z-index:122;">◂ Camarote</button>
+    <div id="batcueva-hover-label" style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(8,14,24,0.84);color:#ffe580;padding:5px 14px;border-radius:999px;border:1px solid #6b88ab;font-size:13px;font-family:Georgia,serif;pointer-events:none;opacity:0;transition:opacity 0.14s;z-index:122;"></div>
   `;
-  document.body.appendChild(overlay);
+  sceneHost.appendChild(overlay);
   document.addEventListener("keydown", onBatcuevaKeydown);
+
+  const chapterTag = document.querySelector(".chapter-tag");
+  if (chapterTag) chapterTag.textContent = "Batcueva Secreta · Perchero de Trajes";
+  if (typeof statusLine !== "undefined" && statusLine) {
+    statusLine.innerHTML = `<span class="verb-word">${state.currentVerb || "Moverse"}</span> a...`;
+  }
 
   const canvas = overlay.querySelector("#batcueva-canvas");
   const backBtn = overlay.querySelector("#btn-batcueva-back");
@@ -2565,15 +2582,22 @@ function openBatcuevaScene() {
   canvas.addEventListener("mousemove", (e) => {
     const pt = canvasCoords(e);
     const hs = findHotspot(pt.x, pt.y);
+    const label = hs
+      ? (hs.id === "perchero_trajes" && state.wearingBatSuits ? "Perchero (trajes de pirata)" : hs.name)
+      : "";
     if (hoverLbl) {
       if (hs) {
-        hoverLbl.textContent = hs.id === "perchero_trajes" && state.wearingBatSuits
-          ? "Perchero (trajes de pirata)"
-          : hs.name;
+        hoverLbl.textContent = label;
         hoverLbl.style.opacity = "1";
       } else {
         hoverLbl.style.opacity = "0";
       }
+    }
+    if (typeof statusLine !== "undefined" && statusLine) {
+      const verb = state.currentVerb || "Moverse";
+      statusLine.innerHTML = hs
+        ? `<span class="verb-word">${verb}</span> ${label}`
+        : `<span class="verb-word">${verb}</span> a...`;
     }
   });
 
@@ -2581,11 +2605,14 @@ function openBatcuevaScene() {
     e.stopPropagation();
     const pt = canvasCoords(e);
     const hs = findHotspot(pt.x, pt.y);
+    const verb = state.verbLocked ? (state.currentVerb || "Moverse") : "Moverse";
     if (hs) {
       const dest = clampBatcuevaTarget(hs.walkTo.x, hs.walkTo.y);
       batcuevaActors.male.tx = dest.x;
       batcuevaActors.male.ty = dest.y;
       batcuevaPendingCb = () => {
+        if (typeof clearSelectedItem === "function") clearSelectedItem();
+        state.verbLocked = false;
         if (hs.id === "salir_batcueva") {
           SFX.click();
           closeBatcuevaScene();
@@ -2597,7 +2624,12 @@ function openBatcuevaScene() {
           openBatcuevaRackChoiceModal();
         } else if (hs.id === "batordenador") {
           SFX.pickup();
-          showBatcuevaSpeech("¡El Batordenador pirata! Marca: «Alerta máxima: exceso de grog en el Caribe».", 3600);
+          showBatcuevaSpeech(
+            verb === "Mirar"
+              ? "¡El Batordenador pirata! Marca: «Alerta máxima: exceso de grog en el Caribe»."
+              : "¡Piiip! El Batordenador no deja tocar nada sin el permiso del Capitán Murciélago.",
+            3600
+          );
         }
       };
       return;
