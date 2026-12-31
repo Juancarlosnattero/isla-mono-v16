@@ -125,6 +125,8 @@ const EXTRA_ASSETS = {
   duelFemaleCesar: "./assets/images/duels/duel_female_cesar.jpg",
   cuadroCinturon: "./assets/images/closeups/cuadro_cinturon.jpg",
   camaraLechuck: "./assets/images/scenes/camara_lechuck.jpg?v=16.37",
+  camaraLechuckOpen: "./assets/images/scenes/camara_lechuck_open.jpg?v=16.38",
+  calaveraOpen: "./assets/images/scenes/calavera_open.jpg?v=16.41",
   pacoIdle: "./assets/images/sprites/paco_idle.png",
   cesarIdle: "./assets/images/sprites/cesar_idle.png",
   pirartiIdle: "./assets/images/sprites/pirarti_idle.png",
@@ -138,6 +140,8 @@ const EXTRA_ASSETS = {
   camaraTronoLechuckEmpty: "./assets/images/scenes/camara_trono_lechuck_empty.jpg",
   lechuckSeated: "./assets/images/sprites/lechuck_seated.png",
   lechuckStanding: "./assets/images/sprites/lechuck_standing.png",
+  mesillaRon: "./assets/images/sprites/mesilla_ron.png",
+  botellaRon: "./assets/images/sprites/botella_ron.png",
 };
 
 const images = {};

@@ -2496,46 +2496,140 @@ function drawBodegaProps() {
     ctx.fill();
   });
 
-  // === BARRIL DE GROG CON GRIFO DE LATÓN INTERACTIVO (x=366, y=332) ===
+  // === BARRIL DE GROG CON GRIFO DE LATÓN DETALLADO (x=366, y=330) ===
   const tapX = 366;
   const tapY = 330;
-  // Placa metálica del grifo en el frente del barril
-  ctx.fillStyle = "#4d3015";
-  ctx.fillRect(tapX - 8, tapY - 8, 18, 18);
-  ctx.fillStyle = "#c99632";
-  ctx.fillRect(tapX - 6, tapY - 6, 14, 14);
-  ctx.fillStyle = "#ffe074";
-  ctx.fillRect(tapX - 4, tapY - 4, 5, 4);
-  // Caño saliente del grifo
-  ctx.fillStyle = "#b88224";
-  ctx.fillRect(tapX + 4, tapY - 3, 18, 7);
-  ctx.fillStyle = "#f2c652";
-  ctx.fillRect(tapX + 6, tapY - 2, 14, 3);
-  // Boquilla hacia abajo
-  ctx.fillStyle = "#946518";
-  ctx.fillRect(tapX + 16, tapY + 2, 6, 9);
-  ctx.strokeStyle = "#24140a";
+  ctx.save();
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+
+  // Sombra de contacto del conjunto sobre la madera del barril
+  ctx.fillStyle = "rgba(18, 9, 4, 0.52)";
+  ctx.beginPath();
+  ctx.ellipse(tapX + 1, tapY + 2, 13, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Placa circular de bronce remachada al frente del barril
+  const plateGrad = ctx.createRadialGradient(tapX - 3, tapY - 3, 2, tapX, tapY, 12);
+  plateGrad.addColorStop(0, "#ffe184");
+  plateGrad.addColorStop(0.45, "#c98e2c");
+  plateGrad.addColorStop(0.85, "#6b4312");
+  plateGrad.addColorStop(1, "#382008");
+  ctx.fillStyle = plateGrad;
+  ctx.strokeStyle = "#1d0f05";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(tapX, tapY, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // 4 remaches de latón en la brida
+  ctx.fillStyle = "#ffe596";
+  [
+    [tapX - 6.5, tapY - 6.5],
+    [tapX + 6.5, tapY - 6.5],
+    [tapX - 6.5, tapY + 6.5],
+    [tapX + 6.5, tapY + 6.5]
+  ].forEach(([rx, ry]) => {
+    ctx.beginPath();
+    ctx.arc(rx, ry, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Cuello y caño curvo de latón bruñido
+  const pipeGrad = ctx.createLinearGradient(tapX + 2, tapY - 6, tapX + 2, tapY + 12);
+  pipeGrad.addColorStop(0, "#ffe48f");
+  pipeGrad.addColorStop(0.35, "#d89c36");
+  pipeGrad.addColorStop(0.75, "#8a5a18");
+  pipeGrad.addColorStop(1, "#4a2c0a");
+  ctx.fillStyle = pipeGrad;
+  ctx.strokeStyle = "#1d0f05";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(tapX + 2, tapY - 5);
+  ctx.lineTo(tapX + 18, tapY - 5);
+  ctx.quadraticCurveTo(tapX + 26, tapY - 5, tapX + 26, tapY + 4);
+  ctx.lineTo(tapX + 26, tapY + 11);
+  ctx.lineTo(tapX + 18, tapY + 11);
+  ctx.lineTo(tapX + 18, tapY + 5);
+  ctx.quadraticCurveTo(tapX + 18, tapY + 3, tapX + 15, tapY + 3);
+  ctx.lineTo(tapX + 2, tapY + 3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Reflejo metálico superior en el caño
+  ctx.strokeStyle = "rgba(255, 248, 210, 0.72)";
   ctx.lineWidth = 1.6;
-  ctx.strokeRect(tapX + 4, tapY - 3, 18, 7);
-  // Llave/maneta superior del grifo (vertical si cerrado, girada si abierto)
-  ctx.fillStyle = "#ffe066";
+  ctx.beginPath();
+  ctx.moveTo(tapX + 5, tapY - 2.6);
+  ctx.lineTo(tapX + 17, tapY - 2.6);
+  ctx.quadraticCurveTo(tapX + 21.5, tapY - 2.6, tapX + 22, tapY + 1.5);
+  ctx.stroke();
+
+  // Reborde acampanado de la boquilla
+  ctx.fillStyle = "#b87f24";
+  ctx.strokeStyle = "#1d0f05";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.roundRect(tapX + 16.5, tapY + 9.5, 11, 4, 1.5);
+  ctx.fill();
+  ctx.stroke();
+
+  // Eje y válvula superior de latón (cerrada: vertical / abierta: girada horizontal)
+  const valveX = tapX + 13;
+  const valveY = tapY - 5;
+  ctx.fillStyle = "#9c6b1c";
+  ctx.fillRect(valveX - 2.5, valveY - 4, 5, 5);
+  ctx.strokeRect(valveX - 2.5, valveY - 4, 5, 5);
+
+  const handleGrad = ctx.createLinearGradient(valveX - 8, valveY - 14, valveX + 8, valveY - 4);
+  handleGrad.addColorStop(0, "#fff0a6");
+  handleGrad.addColorStop(0.5, "#dfb040");
+  handleGrad.addColorStop(1, "#7d5114");
+  ctx.fillStyle = handleGrad;
+  ctx.strokeStyle = "#1d0f05";
+  ctx.lineWidth = 1.6;
   if (state.grogTapOpen) {
-    ctx.fillRect(tapX + 10, tapY - 9, 14, 5);
-    ctx.strokeRect(tapX + 10, tapY - 9, 14, 5);
+    ctx.beginPath();
+    ctx.roundRect(valveX - 10, valveY - 10, 20, 5.5, 2.5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#fff6cf";
+    ctx.beginPath();
+    ctx.arc(valveX, valveY - 7.2, 2.2, 0, Math.PI * 2);
+    ctx.fill();
   } else {
-    ctx.fillRect(tapX + 11, tapY - 14, 5, 11);
-    ctx.strokeRect(tapX + 11, tapY - 14, 5, 11);
-    // Sutil brillo dorado para que el jugador note el grifo
-    if (Math.sin(tick * 0.1) > 0.72) {
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(tapX + 12, tapY - 13, 3, 3);
+    ctx.beginPath();
+    ctx.roundRect(valveX - 3.2, valveY - 16, 6.4, 12.5, 2.5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(valveX - 7.5, valveY - 18, 15, 4.5, 2);
+    ctx.fill();
+    ctx.stroke();
+    // Gota brillante de grog asomando por la boquilla cuando está cerrado
+    const dripPhase = (tick * 0.045) % 1;
+    const dripSize = 1.6 + Math.sin(dripPhase * Math.PI) * 1.1;
+    ctx.fillStyle = "#7dff57";
+    ctx.beginPath();
+    ctx.arc(tapX + 22, tapY + 14.5 + dripPhase * 1.4, dripSize, 0, Math.PI * 2);
+    ctx.fill();
+    // Destello dorado sutil en la maneta para invitar a interactuar
+    const glint = 0.55 + Math.sin(tick * 0.12) * 0.45;
+    if (glint > 0.7) {
+      ctx.fillStyle = `rgba(255, 255, 235, ${((glint - 0.7) / 0.3).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(valveX - 3, valveY - 16, 2.6, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
+  ctx.restore();
 
   // Si el grifo está abierto: chorro corrosivo de grog verde neón fundiendo la madera del suelo
   if (state.grogTapOpen) {
-    const nozzleX = tapX + 19;
-    const nozzleY = tapY + 11;
+    const nozzleX = tapX + 22;
+    const nozzleY = tapY + 13;
     const floorY = 408;
 
     // Halo verde radiactivo alrededor del charco corrosivo
@@ -2562,12 +2656,32 @@ function drawBodegaProps() {
     ctx.ellipse(nozzleX - 3 + Math.sin(tick * 0.2) * 3, floorY, 9, 3, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Chorro continuo burbujeante de grog verde brillante cayendo del grifo
-    const wobble = Math.sin(tick * 0.45) * 1.2;
-    ctx.fillStyle = "#25c935";
-    ctx.fillRect(Math.round(nozzleX - 3 + wobble * 0.4), nozzleY, 6, floorY - nozzleY);
-    ctx.fillStyle = "#8dff66";
-    ctx.fillRect(Math.round(nozzleX - 1 + wobble * 0.6), nozzleY, 2, floorY - nozzleY);
+    // Chorro continuo ondulante de grog verde brillante con reflejo interno
+    const wobble = Math.sin(tick * 0.45) * 1.4;
+    const stGrad = ctx.createLinearGradient(nozzleX - 4, nozzleY, nozzleX + 4, nozzleY);
+    stGrad.addColorStop(0, "#1ca82b");
+    stGrad.addColorStop(0.45, "#6dff4d");
+    stGrad.addColorStop(0.65, "#d8ffaa");
+    stGrad.addColorStop(1, "#1e9e2e");
+    ctx.fillStyle = stGrad;
+    ctx.beginPath();
+    ctx.moveTo(nozzleX - 3.6, nozzleY);
+    ctx.quadraticCurveTo(nozzleX - 4.2 + wobble, (nozzleY + floorY) * 0.5, nozzleX - 3, floorY);
+    ctx.lineTo(nozzleX + 3, floorY);
+    ctx.quadraticCurveTo(nozzleX + 4.2 + wobble, (nozzleY + floorY) * 0.5, nozzleX + 3.6, nozzleY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Corona de salpicaduras al impactar en el charco
+    ctx.fillStyle = "#b8ff85";
+    for (let s = 0; s < 4; s++) {
+      const sp = (tick * 0.22 + s * 1.57) % (Math.PI * 2);
+      const sx = nozzleX + Math.cos(sp) * (7 + (s % 2) * 4);
+      const sy = floorY - Math.abs(Math.sin(sp)) * 7;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Si el vaso de las Fiestas de Gràcia se está desintegrando ahora mismo
     if (cupMeltAnimTimer > 0) {
@@ -2658,29 +2772,21 @@ function drawCalaveraProps() {
     ctx.fill();
   });
 
-  // 2. Si la Puerta de la Calavera ya está abierta con la llave de Paco: portal luminoso y misterioso
+  // 2. Si la Puerta de la Calavera está abierta: el fondo calavera_open.jpg muestra el interior real y aquí añadimos motas cálidas de luz
   if (state.skullDoorOpen) {
-    const openGrad = ctx.createRadialGradient(802, 272, 10, 802, 272, 92);
-    openGrad.addColorStop(0, "rgba(255, 246, 175, 0.92)");
-    openGrad.addColorStop(0.5, "rgba(255, 186, 62, 0.58)");
-    openGrad.addColorStop(1, "rgba(22, 10, 6, 0.94)");
-    ctx.fillStyle = "#160a06";
+    const spillGrad = ctx.createRadialGradient(824, 286, 8, 824, 300, 86);
+    spillGrad.addColorStop(0, "rgba(255, 224, 140, 0.14)");
+    spillGrad.addColorStop(1, "rgba(255, 190, 90, 0)");
+    ctx.fillStyle = spillGrad;
     ctx.beginPath();
-    ctx.moveTo(748, 356);
-    ctx.lineTo(748, 224);
-    ctx.quadraticCurveTo(800, 172, 856, 224);
-    ctx.lineTo(856, 356);
-    ctx.closePath();
+    ctx.arc(824, 294, 86, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = openGrad;
-    ctx.fill();
-    // Destellos dorados escapando del pasadizo secreto
-    for (let i = 0; i < 6; i++) {
-      const sx = 762 + ((i * 19 + tick * 0.6) % 78);
-      const sy = 342 - ((i * 27 + tick * 0.9) % 132);
-      const sa = 0.35 + 0.45 * Math.sin(tick * 0.1 + i * 1.4);
-      ctx.fillStyle = `rgba(255, 248, 182, ${sa.toFixed(2)})`;
-      ctx.fillRect(Math.round(sx), Math.round(sy), 3, 3);
+    for (let i = 0; i < 4; i++) {
+      const sx = 796 + ((i * 19 + tick * 0.45) % 62);
+      const sy = 338 - ((i * 25 + tick * 0.65) % 108);
+      const sa = 0.25 + 0.3 * Math.sin(tick * 0.08 + i * 1.6);
+      ctx.fillStyle = `rgba(255, 242, 185, ${sa.toFixed(2)})`;
+      ctx.fillRect(Math.round(sx), Math.round(sy), 2, 2);
     }
   } else if (state.guardMopping && hasItem("llave_calavera")) {
     // Sutil brillo dorado en la cerradura de la calavera cuando el paso está libre y tenemos la llave de Paco
@@ -3435,8 +3541,10 @@ function gameLoop(now) {
     drawBodegaProps();
   } else if (state.scene === "calavera") {
     // === ESCENARIO: PASILLO DE LA PUERTA DE LA CALAVERA ===
-    if (images.calavera && images.calavera.complete && images.calavera.naturalWidth > 0) {
-      ctx.drawImage(images.calavera, 0, 0, VIEW_W, H);
+    const useOpenSkull = state.skullDoorOpen && images.calaveraOpen && images.calaveraOpen.complete && images.calaveraOpen.naturalWidth > 0;
+    const calBg = useOpenSkull ? images.calaveraOpen : images.calavera;
+    if (calBg && calBg.complete && calBg.naturalWidth > 0) {
+      ctx.drawImage(calBg, 0, 0, VIEW_W, H);
     }
     drawCalaveraProps();
   } else {

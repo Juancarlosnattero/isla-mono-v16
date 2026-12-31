@@ -270,12 +270,12 @@ const LECHUCK_ROOM_OBSTACLES = [
 
 // Objetos visibles dentro del armario abierto (se recogen uno a uno)
 const LECHUCK_WARDROBE_ITEMS = [
-  { id: "boina",              name: "Boina",                       x: 274, y: 186, w: 46, h: 42 },
-  { id: "cinta_temazos",      name: "Cinta Temazos piratas",       x: 326, y: 186, w: 48, h: 42 },
-  { id: "camara_fotos",       name: "Cámara de fotos de juguete",  x: 380, y: 186, w: 44, h: 42 },
-  { id: "abrelatas_garfios",  name: "Abrelatas para garfios",      x: 274, y: 246, w: 46, h: 44 },
-  { id: "sazonador_lechugas", name: "Sazonador para lechugas",     x: 326, y: 246, w: 46, h: 44 },
-  { id: "birrete_estudiante", name: "Birrete de estudiante",       x: 378, y: 246, w: 48, h: 44 }
+  { id: "boina",              name: "Boina",                       x: 274, y: 196, w: 46, h: 42 },
+  { id: "cinta_temazos",      name: "Cinta Temazos piratas",       x: 325, y: 196, w: 46, h: 42 },
+  { id: "camara_fotos",       name: "Cámara de fotos de juguete",  x: 375, y: 196, w: 44, h: 42 },
+  { id: "abrelatas_garfios",  name: "Abrelatas para garfios",      x: 274, y: 252, w: 46, h: 42 },
+  { id: "sazonador_lechugas", name: "Sazonador para lechugas",     x: 325, y: 252, w: 46, h: 42 },
+  { id: "birrete_estudiante", name: "Birrete de estudiante",       x: 374, y: 252, w: 46, h: 42 }
 ];
 
 // Hotspots y obstáculos de muebles en el Camarote del Capitán LeChuck (0..960)

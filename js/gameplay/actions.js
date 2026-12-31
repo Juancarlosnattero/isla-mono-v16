@@ -981,7 +981,8 @@ function drawLechuckRoom(now = 0) {
   const t = now * 0.001;
   ensureLechuckRoomFlags();
 
-  const bg = images.camaraLechuck;
+  const useOpenBg = state.lechuckWardrobeOpen && images.camaraLechuckOpen && images.camaraLechuckOpen.complete && images.camaraLechuckOpen.naturalWidth > 0;
+  const bg = useOpenBg ? images.camaraLechuckOpen : images.camaraLechuck;
   if (bg && bg.complete && bg.naturalWidth > 0) {
     rctx.imageSmoothingEnabled = true;
     rctx.imageSmoothingQuality = "high";
@@ -991,7 +992,7 @@ function drawLechuckRoom(now = 0) {
     rctx.fillRect(0, 0, 960, 540);
   }
 
-  // Parpadeo cálido sutil en el farol de pared y la vela de la mesa
+  // Parpadeo cálido sutil en el farol de pared
   const flick = 0.85 + Math.sin(t * 7.2) * 0.12;
   const lg = rctx.createRadialGradient(686, 198, 4, 686, 198, 92);
   lg.addColorStop(0, `rgba(255, 212, 112, ${(0.24 * flick).toFixed(2)})`);
@@ -999,109 +1000,59 @@ function drawLechuckRoom(now = 0) {
   rctx.fillStyle = lg;
   rctx.fillRect(594, 106, 184, 184);
 
-  const cg = rctx.createRadialGradient(514, 344, 3, 514, 344, 72);
-  cg.addColorStop(0, `rgba(255, 224, 130, ${(0.28 * flick).toFixed(2)})`);
-  cg.addColorStop(1, "rgba(255, 160, 40, 0)");
-  rctx.fillStyle = cg;
-  rctx.fillRect(442, 272, 144, 144);
-
-  // Mesilla de madera junto al armario con la botella de Ron Almirante
+  // Mesilla de madera tallada HD junto al armario con la botella de Ron Almirante HD
   {
-    const tx = 456, ty = 354, tw = 56, th = 58;
+    const tx = 444, ty = 342, tw = 74, th = 76;
     rctx.save();
-    // Sombra en el suelo
-    rctx.fillStyle = "rgba(16, 8, 3, 0.45)";
+    // Sombra suave en el suelo
+    rctx.fillStyle = "rgba(16, 8, 3, 0.48)";
     rctx.beginPath();
-    rctx.ellipse(tx + tw * 0.5, ty + th + 2, 33, 8, 0, 0, Math.PI * 2);
+    rctx.ellipse(tx + tw * 0.5, ty + th - 2, 42, 9.5, 0, 0, Math.PI * 2);
     rctx.fill();
-    // Patas torneadas traseras y delanteras
-    rctx.fillStyle = "#3d2210";
-    rctx.strokeStyle = "#1a0c04";
-    rctx.lineWidth = 1.6;
-    [tx + 6, tx + tw - 13].forEach((lx) => {
-      rctx.fillRect(lx, ty + 8, 7, th - 6);
-      rctx.strokeRect(lx, ty + 8, 7, th - 6);
-    });
-    // Balda inferior
-    rctx.fillStyle = "#5c3419";
-    rctx.fillRect(tx + 5, ty + th - 18, tw - 10, 6);
-    rctx.strokeRect(tx + 5, ty + th - 18, tw - 10, 6);
-    // Cajón superior con tirador de latón
-    const drGrad = rctx.createLinearGradient(tx, ty + 6, tx, ty + 24);
-    drGrad.addColorStop(0, "#7a4722");
-    drGrad.addColorStop(1, "#4f2c14");
-    rctx.fillStyle = drGrad;
-    rctx.fillRect(tx + 4, ty + 6, tw - 8, 18);
-    rctx.strokeRect(tx + 4, ty + 6, tw - 8, 18);
-    rctx.fillStyle = "#e8bc4b";
-    rctx.beginPath();
-    rctx.arc(tx + tw * 0.5, ty + 15, 2.8, 0, Math.PI * 2);
-    rctx.fill();
-    // Tablero biselado
-    const topGrad = rctx.createLinearGradient(tx, ty - 4, tx, ty + 8);
-    topGrad.addColorStop(0, "#a86c3a");
-    topGrad.addColorStop(1, "#6b3e1d");
-    rctx.fillStyle = topGrad;
-    rctx.beginPath();
-    rctx.roundRect(tx - 3, ty - 3, tw + 6, 11, 2);
-    rctx.fill();
-    rctx.stroke();
 
-    // Botella de Ron Almirante (solo visible mientras no se haya cogido)
+    if (images.mesillaRon && images.mesillaRon.complete && images.mesillaRon.naturalWidth > 0) {
+      rctx.imageSmoothingEnabled = true;
+      rctx.imageSmoothingQuality = "high";
+      rctx.drawImage(images.mesillaRon, tx, ty, tw, th);
+    }
+
+    // Botella de Ron Almirante HD sobre la mesilla (solo visible mientras no se haya cogido)
     if (!state.taken.botella_ron) {
       const bx = tx + tw * 0.5;
-      const by = ty - 2;
-      // Sombra de la botella sobre la mesilla
-      rctx.fillStyle = "rgba(18, 8, 3, 0.42)";
+      const by = ty + 14;
+      const bh = 52;
+      const bw = 24;
+      // Sombra de contacto sobre la madera
+      rctx.fillStyle = "rgba(16, 7, 2, 0.45)";
       rctx.beginPath();
-      rctx.ellipse(bx + 1, by, 10, 3, 0, 0, Math.PI * 2);
+      rctx.ellipse(bx + 1, by, 12, 3.6, 0, 0, Math.PI * 2);
       rctx.fill();
-      // Cuerpo de cristal verde esmeralda oscuro
-      const bGrad = rctx.createLinearGradient(bx - 9, by - 36, bx + 9, by);
-      bGrad.addColorStop(0, "#154724");
-      bGrad.addColorStop(0.45, "#2b8a47");
-      bGrad.addColorStop(1, "#0f2e18");
-      rctx.fillStyle = bGrad;
-      rctx.strokeStyle = "#0a1f10";
-      rctx.lineWidth = 1.6;
+
+      if (images.botellaRon && images.botellaRon.complete && images.botellaRon.naturalWidth > 0) {
+        rctx.imageSmoothingEnabled = true;
+        rctx.imageSmoothingQuality = "high";
+        rctx.drawImage(images.botellaRon, bx - bw * 0.5, by - bh, bw, bh);
+      }
+
+      // Destello suave animado sobre el cristal esmeralda
+      const sh = 0.25 + Math.sin(t * 2.6) * 0.14;
+      const glow = rctx.createRadialGradient(bx - 4, by - bh * 0.55, 1, bx - 4, by - bh * 0.55, 16);
+      glow.addColorStop(0, `rgba(190, 255, 205, ${sh.toFixed(2)})`);
+      glow.addColorStop(1, "rgba(150, 255, 180, 0)");
+      rctx.fillStyle = glow;
       rctx.beginPath();
-      rctx.moveTo(bx - 4, by - 34);
-      rctx.lineTo(bx + 4, by - 34);
-      rctx.lineTo(bx + 4, by - 25);
-      rctx.lineTo(bx + 9.5, by - 17);
-      rctx.lineTo(bx + 9.5, by - 2);
-      rctx.quadraticCurveTo(bx, by + 1.5, bx - 9.5, by - 2);
-      rctx.lineTo(bx - 9.5, by - 17);
-      rctx.lineTo(bx - 4, by - 25);
-      rctx.closePath();
+      rctx.arc(bx - 4, by - bh * 0.55, 16, 0, Math.PI * 2);
       rctx.fill();
-      rctx.stroke();
-      // Lacre rojo en el cuello y corcho
-      rctx.fillStyle = "#b81d24";
-      rctx.fillRect(bx - 4.5, by - 34, 9, 4.5);
-      rctx.fillStyle = "#c98e4b";
-      rctx.fillRect(bx - 3.5, by - 39, 7, 5);
-      rctx.strokeRect(bx - 3.5, by - 39, 7, 5);
-      // Etiqueta crema con "R"
-      rctx.fillStyle = "#f5e7c4";
-      rctx.fillRect(bx - 7.5, by - 14.5, 15, 9.5);
-      rctx.strokeStyle = "#5c401b";
-      rctx.lineWidth = 1;
-      rctx.strokeRect(bx - 7.5, by - 14.5, 15, 9.5);
-      rctx.fillStyle = "#b81d24";
-      rctx.font = "bold 7.5px serif";
-      rctx.textAlign = "center";
-      rctx.fillText("R", bx, by - 7.3);
-      // Brillo especular animado sobre el cristal
-      const sh = 0.55 + Math.sin(t * 2.5) * 0.2;
-      rctx.fillStyle = `rgba(180, 255, 200, ${sh.toFixed(2)})`;
-      rctx.fillRect(bx - 6.5, by - 17, 2.2, 11);
-      rctx.fillRect(bx - 2.6, by - 30, 1.4, 6);
     }
     rctx.restore();
   }
 
-  // Actualizar y dibujar personajes dentro de la cámara de LeChuck
+  // Objetos visibles dentro del armario abierto (SIEMPRE detrás de los personajes)
+  if (state.lechuckWardrobeOpen) {
+    drawOpenLechuckWardrobe(rctx, t);
+  }
+
+  // Actualizar y dibujar personajes dentro de la cámara de LeChuck (por delante del armario)
   updateLechuckRoomActors(now);
   drawLechuckRoomActors(rctx, t);
 
@@ -1123,11 +1074,6 @@ function drawLechuckRoom(now = 0) {
     rctx.imageSmoothingQuality = "high";
     rctx.drawImage(images.swordMaster, -smW * 0.5, -smH, smW, smH);
     rctx.restore();
-  }
-
-  // Armario grande ABIERTO con gráficos detallados y objetos visibles en las baldas
-  if (state.lechuckWardrobeOpen) {
-    drawOpenLechuckWardrobe(rctx, t);
   }
 
   // Resaltado de objetos interactivos únicamente cuando se activa "Pistas"
@@ -1157,134 +1103,14 @@ function drawOpenLechuckWardrobe(rctx, t) {
   rctx.lineJoin = "round";
   rctx.lineCap = "round";
 
-  // 1. Interior oscuro y profundo del armario (madera de caoba machihembrada)
-  const ix = 266, iy = 166, iw = 162, ih = 186;
-  const intGrad = rctx.createLinearGradient(ix, iy, ix + iw, iy + ih);
-  intGrad.addColorStop(0, "#241106");
-  intGrad.addColorStop(0.5, "#361b0b");
-  intGrad.addColorStop(1, "#190a03");
-  rctx.fillStyle = intGrad;
-  rctx.fillRect(ix, iy, iw, ih);
-
-  // Listones verticales del fondo del armario
-  rctx.strokeStyle = "rgba(14, 5, 1, 0.55)";
-  rctx.lineWidth = 1.6;
-  for (let px = ix + 18; px < ix + iw; px += 18) {
-    rctx.beginPath();
-    rctx.moveTo(px, iy);
-    rctx.lineTo(px, iy + ih);
-    rctx.stroke();
-  }
-
-  // Luz cálida ambiental entrando desde arriba en el interior
-  const wg = rctx.createRadialGradient(ix + iw * 0.5, iy + 36, 12, ix + iw * 0.5, iy + 90, 120);
-  wg.addColorStop(0, "rgba(255, 224, 152, 0.22)");
+  // Luz cálida ambiental muy sutil sobre las baldas del armario HD abierto (camara_lechuck_open.jpg)
+  const wg = rctx.createRadialGradient(346, 232, 10, 346, 250, 105);
+  wg.addColorStop(0, "rgba(255, 226, 152, 0.16)");
   wg.addColorStop(1, "rgba(255, 190, 90, 0)");
   rctx.fillStyle = wg;
-  rctx.fillRect(ix, iy, iw, ih);
+  rctx.fillRect(262, 178, 168, 165);
 
-  // Sombra interior superior y lateral para dar gran profundidad 3D
-  rctx.fillStyle = "rgba(8, 3, 1, 0.45)";
-  rctx.fillRect(ix, iy, iw, 12);
-  rctx.fillRect(ix, iy, 8, ih);
-  rctx.fillRect(ix + iw - 8, iy, 8, ih);
-
-  // 2. Baldas de madera maciza con bisel iluminado y sombra proyectada
-  [228, 290, 344].forEach((sy) => {
-    rctx.fillStyle = "rgba(8, 3, 1, 0.48)";
-    rctx.fillRect(ix + 2, sy + 7, iw - 4, 8);
-    const sg = rctx.createLinearGradient(ix, sy, ix, sy + 8);
-    sg.addColorStop(0, "#9e5c2c");
-    sg.addColorStop(0.55, "#6b3b18");
-    sg.addColorStop(1, "#3b1d09");
-    rctx.fillStyle = sg;
-    rctx.strokeStyle = "#180a03";
-    rctx.lineWidth = 1.5;
-    rctx.fillRect(ix + 1, sy, iw - 2, 8);
-    rctx.strokeRect(ix + 1, sy, iw - 2, 8);
-  });
-
-  // Marco interior moldurado del armario
-  rctx.strokeStyle = "#1d0d05";
-  rctx.lineWidth = 3.2;
-  rctx.strokeRect(ix, iy, iw, ih);
-
-  // 3. Puerta IZQUIERDA abierta en perspectiva hacia afuera
-  const drawDoorPanel = (isRight) => {
-    const hx = isRight ? ix + iw : ix;
-    const ox = isRight ? ix + iw + 54 : ix - 54;
-    const g = rctx.createLinearGradient(hx, iy, ox, iy);
-    g.addColorStop(0, isRight ? "#5e3315" : "#4a270e");
-    g.addColorStop(0.45, "#874e24");
-    g.addColorStop(1, "#5c3012");
-
-    // Sombra proyectada por la puerta abierta
-    rctx.fillStyle = "rgba(10, 4, 1, 0.42)";
-    rctx.beginPath();
-    rctx.moveTo(hx, iy + ih);
-    rctx.lineTo(ox, iy + ih + 18);
-    rctx.lineTo(ox + (isRight ? 10 : -10), iy + ih + 22);
-    rctx.lineTo(hx, iy + ih + 8);
-    rctx.closePath();
-    rctx.fill();
-
-    rctx.fillStyle = g;
-    rctx.strokeStyle = "#1b0c04";
-    rctx.lineWidth = 2.4;
-    rctx.beginPath();
-    rctx.moveTo(hx, iy - 2);
-    rctx.lineTo(ox, iy - 12);
-    rctx.lineTo(ox, iy + ih + 12);
-    rctx.lineTo(hx, iy + ih + 2);
-    rctx.closePath();
-    rctx.fill();
-    rctx.stroke();
-
-    // Cuarterón tallado interior (superior e inferior)
-    const drawRecessed = (yTop, yBot) => {
-      const m = 0.16;
-      const p1x = hx + (ox - hx) * m;
-      const p2x = hx + (ox - hx) * (1 - m);
-      rctx.fillStyle = "rgba(42, 20, 7, 0.36)";
-      rctx.strokeStyle = "rgba(198, 134, 72, 0.45)";
-      rctx.lineWidth = 1.4;
-      rctx.beginPath();
-      rctx.moveTo(p1x, iy + yTop);
-      rctx.lineTo(p2x, iy + yTop - 6);
-      rctx.lineTo(p2x, iy + yBot + 6);
-      rctx.lineTo(p1x, iy + yBot);
-      rctx.closePath();
-      rctx.fill();
-      rctx.stroke();
-    };
-    drawRecessed(18, 86);
-    drawRecessed(104, 168);
-
-    // Bisagras de hierro forjado
-    rctx.fillStyle = "#2b2f36";
-    rctx.strokeStyle = "#0e1014";
-    rctx.lineWidth = 1.2;
-    [28, 146].forEach((hy) => {
-      const bx = isRight ? hx - 2 : hx - 8;
-      rctx.fillRect(bx, iy + hy, 10, 14);
-      rctx.strokeRect(bx, iy + hy, 10, 14);
-    });
-
-    // Tirador de latón dorado
-    const tx = hx + (ox - hx) * 0.80;
-    const ty = iy + ih * 0.50;
-    rctx.fillStyle = "#f2c652";
-    rctx.strokeStyle = "#3d2506";
-    rctx.lineWidth = 1.4;
-    rctx.beginPath();
-    rctx.arc(tx, ty, 4.6, 0, Math.PI * 2);
-    rctx.fill();
-    rctx.stroke();
-  };
-  drawDoorPanel(false);
-  drawDoorPanel(true);
-
-  // 4. Objetos visibles dentro de las baldas del armario (desaparecen al cogerlos)
+  // Objetos visibles dentro de las baldas del armario (desaparecen al cogerlos)
   const items = typeof LECHUCK_WARDROBE_ITEMS !== "undefined" ? LECHUCK_WARDROBE_ITEMS : [];
   items.forEach((it, idx) => {
     if (state.taken[it.id] || hasItem(it.id)) return;
