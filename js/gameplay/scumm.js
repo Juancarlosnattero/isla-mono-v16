@@ -1196,7 +1196,7 @@ function applySmartHoverVerb(hit) {
   }
   if (hit && (hit.kind === "person" || hit.id === "loro")) {
     highlightVerbButton(state.activeId === "female" ? "Insultar" : "Hablar");
-  } else if (hit && (hit.id === "barril" || hit.id === "grifo_grog" || hit.id === "puerta_bodega" || hit.id === "volver_bodega" || hit.id === "puerta_calavera")) {
+  } else if (hit && (hit.id === "barril" || hit.id === "grifo_grog" || hit.id === "puerta_bodega" || hit.id === "volver_bodega" || hit.id === "puerta_calavera" || hit.id === "puerta_batcueva")) {
     highlightVerbButton("Abrir");
   } else if (hit && hit.id === "cofre" && !state.chestOpened && hasItem("llave")) {
     highlightVerbButton("Abrir");
