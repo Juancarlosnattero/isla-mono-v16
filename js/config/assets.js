@@ -96,7 +96,7 @@ const EXTRA_ASSETS = {
   femaleCloseup: "./assets/images/closeups/female_closeup.jpg",
   maleCloseup: "./assets/images/closeups/male_closeup.jpg",
   parrotSheet: "./assets/images/sprites/parrot_sheet.png",
-  cabin: "./assets/images/scenes/cabin.jpg?v=16.36",
+  cabin: "./assets/images/scenes/cabin.jpg?v=16.61",
   spyFemaleBg: "./assets/images/closeups/spy_female_bg.jpg",
   spyFemaleHand: "./assets/images/sprites/spy_female_hand.png",
   spyMale: "./assets/images/closeups/spy_male.jpg",
