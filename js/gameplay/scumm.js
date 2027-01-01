@@ -115,16 +115,25 @@ function performPacoDance() {
   runSequence([{ who: "paco", text: move.label, duration: 2600 }]);
 }
 
+let pacoScareIdx = 0;
 function performPacoScare(targetObj = null) {
   if (!isPacoActive()) return;
   const p = ensurePacoChar();
   const near = targetObj || findNearestThingForPaco();
+  const styles = [
+    { id: "jump",   line: `¡AAAAHH! ¡He pegado un brinco de tres metros por culpa de ${near.name}!` },
+    { id: "shiver", line: `¡Brrrr! ¡Me tiemblan hasta las chanclas con ${near.name}! ¡Vuelvo a mi hamaca!` },
+    { id: "scream", line: `¡NOOOO! ¡¿Qué hace ${near.name} mirándome así?! ¡Qué miedo!` }
+  ];
+  const pick = styles[pacoScareIdx % styles.length];
+  pacoScareIdx++;
   state.verbLocked = false;
   clearSelectedItem();
   p.danceTimer = 0;
-  p.scareTimer = 2.6;
+  p.scareStyle = pick.id;
+  p.scareTimer = 2.8;
   SFX.chicken();
-  runSequence([{ who: "paco", text: `¡AAAAHH! ¡Qué susto me ha dado ${near.name}! ¡Vuelvo a mi hamaca!`, duration: 3000 }]);
+  runSequence([{ who: "paco", text: pick.line, duration: 3000 }]);
 }
 
 function performPourataPirate() {
@@ -1240,7 +1249,8 @@ function removeItem(id) {
 
 function renderInventory(justAddedId = null) {
   inventoryEl.innerHTML = "";
-  const totalSlots = 16;
+  const totalSlots = Math.max(16, Math.ceil(state.inventory.length / 8) * 8);
+  inventoryEl.classList.toggle("scrollable", state.inventory.length > 16);
   for (let i = 0; i < totalSlots; i++) {
     const item = state.inventory[i];
     if (item) {
@@ -1280,7 +1290,9 @@ function renderInventory(justAddedId = null) {
       inventoryEl.appendChild(empty);
     }
   }
-  invCounterEl.textContent = `${state.inventory.length} / ${totalSlots} objetos`;
+  invCounterEl.textContent = state.inventory.length > 16
+    ? `${state.inventory.length} objetos (scroll ↓)`
+    : `${state.inventory.length} / 16 objetos`;
 }
 
 function checkWetHandkerchiefUnlock() {

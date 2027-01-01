@@ -1486,9 +1486,50 @@ function drawLechuckRoomActors(rctx, t) {
       dw = GARRAPATA_NPC.idleW;
       dh = GARRAPATA_NPC.idleH;
     } else if (a.id === "paco") {
-      img = images.pacoIdle;
-      dw = HAMMOCK_NPC.idleW;
-      dh = HAMMOCK_NPC.idleH;
+      const pc = state.pacoChar;
+      if (pc && pc.scareTimer > 0) {
+        const st = pc.scareStyle || "jump";
+        const scImg = (st === "shiver" && images.pacoScareShiver && images.pacoScareShiver.complete && images.pacoScareShiver.naturalWidth > 0)
+          ? images.pacoScareShiver
+          : (st === "scream" && images.pacoScareScream && images.pacoScareScream.complete && images.pacoScareScream.naturalWidth > 0)
+            ? images.pacoScareScream
+            : (images.pacoScareJump && images.pacoScareJump.complete && images.pacoScareJump.naturalWidth > 0)
+              ? images.pacoScareJump
+              : images.pacoIdle;
+        img = scImg;
+        dh = HAMMOCK_NPC.idleH * (scImg === images.pacoScareJump ? 1.06 : 1);
+        dw = dh * (scImg.naturalWidth / scImg.naturalHeight);
+        anchorX = 0.5;
+      } else if (pc && pc.danceTimer > 0) {
+        const dStyle = pc.danceStyle || "disco";
+        const dMap = {
+          disco: images.pacoDanceDisco,
+          robot: images.pacoDanceRobot,
+          salsa: images.pacoDanceSalsa,
+          moonwalk: images.pacoDanceMoonwalk
+        };
+        const dImg = (dMap[dStyle] && dMap[dStyle].complete && dMap[dStyle].naturalWidth > 0) ? dMap[dStyle] : images.pacoIdle;
+        img = dImg;
+        dh = HAMMOCK_NPC.idleH * (dStyle === "disco" ? 1.08 : 1);
+        dw = dh * (dImg.naturalWidth / dImg.naturalHeight);
+        anchorX = 0.5;
+      } else if (a.moving && images.pacoWalk && images.pacoWalk.complete && images.pacoWalk.naturalWidth > 0) {
+        const frameIdx = Math.floor(a.stride * 0.055) % 4;
+        const cellW = images.pacoWalk.naturalWidth / 4;
+        sx = Math.floor(frameIdx * cellW);
+        sy = 0;
+        sw = Math.floor(cellW);
+        sh = images.pacoWalk.naturalHeight;
+        img = images.pacoWalk;
+        dh = HAMMOCK_NPC.idleH;
+        dw = dh * (cellW / images.pacoWalk.naturalHeight);
+        anchorX = 0.5;
+        useSlice = true;
+      } else {
+        img = images.pacoIdle;
+        dw = HAMMOCK_NPC.idleW;
+        dh = HAMMOCK_NPC.idleH;
+      }
     } else if (a.id === "pourata") {
       img = images.pourata;
       dw = POURATA_NPC.w;
@@ -1510,11 +1551,26 @@ function drawLechuckRoomActors(rctx, t) {
       dw = SWORD_MASTER_NPC.idleW;
       dh = SWORD_MASTER_NPC.idleH;
     } else if (a.id === "piratux") {
-      img = (images.piratuxCamera && images.piratuxCamera.complete && images.piratuxCamera.naturalWidth > 0)
-        ? images.piratuxCamera
-        : images.guardMopIdle;
-      dw = GUARD_NPC.idleW || 112;
-      dh = GUARD_NPC.idleH || 222;
+      const ptx = state.piratuxChar;
+      if (ptx && ptx.weightsTimer > 0 && images.piratuxWeightsDown && images.piratuxWeightsUp && images.piratuxWeightsDown.complete && images.piratuxWeightsUp.complete) {
+        const up = Math.sin((2.8 - ptx.weightsTimer) * 6.5) > 0;
+        const wImg = up ? images.piratuxWeightsUp : images.piratuxWeightsDown;
+        img = wImg;
+        dh = (GUARD_NPC.idleH || 222) * (up ? 1.06 : 1);
+        dw = dh * (wImg.naturalWidth / wImg.naturalHeight);
+        anchorX = 0.5;
+      } else if (ptx && ptx.photoTimer > 0 && images.piratuxPhotoAim && images.piratuxPhotoAim.complete && images.piratuxPhotoAim.naturalWidth > 0) {
+        img = images.piratuxPhotoAim;
+        dh = GUARD_NPC.idleH || 222;
+        dw = dh * (img.naturalWidth / img.naturalHeight);
+        anchorX = 0.5;
+      } else {
+        img = (images.piratuxCamera && images.piratuxCamera.complete && images.piratuxCamera.naturalWidth > 0)
+          ? images.piratuxCamera
+          : images.guardMopIdle;
+        dw = GUARD_NPC.idleW || 112;
+        dh = GUARD_NPC.idleH || 222;
+      }
     }
     if (!img || !img.complete || img.naturalWidth === 0) return;
 
@@ -1544,16 +1600,19 @@ function drawLechuckRoomActors(rctx, t) {
     const isMaleFallen = a.id === "male" && (state.chars.male.fallenTimer || 0) > 0;
     const isMaleRecover = a.id === "male" && (state.chars.male.recoverTimer || 0) > 0;
 
-    if (isMaleFallen && images.maleFallen && images.maleFallen.complete && images.maleFallen.naturalWidth > 0) {
-      const fw = SPRITE_META.male.fallenW * sc;
+    const fallenImg = (state.wearingBatSuits && images.maleBatmanFallen && images.maleBatmanFallen.complete && images.maleBatmanFallen.naturalWidth > 0)
+      ? images.maleBatmanFallen
+      : images.maleFallen;
+    if (isMaleFallen && fallenImg && fallenImg.complete && fallenImg.naturalWidth > 0) {
       const fh = SPRITE_META.male.fallenH * sc;
+      const fw = fallenImg === images.maleBatmanFallen ? fh * (fallenImg.naturalWidth / fallenImg.naturalHeight) : SPRITE_META.male.fallenW * sc;
       rctx.save();
       rctx.fillStyle = "rgba(18, 8, 3, 0.44)";
       rctx.beginPath();
       rctx.ellipse(a.x, a.y - 2, 48 * sc, 11 * sc, 0, 0, Math.PI * 2);
       rctx.fill();
       rctx.translate(Math.round(a.x), Math.round(a.y));
-      rctx.drawImage(images.maleFallen, -fw * SPRITE_META.male.fallenAnchorX, -fh + 6 * sc, fw, fh);
+      rctx.drawImage(fallenImg, -fw * SPRITE_META.male.fallenAnchorX, -fh + 6 * sc, fw, fh);
       if (state.chars.male.rumFaintActive) {
         for (let i = 0; i < 3; i++) {
           const ang = t * 5.2 + i * ((Math.PI * 2) / 3);
@@ -1577,6 +1636,39 @@ function drawLechuckRoomActors(rctx, t) {
       return;
     }
 
+    if (a.id === "paco" && state.pacoChar && state.pacoChar.scareTimer > 0) {
+      const st = state.pacoChar.scareStyle || "jump";
+      if (st === "shiver") {
+        sway = Math.sin(t * 28) * 4.2 * sc;
+        bob = -Math.abs(Math.sin(t * 14)) * 2.5 * sc;
+        tilt = Math.sin(t * 24) * 0.04;
+      } else if (st === "scream") {
+        sway = Math.sin(t * 20) * 3.8 * sc;
+        bob = -Math.abs(Math.sin(t * 11)) * 10 * sc;
+        tilt = Math.sin(t * 16) * 0.05;
+      } else {
+        const leap = Math.abs(Math.sin(state.pacoChar.scareTimer * 5.2));
+        sway = Math.sin(t * 16) * 4.5 * sc;
+        bob = -leap * 30 * sc;
+        tilt = Math.sin(t * 12) * 0.08;
+        shScale = 1 - leap * 0.34;
+      }
+    } else if (a.id === "paco" && state.pacoChar && state.pacoChar.danceTimer > 0) {
+      const ds = state.pacoChar.danceStyle || "disco";
+      sway = Math.sin(t * (ds === "moonwalk" ? 3.2 : 5.4)) * (ds === "moonwalk" ? 20 : 12) * sc;
+      bob = -Math.abs(Math.sin(t * 7.8)) * (ds === "moonwalk" ? 4 : 11) * sc;
+      tilt = Math.sin(t * 5.4) * (ds === "moonwalk" ? 0.05 : 0.11);
+    } else if (a.id === "pirarti" && state.pirartiChar && state.pirartiChar.eatTimer > 0) {
+      bob = -Math.abs(Math.sin(t * 12)) * 5 * sc;
+      tilt = Math.sin(t * 10) * 0.06;
+    } else if (a.id === "cesar" && state.cesarChar && state.cesarChar.drinkTimer > 0) {
+      tilt = -0.11 + Math.sin(t * 9) * 0.04;
+      bob = -Math.abs(Math.sin(t * 9)) * 2.5 * sc;
+    } else if (a.id === "swordmaster" && state.swordMasterChar && (state.swordMasterChar.boardGameTimer > 0 || state.swordMasterChar.volleyTimer > 0)) {
+      bob = -Math.abs(Math.sin(t * 8)) * 6 * sc;
+      tilt = Math.sin(t * 7) * 0.07;
+    }
+
     rctx.save();
     // Sombra de contacto en la alfombra/suelo
     rctx.fillStyle = "rgba(18, 8, 3, 0.44)";
@@ -1591,13 +1683,17 @@ function drawLechuckRoomActors(rctx, t) {
       syScale = 0.72 + p * 0.28;
       sxScale = 1.12 - p * 0.12;
     }
-    rctx.translate(Math.round(a.x + sway), Math.round(a.y + bob + rumBob));
+    rctx.translate(a.x + sway, a.y + bob + rumBob);
     if (tilt || rumTilt) rctx.rotate(tilt + rumTilt);
     rctx.scale((a.facing === -1 ? -1 : 1) * sxScale, syScale);
     rctx.imageSmoothingEnabled = true;
     rctx.imageSmoothingQuality = "high";
     if (useSlice) {
       rctx.drawImage(img, sx, sy, sw, sh, -w * anchorX, -h, w, h);
+    } else if (a.id === "female" && (state.chars.female.kickTimer || 0) > 0 && images.femaleKick && images.femaleKick.complete && images.femaleKick.naturalWidth > 0) {
+      const kw = SPRITE_META.female.kickW * sc;
+      const kh = SPRITE_META.female.kickH * sc;
+      rctx.drawImage(images.femaleKick, -kw * SPRITE_META.female.kickAnchorX, -kh, kw, kh);
     } else if (
       a.id === "male" &&
       !a.moving &&
@@ -2147,6 +2243,12 @@ function playRealEndingVideoSequence(onDone) {
   const existing = document.getElementById("final-real-cinema-overlay");
   if (existing) existing.remove();
 
+  // Pausar la música de fondo durante todo el Final Real para escuchar solo las cinemáticas
+  const wasPlayingMusic = typeof customMusic !== "undefined" && customMusic && !customMusic.paused && !customMusic.ended;
+  if (typeof customMusic !== "undefined" && customMusic) {
+    try { customMusic.pause(); } catch (_) {}
+  }
+
   let idx = 0;
   let autoSkipTimer = null;
   const clearSkip = () => {
@@ -2196,6 +2298,12 @@ function playRealEndingVideoSequence(onDone) {
     clearSkip();
     try { vid.pause(); } catch (_) {}
     overlay.remove();
+    if (wasPlayingMusic && typeof customMusic !== "undefined" && customMusic && !customMusic.ended) {
+      try {
+        const p = customMusic.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } catch (_) {}
+    }
     if (typeof onDone === "function") onDone();
   }
 
@@ -2485,9 +2593,23 @@ function drawTronoLechuckActors(rctx, t) {
       dw = GARRAPATA_NPC.idleW;
       dh = GARRAPATA_NPC.idleH;
     } else if (a.id === "paco") {
-      img = images.pacoIdle;
-      dw = HAMMOCK_NPC.idleW;
-      dh = HAMMOCK_NPC.idleH;
+      if (a.moving && images.pacoWalk && images.pacoWalk.complete && images.pacoWalk.naturalWidth > 0) {
+        const frameIdx = Math.floor(a.stride * 0.055) % 4;
+        const cellW = images.pacoWalk.naturalWidth / 4;
+        sx = Math.floor(frameIdx * cellW);
+        sy = 0;
+        sw = Math.floor(cellW);
+        sh = images.pacoWalk.naturalHeight;
+        img = images.pacoWalk;
+        dh = HAMMOCK_NPC.idleH;
+        dw = dh * (cellW / images.pacoWalk.naturalHeight);
+        anchorX = 0.5;
+        useSlice = true;
+      } else {
+        img = images.pacoIdle;
+        dw = HAMMOCK_NPC.idleW;
+        dh = HAMMOCK_NPC.idleH;
+      }
     } else if (a.id === "pourata") {
       img = images.pourata;
       dw = POURATA_NPC.w;
@@ -4347,9 +4469,23 @@ function drawCofaMastilActors(rctx, t) {
       dw = GARRAPATA_NPC.idleW;
       dh = GARRAPATA_NPC.idleH;
     } else if (a.id === "paco") {
-      img = images.pacoIdle;
-      dw = HAMMOCK_NPC.idleW;
-      dh = HAMMOCK_NPC.idleH;
+      if (a.moving && images.pacoWalk && images.pacoWalk.complete && images.pacoWalk.naturalWidth > 0) {
+        const frameIdx = Math.floor(a.stride * 0.055) % 4;
+        const cellW = images.pacoWalk.naturalWidth / 4;
+        sx = Math.floor(frameIdx * cellW);
+        sy = 0;
+        sw = Math.floor(cellW);
+        sh = images.pacoWalk.naturalHeight;
+        img = images.pacoWalk;
+        dh = HAMMOCK_NPC.idleH;
+        dw = dh * (cellW / images.pacoWalk.naturalHeight);
+        anchorX = 0.5;
+        useSlice = true;
+      } else {
+        img = images.pacoIdle;
+        dw = HAMMOCK_NPC.idleW;
+        dh = HAMMOCK_NPC.idleH;
+      }
     } else if (a.id === "pourata") {
       img = images.pourata;
       dw = POURATA_NPC.w;

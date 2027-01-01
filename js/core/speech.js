@@ -164,6 +164,10 @@ async function runSequence(steps, onComplete = null) {
     }
 
     const ms = Math.max(step.duration || 0, calcSpeechDuration(step.text));
+    if (typeof lechuckRoomOpen !== "undefined" && lechuckRoomOpen && typeof showLechuckRoomSpeech === "function") {
+      hideSpeeches();
+      showLechuckRoomSpeech(step.text, ms);
+    }
     await new Promise((resolve) => {
       activeSkipResolve = resolve;
       sequenceTimer = setTimeout(() => {

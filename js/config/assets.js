@@ -170,11 +170,16 @@ const EXTRA_ASSETS = {
   maleBatman: "./assets/images/sprites/male_batman.png",
   femaleRobin: "./assets/images/sprites/female_robin.png",
   maleBatmanWalk: "./assets/images/sprites/male_batman_walk.png",
+  maleBatmanFallen: "./assets/images/sprites/male_batman_fallen.png?v=16.85",
   femaleRobinWalk: "./assets/images/sprites/female_robin_walk.png",
   femaleMirrorHold: "./assets/images/sprites/female_mirror_hold.png?v=16.83",
   femaleMirrorComb: "./assets/images/sprites/female_mirror_comb.png?v=16.83",
   maleGuitarUp: "./assets/images/sprites/male_guitar_up.png?v=16.83",
   maleGuitarDown: "./assets/images/sprites/male_guitar_down.png?v=16.83",
+  pacoWalk: "./assets/images/sprites/paco_walk.png?v=16.87",
+  pacoScareJump: "./assets/images/sprites/paco_scare_jump.png?v=16.87",
+  pacoScareShiver: "./assets/images/sprites/paco_scare_shiver.png?v=16.87",
+  pacoScareScream: "./assets/images/sprites/paco_scare_scream.png?v=16.87",
 };
 
 const images = {};

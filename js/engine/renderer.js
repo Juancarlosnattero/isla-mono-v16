@@ -1105,10 +1105,13 @@ function drawPirateSprite(c) {
   ctx.save();
   ctx.translate(Math.round(c.x + sobJitterX), Math.round(c.y + hopY + hearHop + idleBreath + rumBob));
 
-  if (isFallen && images.maleFallen.complete && images.maleFallen.naturalWidth > 0) {
-    const w = meta.fallenW * sc;
+  const fallenImg = (state.wearingBatSuits && images.maleBatmanFallen && images.maleBatmanFallen.complete && images.maleBatmanFallen.naturalWidth > 0)
+    ? images.maleBatmanFallen
+    : images.maleFallen;
+  if (isFallen && fallenImg && fallenImg.complete && fallenImg.naturalWidth > 0) {
     const h = meta.fallenH * sc;
-    ctx.drawImage(images.maleFallen, -w * meta.fallenAnchorX, -h + 6 * sc, w, h);
+    const w = fallenImg === images.maleBatmanFallen ? h * (fallenImg.naturalWidth / fallenImg.naturalHeight) : meta.fallenW * sc;
+    ctx.drawImage(fallenImg, -w * meta.fallenAnchorX, -h + 6 * sc, w, h);
     if (c.rumFaintActive) {
       // Estrellas de mareo girando sobre la cabeza al desmayarse por el ron
       for (let i = 0; i < 3; i++) {
@@ -2256,14 +2259,44 @@ function drawActivePacoCrewSprite(c) {
 
   let dx = 0, dy = 0, rot = 0, sx = 1, sy = 1, shScale = 1, drawH = baseH;
   let flipOverride = null;
+  let useWalkSheet = false;
 
   if (c.scareTimer > 0) {
-    // Susto cómico: temblor frenético y salto hacia arriba
-    dx = Math.sin(tick * 2.1) * 5.5 * sc;
-    dy = -Math.abs(Math.sin(c.scareTimer * 10)) * 22 * sc;
-    rot = Math.sin(tick * 1.9) * 0.09;
-    sx = 0.94;
-    sy = 1.07;
+    // 3 sustos cómicos distintos con sprites HD propios
+    const style = c.scareStyle || "jump";
+    if (style === "shiver" && images.pacoScareShiver && images.pacoScareShiver.complete && images.pacoScareShiver.naturalWidth > 0) {
+      img = images.pacoScareShiver;
+      dx = Math.sin(tick * 2.8) * 4.2 * sc;
+      dy = -Math.abs(Math.sin(tick * 1.4)) * 2.5 * sc;
+      rot = Math.sin(tick * 2.6) * 0.04;
+      sx = 0.96 + Math.sin(tick * 2.5) * 0.03;
+      sy = 1.03 - Math.sin(tick * 2.5) * 0.02;
+      flipOverride = 1;
+    } else if (style === "scream" && images.pacoScareScream && images.pacoScareScream.complete && images.pacoScareScream.naturalWidth > 0) {
+      img = images.pacoScareScream;
+      const bounce = Math.abs(Math.sin(c.scareTimer * 7.5));
+      dx = Math.sin(tick * 1.9) * 3.8 * sc;
+      dy = -bounce * 10 * sc;
+      rot = Math.sin(tick * 1.7) * 0.055;
+      sx = 1 + (1 - bounce) * 0.05;
+      sy = 1 + bounce * 0.05;
+      flipOverride = 1;
+    } else if (images.pacoScareJump && images.pacoScareJump.complete && images.pacoScareJump.naturalWidth > 0) {
+      img = images.pacoScareJump;
+      const leap = Math.abs(Math.sin(c.scareTimer * 5.2));
+      drawH = baseH * 1.06;
+      dx = Math.sin(tick * 1.8) * 5.2 * sc;
+      dy = -leap * 34 * sc;
+      rot = Math.sin(tick * 1.4) * 0.09;
+      shScale = 1 - leap * 0.35;
+      flipOverride = 1;
+    } else {
+      dx = Math.sin(tick * 2.1) * 5.5 * sc;
+      dy = -Math.abs(Math.sin(c.scareTimer * 10)) * 22 * sc;
+      rot = Math.sin(tick * 1.9) * 0.09;
+      sx = 0.94;
+      sy = 1.07;
+    }
   } else if (c.danceTimer > 0) {
     // 5 bailes divertidos y fluidos con sprites HD propios
     const hasDisco = images.pacoDanceDisco && images.pacoDanceDisco.complete && images.pacoDanceDisco.naturalWidth > 0;
@@ -2322,6 +2355,13 @@ function drawActivePacoCrewSprite(c) {
       shScale = 1 - jump * 0.28;
       flipOverride = Math.sin(t * 2.2) >= 0 ? 1 : -1;
     }
+  } else if (isWalking && images.pacoWalk && images.pacoWalk.complete && images.pacoWalk.naturalWidth > 0) {
+    // Ciclo de caminata fluido de 4 fotogramas reales
+    useWalkSheet = true;
+    img = images.pacoWalk;
+    const stride = c.strideDist || 0;
+    dy = -Math.abs(Math.sin(stride * 0.115)) * 2.4 * sc;
+    shScale = 1 - Math.abs(Math.sin(stride * 0.115)) * 0.08;
   } else {
     const mot = computeCrewMotion(c, isWalking, sc, 0.4);
     dx = mot.dx;
@@ -2333,7 +2373,9 @@ function drawActivePacoCrewSprite(c) {
   }
 
   if (!img || !img.complete || img.naturalWidth === 0) return;
-  const drawW = drawH * (img.naturalWidth / img.naturalHeight);
+  const drawW = useWalkSheet
+    ? drawH * ((img.naturalWidth / 4) / img.naturalHeight)
+    : drawH * (img.naturalWidth / img.naturalHeight);
   const faceSign = flipOverride !== null ? flipOverride : (c.facing === -1 ? -1 : 1);
 
   ctx.save();
@@ -2365,12 +2407,19 @@ function drawActivePacoCrewSprite(c) {
   ctx.ellipse(c.x + dx * 0.65, c.y - 2, 29 * sc * shScale, 8.5 * sc * shScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.translate(Math.round(c.x + dx), Math.round(c.y + dy));
+  ctx.translate(c.x + dx, c.y + dy);
   if (rot) ctx.rotate(rot);
   ctx.scale(faceSign * sx, sy);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
+  if (useWalkSheet) {
+    const fw = img.naturalWidth / 4;
+    const fh = img.naturalHeight;
+    const fIdx = Math.floor((c.strideDist || 0) / 30) % 4;
+    ctx.drawImage(img, fIdx * fw, 0, fw, fh, -drawW * 0.5, -drawH, drawW, drawH);
+  } else {
+    ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
+  }
   ctx.restore();
 
   // Efectos cómicos flotantes encima y alrededor de Paco al bailar o asustarse
