@@ -967,6 +967,10 @@ function closePourataOverlay() {
   pourataSpeech.style.display = "none";
   pourataPlayerSpeech.style.display = "none";
   pourataOverlay.classList.remove("visible");
+  dialogueMenu.classList.remove("dialogue-speaking");
+  if (typeof scummBar !== "undefined" && scummBar) {
+    scummBar.classList.remove("dialogue-active");
+  }
   skipHint.style.display = "none";
   state.isBusy = false;
 }
@@ -992,8 +996,13 @@ function waitOverlayMs(ms) {
 }
 
 async function runPourataExchange(playerText, npcReply, exitAfter = false, onExitComplete = null, onReplyStart = null) {
-  dialogueMenu.style.display = "none";
-  state.dialogueOpen = false;
+  // Mantener activa la pantalla de diálogo (sin mostrar verbos ni inventario hasta terminar la conversación)
+  dialogueMenu.style.display = "flex";
+  dialogueMenu.classList.add("dialogue-speaking");
+  if (typeof scummBar !== "undefined" && scummBar) {
+    scummBar.classList.add("dialogue-active");
+  }
+  state.dialogueOpen = true;
   state.isBusy = true;
   pourataTalking = true;
   pourataSpeaking = false;
@@ -1034,6 +1043,7 @@ async function runPourataExchange(playerText, npcReply, exitAfter = false, onExi
   pourataSpeech.style.display = "none";
   skipHint.style.display = "none";
   pourataTalking = false;
+  dialogueMenu.classList.remove("dialogue-speaking");
   state.isBusy = false;
 
   if (exitAfter) {

@@ -4265,6 +4265,14 @@ function gameLoop(now) {
   ctx.restore();
 
   // 11. Overlays animados en vivo (Pourata hablando + Catalejo natural)
+  const dlgActive = Boolean(
+    pourataOverlay.classList.contains("visible") ||
+    (typeof pourataTalking !== "undefined" && pourataTalking) ||
+    state.dialogueOpen
+  );
+  if (typeof scummBar !== "undefined" && scummBar) {
+    scummBar.classList.toggle("dialogue-active", dlgActive);
+  }
   if (pourataOverlay.classList.contains("visible")) {
     renderPourataCloseup(dt, now);
   }

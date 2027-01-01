@@ -76,6 +76,32 @@
   grid-column: 1 / -1;
 }
 
+/* MODO DIÁLOGO ACTIVO: mantener siempre la pantalla de diálogo y ocultar acciones/objetos hasta acabar */
+#scumm-bar.dialogue-active #verbs-panel,
+#scumm-bar.dialogue-active #inventory-panel {
+  display: none !important;
+}
+
+#scumm-bar.dialogue-active #controls-area {
+  min-height: 132px;
+  padding: 6px 12px;
+}
+
+#scumm-bar.dialogue-active #dialogue-menu {
+  position: static;
+  inset: auto;
+  width: 100%;
+  flex: 1;
+  border-top: none;
+  background: transparent;
+  padding: 4px 8px;
+}
+
+#scumm-bar.dialogue-active #dialogue-menu.dialogue-speaking .dlg-option {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
 /* Panel izquierdo: 8 acciones en cuadrícula 4x2 */
 #verbs-panel {
   width: 44%;
