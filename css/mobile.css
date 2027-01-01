@@ -23,10 +23,10 @@
     overflow-y: visible;
   }
 
-  /* ---- Barra superior compacta y scrollable para muchos tripulantes ---- */
+  /* ---- Barra superior amplia y sin scroll horizontal ---- */
   #top-bar {
     flex-wrap: wrap;
-    padding: 6px 8px;
+    padding: 8px 8px;
     gap: 6px;
   }
 
@@ -36,7 +36,7 @@
   }
 
   h1.game-title {
-    font-size: 13px;
+    font-size: 14px;
     letter-spacing: 0.4px;
   }
 
@@ -47,16 +47,12 @@
   .top-tools {
     width: 100%;
     justify-content: flex-start;
+    align-items: center;
     margin-left: 0;
     gap: 5px;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 2px;
-  }
-  .top-tools::-webkit-scrollbar {
-    display: none;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-bottom: 0;
   }
 
   .tool-btn {
@@ -69,21 +65,19 @@
   #char-switcher {
     width: 100%;
     max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    overflow-x: visible;
     gap: 5px;
-    padding: 3px 5px;
+    padding: 4px 4px 2px;
     order: 3;
-  }
-  #char-switcher::-webkit-scrollbar {
-    display: none;
   }
 
   .char-card {
     flex: 0 0 auto;
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
   }
 
   /* ---- Escenario 16:9 contenido al 100% del ancho ---- */
@@ -413,23 +407,37 @@
     grid-column: span 2;
   }
 
+  #inventory-panel {
+    width: 100%;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  #inventory-panel .panel-caption {
+    font-size: 9px;
+    letter-spacing: 0.4px;
+  }
+
   #inventory {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: auto;
-    gap: 5px;
-    max-height: none;
-    overflow-y: visible;
+    gap: 4px;
+    max-height: 102px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 2px;
   }
 
   .inv-slot {
-    min-height: 54px;
-    font-size: 10px;
-    padding: 4px 3px;
+    min-height: 44px;
+    font-size: 9.5px;
+    line-height: 1.08;
+    padding: 3px 2px;
   }
 
   .inv-slot svg {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
   }
 
   /* ---- Overlays / Modales dinámicos (keypad Batcueva, perchero, polaroid, final) ---- */
