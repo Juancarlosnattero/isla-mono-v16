@@ -1175,6 +1175,7 @@ function clearSelectedItem() {
 }
 
 function setVerb(verb, locked = true) {
+  if (pourataTalking || (state.dialogueOpen && pourataOverlay.classList.contains("visible"))) return;
   state.verbLocked = locked;
   state.selectedItem = null;
   highlightVerbButton(verb);

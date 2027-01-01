@@ -338,6 +338,7 @@ function initInputEvents() {
       if (duelActive) { closeSwordDuel(); return; }
       if (spyglassActive) { closeSpyglassOverlay(); return; }
       if (state.dialogueOpen || pourataOverlay.classList.contains("visible")) {
+        if (pourataTalking) return;
         closeDialogue();
         return;
       }

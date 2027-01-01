@@ -136,6 +136,8 @@ function openDialogue() {
 }
 
 function closeDialogue(keepPourataOverlay = false) {
+  // No cambiar ni cerrar la pantalla de diálogo mientras el personaje está hablando
+  if (pourataTalking && !keepPourataOverlay) return;
   state.dialogueOpen = false;
   dialogueMenu.style.display = "none";
   if (!keepPourataOverlay) {
@@ -158,17 +160,18 @@ const CLOSEUP_PROFILES = {
     nameplate: "☠ Pourata",
     alignY: 0.22,
     hasGlasses: true,
+    openSmile: true,
     mouthX: 0.522,
-    mouthY: 0.324,
-    mouthClipTop: 0.312,
+    mouthY: 0.334,
+    mouthClipTop: 0.314,
     mouthRx: 0.036,
-    jawCenterY: 0.360,
-    jawRx: 0.056,
-    jawRy: 0.045,
-    jawPatchX: 0.460,
-    jawPatchY: 0.324,
-    jawPatchW: 0.124,
-    jawPatchH: 0.095,
+    jawCenterY: 0.368,
+    jawRx: 0.052,
+    jawRy: 0.038,
+    jawPatchX: 0.468,
+    jawPatchY: 0.332,
+    jawPatchW: 0.112,
+    jawPatchH: 0.072,
     eyes: [
       { x: 0.491, y: 0.237, rx: 0.0155, ry: 0.0085 },
       { x: 0.554, y: 0.240, rx: 0.0155, ry: 0.0085 }
@@ -235,17 +238,18 @@ const CLOSEUP_PROFILES = {
     nameplate: "☠ Pirata",
     alignY: 0.25,
     softLid: true,
-    mouthX: 0.508,
-    mouthY: 0.515,
-    mouthClipTop: 0.499,
-    mouthRx: 0.038,
-    jawCenterY: 0.556,
-    jawRx: 0.064,
-    jawRy: 0.054,
-    jawPatchX: 0.440,
-    jawPatchY: 0.515,
-    jawPatchW: 0.136,
-    jawPatchH: 0.118,
+    openSmile: true,
+    mouthX: 0.506,
+    mouthY: 0.524,
+    mouthClipTop: 0.502,
+    mouthRx: 0.036,
+    jawCenterY: 0.562,
+    jawRx: 0.058,
+    jawRy: 0.048,
+    jawPatchX: 0.446,
+    jawPatchY: 0.522,
+    jawPatchW: 0.120,
+    jawPatchH: 0.088,
     eyes: [
       { x: 0.469, y: 0.377, rx: 0.0175, ry: 0.0105 }
     ],
@@ -258,17 +262,18 @@ const CLOSEUP_PROFILES = {
     nameplate: "★ Pirata (Robin)",
     alignY: 0.22,
     softLid: true,
+    openSmile: true,
     mouthX: 0.496,
-    mouthY: 0.510,
-    mouthClipTop: 0.478,
-    mouthRx: 0.044,
-    jawCenterY: 0.565,
-    jawRx: 0.068,
-    jawRy: 0.060,
-    jawPatchX: 0.428,
-    jawPatchY: 0.505,
-    jawPatchW: 0.140,
-    jawPatchH: 0.120,
+    mouthY: 0.522,
+    mouthClipTop: 0.488,
+    mouthRx: 0.042,
+    jawCenterY: 0.570,
+    jawRx: 0.064,
+    jawRy: 0.054,
+    jawPatchX: 0.430,
+    jawPatchY: 0.520,
+    jawPatchW: 0.132,
+    jawPatchH: 0.095,
     eyes: [
       { x: 0.448, y: 0.309, rx: 0.024, ry: 0.015 },
       { x: 0.562, y: 0.320, rx: 0.023, ry: 0.015 }
@@ -603,8 +608,77 @@ function renderPourataCloseup(dt, now) {
     });
   }
 
-  // 3. Movimiento hiper-natural de labios, mejillas y mentón por visemas (16 tiras elásticas suavizadas)
-  if (pourataMouthOpen > 0.015 || pourataMouthWide > 0.08 || pourataMouthRound > 0.08) {
+  // 3. Movimiento natural de labios, mejillas y mentón por visemas
+  if (prof.openSmile && pourataMouthOpen > 0.01) {
+    // Retrato con sonrisa real abierta (Pourata): conservar los dientes reales intactos y
+    // articular suavemente SOLO el labio inferior y el mentón (sin agujero negro ni efecto marioneta).
+    const mx = px(prof.mouthX);
+    const my = py(prof.mouthY);
+    const mRx = drawW * prof.mouthRx;
+    const jawAmt = Math.min(1, pourataMouthOpen * 0.85);
+    // Desplazamiento vertical sutil y humano (mucho más suave que la antigua marioneta)
+    const maxJawDrop = jawAmt * drawH * 0.0046;
+    const cornerScaleX = 1 + pourataMouthWide * 0.035 - pourataMouthRound * 0.045;
+
+    // 3a. Sombra interior anatómica muy suave bajo los dientes reales superiores
+    const gapH = Math.max(0.8, maxJawDrop * 1.15);
+    const gapGrad = pourataCtx.createRadialGradient(mx, my - 0.5, 0.5, mx, my + gapH * 0.4, mRx * 0.92);
+    gapGrad.addColorStop(0, `rgba(28, 10, 10, ${(0.58 * jawAmt).toFixed(2)})`);
+    gapGrad.addColorStop(0.65, `rgba(52, 20, 18, ${(0.34 * jawAmt).toFixed(2)})`);
+    gapGrad.addColorStop(1, "rgba(52, 20, 18, 0)");
+    pourataCtx.save();
+    pourataCtx.fillStyle = gapGrad;
+    pourataCtx.beginPath();
+    pourataCtx.ellipse(mx, my + gapH * 0.25, mRx * 0.86 * cornerScaleX, gapH + 1.2, 0, 0, Math.PI * 2);
+    pourataCtx.fill();
+    pourataCtx.restore();
+
+    // 3b. 24 tiras ultrafinas solapadas del labio inferior al mentón (fundido suave sin cortes ni costuras)
+    const strips = 24;
+    const srcY0 = img.naturalHeight * prof.jawPatchY;
+    const srcH = img.naturalHeight * prof.jawPatchH;
+    const dstY0 = py(prof.jawPatchY);
+    const dstH = drawH * prof.jawPatchH;
+    for (let i = strips - 1; i >= 0; i--) {
+      const f0 = i / strips;
+      const fm = (i + 0.5) / strips;
+      // Máximo en el labio inferior, cae suavemente a 0 antes del cuello/camisa
+      const env = Math.pow(Math.cos(fm * Math.PI * 0.5), 1.45);
+      const shiftY = maxJawDrop * env;
+      const localScaleX = 1 + (cornerScaleX - 1) * env;
+      const baseHalfW = drawW * prof.jawPatchW * 0.5 * (0.48 + 0.52 * Math.sin((1 - fm * 0.85) * Math.PI * 0.5));
+      const dstHalfW = baseHalfW * localScaleX;
+      const srcX = img.naturalWidth * prof.mouthX - (baseHalfW / sc);
+      const srcW = (baseHalfW * 2) / sc;
+      const stripH = (dstH / strips) * 1.8 + 1.2;
+
+      pourataCtx.save();
+      pourataCtx.globalAlpha = 0.88 * Math.pow(1 - fm * 0.65, 0.8) + 0.12;
+      pourataCtx.beginPath();
+      pourataCtx.ellipse(mx, dstY0 + fm * dstH + shiftY, dstHalfW, stripH * 0.65, 0, 0, Math.PI * 2);
+      pourataCtx.clip();
+      pourataCtx.drawImage(
+        img,
+        srcX, srcY0 + f0 * srcH, srcW, (srcH / strips) * 1.8,
+        mx - dstHalfW, dstY0 + f0 * dstH + shiftY, dstHalfW * 2, stripH
+      );
+      pourataCtx.restore();
+    }
+
+    // 3c. En consonantes cerradas / vocales redondeadas, sutil acercamiento labial cálido
+    const closeAmt = Math.max(0, 1 - pourataMouthOpen * 1.35) * (0.35 + pourataMouthRound * 0.55);
+    if (closeAmt > 0.08 && pourataSpeaking) {
+      pourataCtx.save();
+      const shGrad = pourataCtx.createRadialGradient(mx, my - 1.5, 1, mx, my - 1.5, mRx * 0.9);
+      shGrad.addColorStop(0, `rgba(148, 86, 72, ${(0.28 * closeAmt).toFixed(2)})`);
+      shGrad.addColorStop(1, "rgba(148, 86, 72, 0)");
+      pourataCtx.fillStyle = shGrad;
+      pourataCtx.beginPath();
+      pourataCtx.ellipse(mx, my - 1.5, mRx * 0.82, drawH * 0.0085, 0, 0, Math.PI * 2);
+      pourataCtx.fill();
+      pourataCtx.restore();
+    }
+  } else if (pourataMouthOpen > 0.015 || pourataMouthWide > 0.08 || pourataMouthRound > 0.08) {
     const mx = px(prof.mouthX);
     const my = py(prof.mouthY);
     const mRx = drawW * prof.mouthRx;
