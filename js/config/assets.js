@@ -7,8 +7,9 @@ const INTRO_FINAL_FRAME_SRC = "./assets/media/intro_last_frame.jpg";
 const SWORD_VIDEO_SRC = "./assets/media/espada_madera.mp4";
 const SWORD_MASTER_VIDEO_SRC = "./assets/media/sword_master_intro.mp4";
 const PIRATUX_VIDEO_SRC = "./assets/media/piratux_join.mp4";
-const LECHUCK_FORGIVE_VIDEO_SRC = "./assets/media/lechuck_confession.mp4";
+const LECHUCK_FORGIVE_VIDEO_SRC = "./assets/media/lechuck_confession.mp4?v=16.78";
 const LECHUCK_FINISH_VIDEO_SRC = "./assets/media/lechuck_defeat.mp4";
+const LECHUCK_ENTRADA_VIDEO_SRC = "./assets/media/lechuck_entrada.mp4";
 const MUSIC_TRACKS = [
   {
     id: "isla_del_mono",
@@ -139,6 +140,8 @@ const EXTRA_ASSETS = {
   duelFemaleSwordMaster: "./assets/images/duels/duel_female_swordmaster.jpg?v=16.31",
   camaraTronoLechuck: "./assets/images/scenes/camara_trono_lechuck.jpg",
   cofaMastil: "./assets/images/scenes/cofa_mastil.jpg",
+  cofaMastilPollo: "./assets/images/scenes/cofa_mastil_pollo.jpg?v=16.74",
+  banderaPollo: "./assets/images/sprites/bandera_pollo.png?v=16.74",
   piratuxCloseup: "./assets/images/closeups/piratux_closeup.jpg",
   piratuxCamera: "./assets/images/sprites/piratux_camera.png",
   camaraTronoLechuckEmpty: "./assets/images/scenes/camara_trono_lechuck_empty.jpg",
@@ -162,8 +165,8 @@ const EXTRA_ASSETS = {
   pacoDanceSalsa: "./assets/images/sprites/paco_dance_salsa.png",
   pacoDanceMoonwalk: "./assets/images/sprites/paco_dance_moonwalk.png",
   puertaBatcueva: "./assets/images/sprites/puerta_batcueva.png",
-  batcuevaBg: "./assets/images/scenes/batcueva.jpg?v=16.68",
-  batcuevaPiratasBg: "./assets/images/scenes/batcueva_piratas.jpg?v=16.68",
+  batcuevaBg: "./assets/images/scenes/batcueva.jpg?v=16.76",
+  batcuevaPiratasBg: "./assets/images/scenes/batcueva_piratas.jpg?v=16.76",
   maleBatman: "./assets/images/sprites/male_batman.png",
   femaleRobin: "./assets/images/sprites/female_robin.png",
   maleBatmanWalk: "./assets/images/sprites/male_batman_walk.png",

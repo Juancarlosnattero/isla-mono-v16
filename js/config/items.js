@@ -150,6 +150,20 @@ const ITEM_ICONS = {
     <rect x="13.5" y="19" width="5" height="8" fill="#f0dcb8"/>
     <path d="M14 19.5h4l-.6 4h-2.8l-.6-4z" fill="#9c5c26"/>
   </svg>`,
+  bandera_pollo: `<svg viewBox="0 0 32 32" fill="none">
+    <rect x="4" y="4" width="3" height="24" rx="1.2" fill="#8f5a2b" stroke="#2c1708" stroke-width="1.2"/>
+    <circle cx="5.5" cy="4" r="2.2" fill="#f5cb4c" stroke="#573706" stroke-width="1"/>
+    <path d="M7 6h22l-3.2 5L29 16l-3.2 5L29 24H7V6z" fill="#232328" stroke="#0d0d10" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M12.5 11.5l10 7.5M22.5 11.5l-10 7.5" stroke="#ece4c8" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="17.5" cy="16.5" rx="3.4" ry="3.2" fill="#ffd42a" stroke="#1c1208" stroke-width="1"/>
+    <rect x="16.4" y="10.2" width="2.2" height="4.2" rx="1" fill="#ffd42a" stroke="#1c1208" stroke-width="0.9"/>
+    <circle cx="17.5" cy="9.6" r="2.1" fill="#ffd42a" stroke="#1c1208" stroke-width="0.9"/>
+    <circle cx="17.5" cy="7.2" r="1.2" fill="#e22e24"/>
+    <polygon points="19.2,9.2 22.4,9.8 19.4,10.8" fill="#f47e18"/>
+    <circle cx="18.1" cy="9.2" r="0.8" fill="#ffffff"/>
+    <circle cx="18.3" cy="9.2" r="0.4" fill="#111111"/>
+    <rect x="15.8" y="13.2" width="3.4" height="1.2" rx="0.4" fill="#e22e24"/>
+  </svg>`,
   doblon: `<svg viewBox="0 0 32 32" fill="none">
     <circle cx="16" cy="16" r="11.5" fill="#d99a1e" stroke="#593506" stroke-width="1.8"/>
     <circle cx="16" cy="16" r="8.5" fill="#ffe161" stroke="#b5770d" stroke-width="1.4"/>

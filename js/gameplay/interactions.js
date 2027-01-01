@@ -1873,6 +1873,7 @@ function handleInventoryClick(item) {
     doblon: "Un flamante doblón oxidado. ¡Riqueza pura!",
     panuelo: "Pesa dos kilos de pura lágrima salada.",
     espada_madera: "Una auténtica espada de madera de entrenamiento pirata. ¡Ideal para duelos de insultos!",
+    bandera_pollo: "Una bandera pirata con un glorioso pollo de goma amarillo. Tal vez se pueda cambiar por la bandera de la cofa...",
     boina: "Una elegante boina de paño negro. ¡Tiene pinta de quedarle de lujo a Pirata Garrapata!",
     cinta_temazos: "Una cinta de radiocassette con la etiqueta «Temazos piratas» escrita a rotulador. ¡Hora de subir el volumen!",
     abrelatas_garfios: "Un abrelatas especial diseñado para garfios oxidados. Muy útil para cualquier pirata manco.",
@@ -2076,10 +2077,11 @@ let batcuevaActors = {
 let batcuevaSparkles = [];
 let batcuevaSpeech = { text: "", until: 0 };
 let batcuevaPendingCb = null;
+let batcuevaLastTs = 0;
 
 const BATCUEVA_OBSTACLES = [
-  // Perchero de trajes (los personajes rodean la base sin pisarlo)
-  { x: 494, y: 416, w: 220, h: 72 },
+  // Perchero de trajes compacto (los personajes rodean la base sin pisarlo)
+  { x: 526, y: 422, w: 184, h: 62 },
   // Consola / Batordenador a la izquierda
   { x: 164, y: 270, w: 256, h: 102 },
   // Estalagmitas del primer plano izquierdo
@@ -2087,7 +2089,7 @@ const BATCUEVA_OBSTACLES = [
 ];
 
 const BATCUEVA_HOTSPOTS = [
-  { id: "perchero_trajes", name: "Perchero de trajes",       x: 492, y: 205, w: 222, h: 280, walkTo: { x: 446, y: 458 } },
+  { id: "perchero_trajes", name: "Perchero de trajes",       x: 522, y: 248, w: 188, h: 234, walkTo: { x: 478, y: 458 } },
   { id: "batordenador",    name: "Batordenador pirata",      x: 178, y: 184, w: 230, h: 156, walkTo: { x: 320, y: 410 } },
   { id: "salir_batcueva",  name: "Volver al camarote",       x: 742, y: 176, w: 148, h: 224, walkTo: { x: 794, y: 418 } }
 ];
@@ -2293,17 +2295,21 @@ function drawBatcuevaFrame(now = performance.now()) {
   const rctx = canvas.getContext("2d");
   const t = now * 0.001;
 
-  // Actualizar movimiento fluido de ambos personajes (el capitán guía y la capitana le sigue)
-  const dt = 0.016;
+  // Actualizar movimiento ultra fluido con delta-time real y aceleración/desaceleración suave
+  const dt = Math.min(0.05, Math.max(0.001, (now - (batcuevaLastTs || now)) * 0.001));
+  batcuevaLastTs = now;
   const male = batcuevaActors.male;
   const female = batcuevaActors.female;
 
-  function stepActor(a, speed) {
+  function stepActor(a, maxSpeed) {
     const dx = a.tx - a.x;
     const dy = a.ty - a.y;
     const dist = Math.hypot(dx, dy);
-    if (dist > 4) {
-      const move = Math.min(dist, speed * dt);
+    if (dist > 2.5) {
+      // Frenado suave al llegar al destino (ease-out) y arranque progresivo
+      const easeOut = dist < 34 ? Math.max(0.32, dist / 34) : 1;
+      a.curSpeed = (a.curSpeed || 0) + (maxSpeed * easeOut - (a.curSpeed || 0)) * Math.min(1, dt * 14);
+      const move = Math.min(dist, a.curSpeed * dt);
       const nx = a.x + (dx / dist) * move;
       const ny = a.y + (dy / dist) * move;
       if (!isBatcuevaBlocked(nx, ny)) {
@@ -2316,12 +2322,14 @@ function drawBatcuevaFrame(now = performance.now()) {
       } else {
         a.tx = a.x;
         a.ty = a.y;
+        a.curSpeed = 0;
       }
-      if (Math.abs(dx) > 1.5) a.facing = dx >= 0 ? 1 : -1;
+      if (Math.abs(dx) > 2.0) a.facing = dx >= 0 ? 1 : -1;
       a.moving = true;
       a.stride += move;
     } else {
       a.moving = false;
+      a.curSpeed = 0;
       if (a.id === "male" && batcuevaPendingCb) {
         const cb = batcuevaPendingCb;
         batcuevaPendingCb = null;
@@ -2330,15 +2338,16 @@ function drawBatcuevaFrame(now = performance.now()) {
     }
   }
 
-  stepActor(male, 210);
-  // Seguidora natural detrás de él
-  const wantFx = male.x - male.facing * 64;
+  stepActor(male, 215);
+  // Seguidora suave sin tirones: histéresis para evitar micro-arranques
+  const wantFx = male.x - male.facing * 62;
   const wantFy = Math.min(510, Math.max(362, male.y + 8));
-  if (Math.hypot(wantFx - female.x, wantFy - female.y) > 22 && !isBatcuevaBlocked(wantFx, wantFy)) {
+  const fDist = Math.hypot(wantFx - female.x, wantFy - female.y);
+  if (fDist > (female.moving ? 12 : 28) && !isBatcuevaBlocked(wantFx, wantFy)) {
     female.tx = wantFx;
     female.ty = wantFy;
   }
-  stepActor(female, 195);
+  stepActor(female, 200);
 
   rctx.clearRect(0, 0, 960, 540);
   const usePirateRackBg = state.wearingBatSuits && images.batcuevaPiratasBg && images.batcuevaPiratasBg.complete && images.batcuevaPiratasBg.naturalWidth > 0;
@@ -2374,7 +2383,7 @@ function drawBatcuevaFrame(now = performance.now()) {
       rctx.shadowColor = "rgba(0, 0, 0, 0.85)";
       rctx.shadowBlur = 4;
       rctx.fillStyle = `rgba(255, 226, 106, ${(0.82 + Math.sin(t * 4) * 0.14).toFixed(2)})`;
-      rctx.fillText("Trajes de pirata", 604, 496);
+      rctx.fillText("Trajes de pirata", 616, 494);
       rctx.restore();
     } else {
       drawBatcuevaPirateSuitsOnRack(rctx, t);
@@ -2394,28 +2403,40 @@ function drawBatcuevaFrame(now = performance.now()) {
     if (!img || !img.complete || img.naturalWidth === 0) return;
     const h = (a.id === "male" ? 202 : 188) * sc;
     const w = h * (img.naturalWidth / img.naturalHeight);
-    const bob = a.moving ? -Math.abs(Math.sin(a.stride * 0.14)) * 6.5 * sc : Math.sin(t * 2.4 + (a.id === "female" ? 1.5 : 0)) * 1.4;
-    const tilt = a.moving ? Math.sin(a.stride * 0.14) * 0.055 : 0;
+    const breath = Math.sin(t * 2.4 + (a.id === "female" ? 1.5 : 0)) * 0.008;
 
     rctx.save();
-    // Sombra de contacto dinámica
-    const stepShadow = a.moving ? (1 - Math.abs(Math.sin(a.stride * 0.145)) * 0.14) : 1;
+    // Sombra de contacto dinámica suave
+    const stepShadow = a.moving ? (1 - Math.abs(Math.sin(a.stride * 0.14)) * 0.11) : 1;
     rctx.fillStyle = "rgba(6, 10, 18, 0.48)";
     rctx.beginPath();
     rctx.ellipse(a.x, a.y - 2, w * 0.30 * stepShadow, 8 * sc * stepShadow, 0, 0, Math.PI * 2);
     rctx.fill();
 
     if (state.wearingBatSuits && typeof drawHeroBatSuit === "function") {
-      rctx.translate(Math.round(a.x), Math.round(a.y));
+      rctx.translate(a.x, a.y);
       rctx.scale(a.facing === -1 ? -1 : 1, 1);
       drawHeroBatSuit(rctx, a.id, img, h, a.moving, a.stride, t);
     } else {
-      rctx.translate(Math.round(a.x), Math.round(a.y + bob));
-      if (tilt) rctx.rotate(tilt);
-      rctx.scale(a.facing === -1 ? -1 : 1, 1);
-      rctx.imageSmoothingEnabled = true;
-      rctx.imageSmoothingQuality = "high";
-      rctx.drawImage(img, -w * 0.5, -h, w, h);
+      const walkSheet = a.id === "male" ? images.maleWalk : images.femaleWalk;
+      if (a.moving && walkSheet && walkSheet.complete && walkSheet.naturalWidth > 0) {
+        const fw = walkSheet.naturalWidth / 4;
+        const fh = walkSheet.naturalHeight;
+        const fIdx = Math.floor(a.stride * 0.072) % 4;
+        const dw = h * (fw / fh);
+        const bob = -Math.abs(Math.sin(a.stride * 0.14)) * 2.8 * sc;
+        rctx.translate(a.x, a.y + bob);
+        rctx.scale(a.facing === -1 ? -1 : 1, 1);
+        rctx.imageSmoothingEnabled = true;
+        rctx.imageSmoothingQuality = "high";
+        rctx.drawImage(walkSheet, fIdx * fw, 0, fw, fh, -dw * 0.5, -h, dw, h);
+      } else {
+        rctx.translate(a.x, a.y);
+        rctx.scale((a.facing === -1 ? -1 : 1) * (1 - breath * 0.3), 1 + breath);
+        rctx.imageSmoothingEnabled = true;
+        rctx.imageSmoothingQuality = "high";
+        rctx.drawImage(img, -w * 0.5, -h, w, h);
+      }
     }
     rctx.restore();
   });
@@ -2549,8 +2570,9 @@ function openBatcuevaScene() {
   batcuevaOpen = true;
   batcuevaPendingCb = null;
   batcuevaSparkles = [];
-  batcuevaActors.male   = { id: "male",   x: 720, y: 468, tx: 720, ty: 468, facing: -1, moving: false, stride: 0 };
-  batcuevaActors.female = { id: "female", x: 786, y: 472, tx: 786, ty: 472, facing: -1, moving: false, stride: 0 };
+  batcuevaLastTs = performance.now();
+  batcuevaActors.male   = { id: "male",   x: 720, y: 468, tx: 720, ty: 468, facing: -1, moving: false, stride: 0, curSpeed: 0 };
+  batcuevaActors.female = { id: "female", x: 786, y: 472, tx: 786, ty: 472, facing: -1, moving: false, stride: 0, curSpeed: 0 };
 
   const sceneHost = document.getElementById("scene") || document.body;
   const overlay = document.createElement("div");

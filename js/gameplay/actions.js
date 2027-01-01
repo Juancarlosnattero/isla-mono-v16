@@ -1000,6 +1000,23 @@ function drawLechuckRoom(now = 0) {
   rctx.fillStyle = lg;
   rctx.fillRect(594, 106, 184, 184);
 
+  // Cofre pirata abierto HD en la habitación de la calavera (una vez abierto)
+  if (state.calaveraChestOpened && images.cofreAbierto && images.cofreAbierto.complete && images.cofreAbierto.naturalWidth > 0) {
+    rctx.save();
+    rctx.imageSmoothingEnabled = true;
+    rctx.imageSmoothingQuality = "high";
+    // Sombra suave bajo la base del cofre abierto
+    rctx.fillStyle = "rgba(14, 8, 3, 0.45)";
+    rctx.beginPath();
+    rctx.ellipse(738, 448, 56, 10, 0, 0, Math.PI * 2);
+    rctx.fill();
+    // Espejado horizontalmente para coincidir con la orientación del cofre de camara_lechuck.jpg
+    rctx.translate(794, 336);
+    rctx.scale(-1, 1);
+    rctx.drawImage(images.cofreAbierto, 0, 0, 112, 116);
+    rctx.restore();
+  }
+
   // Mesilla de madera tallada HD junto al armario con la botella de Ron Almirante HD
   {
     const tx = 444, ty = 342, tw = 74, th = 76;
@@ -1846,6 +1863,29 @@ function handleLechuckRoomClick(hs) {
     exitLechuckRoom();
     return;
   }
+  if (hs.id === "cofre_calavera") {
+    if (verb === "Mirar") {
+      showLechuckRoomSpeech(
+        state.calaveraChestOpened
+          ? "El cofre está abierto y vacío. Solo guardaba aquella gloriosa bandera del pollo de goma."
+          : "Un cofre pirata de madera reforzado con hierro. ¡A ver qué esconde dentro!",
+        3800
+      );
+      return;
+    }
+    if (!state.calaveraChestOpened) {
+      state.calaveraChestOpened = true;
+      state.taken.bandera_pollo = true;
+      addItem("bandera_pollo", "Bandera de pollo de goma", [738, 360]);
+      SFX.chestOpen ? SFX.chestOpen() : SFX.treasureFanfare();
+      if (typeof SFX.treasureFanfare === "function") SFX.treasureFanfare();
+      showToast("🏴 ¡Encontraste: Bandera de pollo de goma!");
+      showLechuckRoomSpeech("¡Anda! ¡Una bandera pirata con la imagen de un pollo de goma! ¡Es una obra de arte!", 4400);
+    } else {
+      showLechuckRoomSpeech("El cofre ya está abierto y vacío. ¡Solo tenía la bandera del pollo de goma!", 3600);
+    }
+    return;
+  }
   if (hs.id === "sword_master") {
     if (verb === "Mirar") {
       if (!state.swordMasterDefeated) {
@@ -1973,6 +2013,7 @@ function initLechuckRoomEvents() {
       armario_lechuck: { x: 348, y: 432 },
       botella_ron: { x: 484, y: 428 },
       cuadro_cinturon: { x: 565, y: 428 },
+      cofre_calavera: { x: 642, y: 468 },
       sword_master: smMoved ? { x: 626, y: 454 } : { x: 696, y: 472 },
       puerta_lechuck: { x: 778, y: 458 }
     };
@@ -4043,15 +4084,24 @@ function enterTronoLechuck() {
   closeCuadroOverlay();
   hideLechuckRoomSpeech();
   hideTronoLechuckSpeech();
-  initTronoLechuckActors();
-  const { overlay } = getTronoLechuckEls();
-  if (!overlay) return;
-  tronoLechuckOpen = true;
-  overlay.classList.add("visible");
-  if (chapterTagEl) chapterTagEl.textContent = "Camarote · Capitán LeChuck";
-  showToast("🔥 Camarote del temido Capitán LeChuck");
-  if (tronoLechuckRaf) cancelAnimationFrame(tronoLechuckRaf);
-  tronoLechuckRaf = requestAnimationFrame(stepTronoLechuckLoop);
+
+  const revealRoom = () => {
+    initTronoLechuckActors();
+    const { overlay } = getTronoLechuckEls();
+    if (!overlay) return;
+    tronoLechuckOpen = true;
+    overlay.classList.add("visible");
+    if (chapterTagEl) chapterTagEl.textContent = "Camarote · Capitán LeChuck";
+    showToast("🔥 Camarote del temido Capitán LeChuck");
+    if (tronoLechuckRaf) cancelAnimationFrame(tronoLechuckRaf);
+    tronoLechuckRaf = requestAnimationFrame(stepTronoLechuckLoop);
+  };
+
+  if (typeof playCinematicVideo === "function" && typeof LECHUCK_ENTRADA_VIDEO_SRC === "string") {
+    playCinematicVideo(LECHUCK_ENTRADA_VIDEO_SRC, revealRoom);
+  } else {
+    revealRoom();
+  }
 }
 
 function exitTronoLechuck() {
@@ -4424,7 +4474,8 @@ function drawCofaMastil(now = performance.now()) {
   updateCofaMastilActors(now);
 
   rctx.clearRect(0, 0, 960, 540);
-  const bg = images.cofaMastil;
+  const useChickenFlagBg = state.cofaChickenFlag && images.cofaMastilPollo && images.cofaMastilPollo.complete && images.cofaMastilPollo.naturalWidth > 0;
+  const bg = useChickenFlagBg ? images.cofaMastilPollo : images.cofaMastil;
   if (bg && bg.complete && bg.naturalWidth > 0) {
     rctx.drawImage(bg, 0, 0, 960, 540);
   } else {
@@ -4502,6 +4553,10 @@ function admirePirateFlagInCofa() {
     a.facing = a.x <= 590 ? 1 : -1;
   });
   SFX.treasureFanfare();
+  if (state.cofaChickenFlag) {
+    showCofaMastilSpeech("No aporta nada al desarrollo de la partida, pero es una bandera muy bonita.", 4600);
+    return;
+  }
   const leaderId = cofaMastilActors[0] ? cofaMastilActors[0].id : state.activeId;
   const lines = {
     male: "¡Mira qué orgullosa ondea nuestra bandera pirata al atardecer! ¡Que tiemble todo el Caribe!",
@@ -4570,9 +4625,28 @@ function handleCofaMastilClick(hs) {
     return;
   }
   if (hs.id === "bandera_pirata") {
+    const usingChickenFlag = (state.selectedItem && state.selectedItem.id === "bandera_pollo") ||
+      (state.verbLocked && state.currentVerb === "Usar" && hasItem("bandera_pollo"));
+    if (usingChickenFlag && !state.cofaChickenFlag) {
+      state.cofaChickenFlag = true;
+      removeItem("bandera_pollo");
+      state.selectedItem = null;
+      if (typeof resetVerb === "function") resetVerb();
+      cofaProudTimer = 4.0;
+      cofaMastilActors.forEach((a) => { a.facing = a.x <= 590 ? 1 : -1; });
+      SFX.treasureFanfare();
+      showToast("★ ¡Has cambiado la bandera por la del pollo de goma! ★");
+      showCofaMastilSpeech("¡Listo! No aporta nada al desarrollo de la partida, pero es una bandera muy bonita.", 4800);
+      return;
+    }
     if (state.verbLocked && state.currentVerb === "Coger") {
-      SFX.nope();
-      showCofaMastilSpeech("No pienso robar la bandera pirata. Hasta los piratas tenemos un código ético", 4200);
+      if (state.cofaChickenFlag) {
+        SFX.nope();
+        showCofaMastilSpeech("Mejor la dejamos ondear al viento. ¡Queda demasiado épica!", 3800);
+      } else {
+        SFX.nope();
+        showCofaMastilSpeech("No pienso robar la bandera pirata. Hasta los piratas tenemos un código ético", 4200);
+      }
       return;
     }
     admirePirateFlagInCofa();
@@ -4604,7 +4678,10 @@ function initCofaMastilEvents() {
     const hit = hitTestCofaMastil(e);
     cofaMastilHoverId = hit ? hit.id : null;
     cCanvas.style.cursor = hit ? "pointer" : "crosshair";
-    updateStatus(hit ? hit.name : "");
+    const lbl = hit
+      ? (hit.id === "bandera_pirata" && state.cofaChickenFlag ? "Bandera del pollo de goma" : hit.name)
+      : "";
+    updateStatus(lbl);
   });
 
   cCanvas.addEventListener("click", (e) => {

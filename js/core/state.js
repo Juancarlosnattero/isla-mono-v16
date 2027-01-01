@@ -74,8 +74,11 @@ function createInitialState() {
       garfio: false,
       marioneta_chico: false,
       marioneta_chica: false,
-      espada_madera: false
+      espada_madera: false,
+      bandera_pollo: false
     },
+    calaveraChestOpened: false,
+    cofaChickenFlag: false,
     flags: {
       questionsAsked: 0,
       cryCountTotal: 0,

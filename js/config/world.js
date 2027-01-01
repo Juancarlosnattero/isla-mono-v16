@@ -260,6 +260,7 @@ const LECHUCK_ROOM_HOTSPOTS = [
   { id: "armario_lechuck",      name: "Armario grande",                x: 242, y: 118, w: 210, h: 298 },
   { id: "botella_ron",          name: "Botella de ron Almirante",      x: 454, y: 312, w: 58,  h: 102 },
   { id: "cuadro_cinturon",      name: "Cuadro «Cinturón de Castidad»", x: 492, y: 138, w: 158, h: 120 },
+  { id: "cofre_calavera",       name: "Cofre pirata",                  x: 684, y: 342, w: 108, h: 112 },
   { id: "sword_master",         name: "Maestra de la Espada",          x: 752, y: 294, w: 118, h: 202 },
   { id: "puerta_lechuck",       name: "Puerta de LeChuck",             x: 800, y: 100, w: 135, h: 420 }
 ];
