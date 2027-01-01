@@ -2314,6 +2314,7 @@ function playRealEndingVideoSequence(onDone) {
       return;
     }
     const item = FINAL_REAL_VIDEOS[idx];
+    if (typeof unlockVideoBySrc === "function") unlockVideoBySrc(item.src);
     const displayName = item.id === "final_juancalimocho"
       ? ((state.chars && state.chars.male && state.chars.male.name) || item.title)
       : item.title;

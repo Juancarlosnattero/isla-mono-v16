@@ -128,7 +128,15 @@ const VIDEO_CATALOG = [
   { id: "cofa_catalejo",title: "Catalejo de la cofa",                     src: "./assets/media/cofa_catalejo.mp4",       tag: "Easter egg" },
   { id: "lechuck_entrada",    title: "Entrada al camarote de LeChuck",      src: "./assets/media/lechuck_entrada.mp4",     tag: "Cinemática" },
   { id: "lechuck_confession", title: "La confesión de LeChuck",             src: "./assets/media/lechuck_confession.mp4?v=16.78",  tag: "Final" },
-  { id: "lechuck_defeat",     title: "El destino de LeChuck",               src: "./assets/media/lechuck_defeat.mp4",      tag: "Final" }
+  { id: "lechuck_defeat",     title: "El destino de LeChuck",               src: "./assets/media/lechuck_defeat.mp4",      tag: "Final" },
+  { id: "final_juancalimocho", title: "Final Real · Juancalimocho",         src: "./assets/media/final_juancalimocho.mp4", tag: "Final Real" },
+  { id: "final_sword_master",  title: "Final Real · Sword Master",          src: "./assets/media/final_sword_master.mp4",  tag: "Final Real" },
+  { id: "final_garrapata",     title: "Final Real · Pirata Garrapata",      src: "./assets/media/final_garrapata.mp4",     tag: "Final Real" },
+  { id: "final_pou",           title: "Final Real · Pourata",               src: "./assets/media/final_pou.mp4",           tag: "Final Real" },
+  { id: "final_cesar",         title: "Final Real · Grumete César",         src: "./assets/media/final_cesar.mp4",         tag: "Final Real" },
+  { id: "final_arti",          title: "Final Real · PirArti",               src: "./assets/media/final_arti.mp4",          tag: "Final Real" },
+  { id: "final_paco",          title: "Final Real · Pirata Paco",           src: "./assets/media/final_paco.mp4",          tag: "Final Real" },
+  { id: "final_tux",           title: "Final Real · PiraTux",               src: "./assets/media/final_tux.mp4",           tag: "Final Real" }
 ];
 
 function getUnlockedVideoIds() {
@@ -186,7 +194,10 @@ function renderVideosMenu() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "video-item-btn";
-    btn.innerHTML = `<span>${idx + 2}. ▶ ${entry.title}</span><span class="video-item-tag">${entry.tag}</span>`;
+    const displayTitle = entry.id === "final_juancalimocho"
+      ? `Final Real · ${(state.chars && state.chars.male && state.chars.male.name) || savedPlayerNames.male || "Juancalimocho"}`
+      : entry.title;
+    btn.innerHTML = `<span>${idx + 2}. ▶ ${displayTitle}</span><span class="video-item-tag">${entry.tag}</span>`;
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       SFX.click();

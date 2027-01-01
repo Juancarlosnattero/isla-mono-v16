@@ -967,6 +967,8 @@ function closePourataOverlay() {
   pourataSpeech.style.display = "none";
   pourataPlayerSpeech.style.display = "none";
   pourataOverlay.classList.remove("visible");
+  state.dialogueOpen = false;
+  dialogueMenu.style.display = "none";
   dialogueMenu.classList.remove("dialogue-speaking");
   if (typeof scummBar !== "undefined" && scummBar) {
     scummBar.classList.remove("dialogue-active");
@@ -1047,8 +1049,7 @@ async function runPourataExchange(playerText, npcReply, exitAfter = false, onExi
   state.isBusy = false;
 
   if (exitAfter) {
-    closePourataOverlay();
-    updateStatus("");
+    closeDialogue(false);
     if (onExitComplete) onExitComplete();
   } else if (activeCloseupNpc === "garrapata" || activeCloseupNpc === "garrapataStanding") {
     openGarrapataDialogue();
