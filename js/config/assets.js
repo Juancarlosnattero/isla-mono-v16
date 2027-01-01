@@ -98,7 +98,7 @@ const EXTRA_ASSETS = {
   femaleRobinCloseup: "./assets/images/closeups/female_robin_closeup.jpg?v=16.70",
   maleCloseup: "./assets/images/closeups/male_closeup.jpg",
   maleBatmanCloseup: "./assets/images/closeups/male_batman_closeup.jpg?v=16.71",
-  parrotSheet: "./assets/images/sprites/parrot_sheet.png",
+  parrotSheet: "./assets/images/sprites/parrot_sheet.png?v=16.84",
   cabin: "./assets/images/scenes/cabin.jpg?v=16.69",
   spyFemaleBg: "./assets/images/closeups/spy_female_bg.jpg",
   spyFemaleHand: "./assets/images/sprites/spy_female_hand.png",
@@ -110,8 +110,8 @@ const EXTRA_ASSETS = {
   bodegaLechuga: "./assets/images/sprites/bodega_lechuga.png",
   cervezaCloseup: "./assets/images/closeups/cerveza_closeup.jpg",
   lechugaCloseup: "./assets/images/closeups/lechuga_closeup.jpg",
-  marionetaChica: "./assets/images/sprites/marioneta_chica.png",
-  marionetaChico: "./assets/images/sprites/marioneta_chico.png",
+  marionetaChica: "./assets/images/sprites/marioneta_chica.png?v=16.84",
+  marionetaChico: "./assets/images/sprites/marioneta_chico.png?v=16.84",
   pacoCloseup: "./assets/images/closeups/paco_closeup.jpg",
   portholeIsland: "./assets/images/scenes/porthole_island.jpg",
   calavera: "./assets/images/scenes/calavera.jpg",
@@ -171,6 +171,10 @@ const EXTRA_ASSETS = {
   femaleRobin: "./assets/images/sprites/female_robin.png",
   maleBatmanWalk: "./assets/images/sprites/male_batman_walk.png",
   femaleRobinWalk: "./assets/images/sprites/female_robin_walk.png",
+  femaleMirrorHold: "./assets/images/sprites/female_mirror_hold.png?v=16.83",
+  femaleMirrorComb: "./assets/images/sprites/female_mirror_comb.png?v=16.83",
+  maleGuitarUp: "./assets/images/sprites/male_guitar_up.png?v=16.83",
+  maleGuitarDown: "./assets/images/sprites/male_guitar_down.png?v=16.83",
 };
 
 const images = {};

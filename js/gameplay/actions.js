@@ -4166,20 +4166,20 @@ function hideCofaMastilSpeech() {
 
 function isCofaBlocked(x, y) {
   // Poste central del mástil
-  if (x >= 446 && x <= 512 && y >= 332 && y <= 386) return true;
+  if (x >= 448 && x <= 506 && y >= 332 && y <= 368) return true;
   // Barril, caja y cubo en el borde derecho-fondo de la cofa
-  if (x >= 540 && x <= 676 && y >= 324 && y <= 372) return true;
+  if (x >= 540 && x <= 666 && y >= 324 && y <= 364) return true;
   return false;
 }
 
 function clampToCofaWalkable(rawX, rawY) {
-  // Plataforma elíptica interior de madera de la cofa
-  const cx = 480;
-  const cy = 398;
-  const rx = 186;
-  const ry = 44;
-  let x = Math.max(294, Math.min(664, rawX));
-  let y = Math.max(352, Math.min(436, rawY));
+  // Plataforma elíptica interior de madera de la cofa (siempre por dentro de la barandilla)
+  const cx = 468;
+  const cy = 366;
+  const rx = 160;
+  const ry = 24;
+  let x = Math.max(308, Math.min(624, rawX));
+  let y = Math.max(342, Math.min(386, rawY));
 
   const dx = (x - cx) / rx;
   const dy = (y - cy) / ry;
@@ -4190,9 +4190,9 @@ function clampToCofaWalkable(rawX, rawY) {
   }
 
   if (isCofaBlocked(x, y)) {
-    // Deslizar suavemente delante del poste/barril
-    if (x >= 446 && x <= 512) y = 396;
-    else y = 382;
+    // Deslizar suavemente por delante del poste/barril sin salir de la barandilla
+    if (x >= 448 && x <= 506) y = 374;
+    else y = 368;
   }
   return { x, y };
 }
@@ -4200,8 +4200,8 @@ function clampToCofaWalkable(rawX, rawY) {
 function initCofaMastilActors() {
   const roster = typeof getLechuckRoomRoster === "function" ? getLechuckRoomRoster() : ["male", "female"];
   cofaMastilActors = roster.map((id, idx) => {
-    const startX = idx === 0 ? 416 : idx === 1 ? 356 : 316;
-    const startY = idx === 0 ? 408 : idx === 1 ? 404 : 398;
+    const startX = idx === 0 ? 412 : idx === 1 ? 364 : 328;
+    const startY = idx === 0 ? 372 : idx === 1 ? 368 : 364;
     const p = clampToCofaWalkable(startX, startY);
     return {
       id,
@@ -4694,19 +4694,19 @@ function initCofaMastilEvents() {
       return;
     }
     if (hit.id === "bandera_pirata") {
-      commandCofaMastilWalk(416, 408, () => handleCofaMastilClick(hit));
+      commandCofaMastilWalk(416, 372, () => handleCofaMastilClick(hit));
       return;
     }
     if (hit.id === "catalejo_cofa") {
-      commandCofaMastilWalk(342, 396, () => handleCofaMastilClick(hit));
+      commandCofaMastilWalk(342, 368, () => handleCofaMastilClick(hit));
       return;
     }
     if (hit.id === "farol_cofa") {
-      commandCofaMastilWalk(522, 404, () => handleCofaMastilClick(hit));
+      commandCofaMastilWalk(522, 372, () => handleCofaMastilClick(hit));
       return;
     }
     if (hit.id === "bajar_mastil") {
-      commandCofaMastilWalk(576, 412, () => handleCofaMastilClick(hit));
+      commandCofaMastilWalk(566, 376, () => handleCofaMastilClick(hit));
     }
   });
 

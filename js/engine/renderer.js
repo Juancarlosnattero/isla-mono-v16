@@ -552,6 +552,73 @@ function drawFemaleIdleMirror(targetCtx, idleImg, w, h, anchorX, sc, tSec, el, d
     return c * c * (3 - 2 * c);
   };
 
+  // === VERSIÓN HD PIXEL-ART: saca lentamente el espejo, se mira y se peina con fluidez ===
+  const holdImg = images.femaleMirrorHold;
+  const combImg = images.femaleMirrorComb;
+  const hdReady = holdImg && holdImg.complete && holdImg.naturalWidth > 0 &&
+                  combImg && combImg.complete && combImg.naturalWidth > 0;
+  if (hdReady) {
+    // 0.0..1.2s: saca el espejo lentamente | 1.2..2.1s: se mira | 2.1..5.7s: se peina (3 pasadas) | 5.7..dur: guarda el espejo
+    const fadeIn = smooth(el / 1.2);
+    const fadeOut = el > dur - 1.15 ? smooth((dur - el) / 1.15) : 1;
+    const mirrorAlpha = Math.min(fadeIn, fadeOut);
+
+    let combMix = 0;
+    if (el > 2.0 && el < dur - 1.65) {
+      const combEnv = Math.min(smooth((el - 2.0) / 0.55), smooth((dur - 1.65 - el) / 0.55));
+      const strokeWave = 0.5 + 0.5 * Math.sin((el - 2.0) * 3.1 - Math.PI * 0.5);
+      combMix = combEnv * strokeWave;
+    }
+
+    const breathY = Math.sin(tSec * 2.1) * 1.1 * sc;
+    const sway = (Math.sin(tSec * 1.45) * 0.014 + combMix * 0.016) * mirrorAlpha;
+    const squash = 1 + Math.sin(tSec * 2.1) * 0.007;
+
+    const drawCentered = (im, alpha) => {
+      if (alpha <= 0.01) return;
+      const dw = h * (im.naturalWidth / im.naturalHeight);
+      targetCtx.save();
+      targetCtx.globalAlpha = alpha;
+      targetCtx.drawImage(im, -dw * 0.5, -h, dw, h);
+      targetCtx.restore();
+    };
+
+    targetCtx.save();
+    targetCtx.translate(0, breathY);
+    targetCtx.rotate(sway);
+    targetCtx.scale(1 / squash, squash);
+    targetCtx.imageSmoothingEnabled = true;
+    targetCtx.imageSmoothingQuality = "high";
+
+    // Transición suave entre reposo -> espejo -> cepillándose el pelo -> espejo -> reposo
+    drawCentered(idleImg, 1 - mirrorAlpha);
+    drawCentered(holdImg, mirrorAlpha * (1 - combMix));
+    drawCentered(combImg, mirrorAlpha * combMix);
+
+    // Destellos dorados sutiles en el espejo y la melena recién peinada
+    if (mirrorAlpha > 0.55) {
+      const spA = (0.45 + 0.55 * Math.sin(tSec * 5.2)) * mirrorAlpha;
+      targetCtx.fillStyle = `rgba(255, 242, 168, ${spA.toFixed(2)})`;
+      const spX = combMix > 0.35 ? 36 * sc : -34 * sc;
+      const spY = -h * 0.72 + Math.sin(tSec * 3.4) * 5 * sc;
+      const r = (2.8 + 1.4 * Math.sin(tSec * 6.0)) * sc;
+      targetCtx.beginPath();
+      targetCtx.moveTo(spX, spY - r * 1.7);
+      targetCtx.lineTo(spX + r * 0.45, spY - r * 0.45);
+      targetCtx.lineTo(spX + r * 1.7, spY);
+      targetCtx.lineTo(spX + r * 0.45, spY + r * 0.45);
+      targetCtx.lineTo(spX, spY + r * 1.7);
+      targetCtx.lineTo(spX - r * 0.45, spY + r * 0.45);
+      targetCtx.lineTo(spX - r * 1.7, spY);
+      targetCtx.lineTo(spX - r * 0.45, spY - r * 0.45);
+      targetCtx.closePath();
+      targetCtx.fill();
+    }
+
+    targetCtx.restore();
+    return;
+  }
+
   // Fases naturales y fluidas (dur ~ 7.4s):
   // 1) 0.00..1.05s: saca el espejo del bolsillo derecho en arco suave
   // 2) 1.05..5.65s: se mira en el espejo y se peina la melena con 3 pasadas largas del peine
@@ -1110,7 +1177,44 @@ function drawPirateSprite(c) {
       const tSec = tick * 0.0166;
 
       if (c.id === "male" && maleIdleMode === "guitar") {
-        // === CAPITÁN TOCANDO EL POLLO DE GOMA COMO UNA GUITARRA (MEJORA GRÁFICA v15/v16) ===
+        // === CAPITÁN TOCANDO EL POLLO DE GOMA COMO UNA GUITARRA (SPRITES HD) ===
+        const gUp = images.maleGuitarUp;
+        const gDn = images.maleGuitarDown;
+        if (gUp && gUp.complete && gUp.naturalWidth > 0 && gDn && gDn.complete && gDn.naturalWidth > 0) {
+          const strumPhase = Math.sin(tSec * 9.5);
+          const mix = 0.5 + 0.5 * Math.tanh(strumPhase * 2.2); // cambio suave y enérgico arriba/abajo
+          const rockBob = Math.abs(Math.sin(tSec * 6.8)) * 3.4 * sc;
+          const rockTilt = Math.sin(tSec * 3.4) * 0.032;
+
+          ctx.save();
+          ctx.translate(0, rockBob);
+          ctx.rotate(rockTilt);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+
+          const wUp = h * (gUp.naturalWidth / gUp.naturalHeight);
+          const wDn = h * (gDn.naturalWidth / gDn.naturalHeight);
+
+          // Sutil cruce de fotogramas entre rasgueo arriba y solo de rock abajo
+          ctx.save();
+          ctx.globalAlpha = 1 - mix;
+          ctx.drawImage(gUp, -wUp * 0.5, -h, wUp, h);
+          ctx.restore();
+          ctx.save();
+          ctx.globalAlpha = mix;
+          ctx.drawImage(gDn, -wDn * 0.5, -h, wDn, h);
+          ctx.restore();
+
+          // Arcos dorados de rasgueo rockero sobre la panza del pollo
+          if (Math.abs(strumPhase) > 0.62) {
+            ctx.strokeStyle = `rgba(255, 236, 128, ${(0.45 + 0.4 * Math.abs(strumPhase)).toFixed(2)})`;
+            ctx.lineWidth = Math.max(1.3, 1.8 * sc);
+            ctx.beginPath();
+            ctx.arc(8 * sc, -h * 0.46 + strumPhase * 6 * sc, 18 * sc, -0.55, 0.55);
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else {
         const rockBob = Math.abs(Math.sin(tSec * 7.8)) * 3.0 * sc;
         const rockTilt = Math.sin(tSec * 3.9) * 0.036;
         ctx.save();
@@ -1222,6 +1326,7 @@ function drawPirateSprite(c) {
           ctx.stroke();
         }
         ctx.restore();
+        }
       } else if (c.id === "male" && !isDrinkingRum && maleIdleMode === "rum" && state.taken.botella_ron) {
         drawMaleIdleRum(ctx, idleImg, w, h, meta.idleAnchorX, sc, tSec, maleIdleElapsed, MALE_IDLE_DUR);
       } else if (c.id === "female" && femaleIdleMode === "mirror") {
@@ -3465,8 +3570,12 @@ function drawCabinProps() {
     let pFrame = 0;
     if (cycle > 155 && cycle < 178) pFrame = 1; // inclina cabeza / abre pico
     else if (cycle >= 186 && cycle < 200) pFrame = 2; // aleteo suave
+    const pFw = pImg.naturalWidth / 3;
+    const pFh = pImg.naturalHeight;
     const bob = Math.sin(tick * 0.07) * 1.2;
-    ctx.drawImage(pImg, pFrame * 72, 0, 72, 88, 678, Math.round(158 + bob), 72, 88);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(pImg, pFrame * pFw, 0, pFw, pFh, 678, Math.round(158 + bob), 72, 88);
   }
 
   // Barrotes frontales de latón de la jaula (por delante del loro!)
@@ -3817,7 +3926,11 @@ function drawCabinProps() {
     ctx.beginPath();
     ctx.ellipse(1180, 374, 24, 6, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.drawImage(images.marionetaChica, 1144, 272, 72, 104);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    const mh = 114;
+    const mw = mh * (images.marionetaChica.naturalWidth / images.marionetaChica.naturalHeight);
+    ctx.drawImage(images.marionetaChica, 1180 - mw * 0.5, 374 - mh, mw, mh);
     ctx.restore();
   }
   if (!state.taken.marioneta_chico && images.marionetaChico && images.marionetaChico.complete && images.marionetaChico.naturalWidth > 0) {
@@ -3826,7 +3939,11 @@ function drawCabinProps() {
     ctx.beginPath();
     ctx.ellipse(1258, 370, 27, 6.5, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.drawImage(images.marionetaChico, 1216, 260, 84, 112);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    const mh = 120;
+    const mw = mh * (images.marionetaChico.naturalWidth / images.marionetaChico.naturalHeight);
+    ctx.drawImage(images.marionetaChico, 1258 - mw * 0.5, 370 - mh, mw, mh);
     ctx.restore();
   }
 
