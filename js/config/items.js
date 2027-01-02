@@ -274,7 +274,8 @@ const ITEM_ICONS = {
     <circle cx="24" cy="12.5" r="1.5" fill="#fff4b8" stroke="#2b1014" stroke-width="0.9"/>
     <circle cx="7.5" cy="12.5" r="1.1" fill="#2b1014"/>
   </svg>`,
-  jarra_pony: `<img src="./assets/images/sprites/jarra_pony.png" alt="Jarra El Pony Pisador" style="width:28px;height:28px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,0.45));">`
+  jarra_pony: `<img src="./assets/images/sprites/jarra_pony.png" alt="Jarra El Pony Pisador" style="width:28px;height:28px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,0.45));">`,
+  laud_pony: `<img src="./assets/images/sprites/laud_pony.png" alt="Laúd El Pony Pisador" style="width:28px;height:28px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,0.45));">`
 };
 
 const DEAF_REPLIES = [

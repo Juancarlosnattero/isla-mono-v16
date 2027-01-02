@@ -68,11 +68,15 @@ async function runSequence(steps, onComplete = null) {
     if (step.onStart) step.onStart();
     hideSpeeches();
 
-    if (step.who === "garrapata" || step.who === "paco" || step.who === "pourata" || step.who === "pirarti" || step.who === "cesar" || step.who === "swordmaster" || step.who === "loro" || step.who === "hamaca" || step.who === "cerveza" || step.who === "lechuga" || step.who === "guardia") {
+    if (step.who === "garrapata" || step.who === "paco" || step.who === "pourata" || step.who === "pirarti" || step.who === "cesar" || step.who === "swordmaster" || step.who === "piratux" || step.who === "loro" || step.who === "hamaca" || step.who === "cerveza" || step.who === "lechuga" || step.who === "guardia") {
       activeSpeechNpc = true;
       const el = speechFemale;
       let wx = 405, wy = 320;
-      if (step.who === "garrapata") {
+      if (step.who === "piratux") {
+        wx = state.piratuxChar ? state.piratuxChar.x : GUARD_NPC.guardX;
+        wy = (state.piratuxChar ? state.piratuxChar.y : GUARD_NPC.guardY) - 210;
+        SFX.speakGarrapata();
+      } else if (step.who === "garrapata") {
         if (state.activeCrewId === "garrapata" && state.garrapataChar) {
           wx = state.garrapataChar.x;
           wy = state.garrapataChar.y - 190;

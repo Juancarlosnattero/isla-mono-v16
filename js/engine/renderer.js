@@ -3214,10 +3214,10 @@ function drawCalaveraProps() {
     if (!(state.taken && state.taken.jarra_pony)) {
       const mugImg = images.jarraPony;
       if (mugImg && mugImg.complete && mugImg.naturalWidth > 0) {
-        const mw = 46;
+        const mw = 42;
         const mh = Math.round(mw * (mugImg.naturalHeight / mugImg.naturalWidth));
-        const mx = tx + 34;
-        const my = ty - 26;
+        const mx = tx + 16;
+        const my = ty - 22;
         ctx.save();
         // Sombra suave bajo la jarra en la superficie de la mesa
         ctx.fillStyle = "rgba(14, 7, 3, 0.46)";
@@ -3231,7 +3231,33 @@ function drawCalaveraProps() {
         const mg = 0.22 + 0.18 * Math.sin(tick * 0.11);
         ctx.fillStyle = `rgba(255, 232, 130, ${mg.toFixed(2)})`;
         ctx.beginPath();
-        ctx.arc(mx + mw * 0.40, my + mh * 0.58, 3.2, 0, Math.PI * 2);
+        ctx.arc(mx + mw * 0.40, my + mh * 0.58, 3.0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    if (!(state.taken && state.taken.laud_pony)) {
+      const luteImg = images.laudPony;
+      if (luteImg && luteImg.complete && luteImg.naturalWidth > 0) {
+        const lw = 54;
+        const lh = Math.round(lw * (luteImg.naturalHeight / luteImg.naturalWidth));
+        const lx = tx + 58;
+        const ly = ty - 46;
+        ctx.save();
+        // Sombra suave bajo el laúd apoyado sobre la mesa
+        ctx.fillStyle = "rgba(14, 7, 3, 0.48)";
+        ctx.beginPath();
+        ctx.ellipse(lx + lw * 0.46, ly + lh - 4, lw * 0.36, 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(luteImg, lx, ly, lw, lh);
+        // Sutil destello dorado en el logo del poni del laúd
+        const lg = 0.22 + 0.18 * Math.sin(tick * 0.11 + 1.4);
+        ctx.fillStyle = `rgba(255, 232, 130, ${lg.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(lx + lw * 0.56, ly + lh * 0.72, 2.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }

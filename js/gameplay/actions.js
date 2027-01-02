@@ -1717,6 +1717,47 @@ function drawLechuckRoomActors(rctx, t) {
     } else {
       rctx.drawImage(img, -w * anchorX, -h, w, h);
     }
+    if (a.id === "swordmaster" && state.swordMasterChar) {
+      const sm = state.swordMasterChar;
+      if ((sm.boardGameTimer || 0) > 0 && images.barajaEspanola && images.barajaEspanola.complete && images.barajaEspanola.naturalWidth > 0) {
+        const cardProg = Math.max(0, Math.min(1, 1 - (sm.boardGameTimer / 3.6)));
+        const pullEase = cardProg < 0.24
+          ? 1 - Math.pow(1 - cardProg / 0.24, 3)
+          : (cardProg > 0.78 ? Math.max(0, 1 - Math.pow((cardProg - 0.78) / 0.22, 2)) : 1);
+        const cardW = 54 * sc * (0.72 + pullEase * 0.34);
+        const cardH = cardW * (images.barajaEspanola.naturalHeight / images.barajaEspanola.naturalWidth);
+        const cx = 24 * sc * pullEase;
+        const cy = -h * 0.52 - Math.sin(cardProg * Math.PI) * 16 * sc;
+        rctx.save();
+        rctx.translate(cx, cy);
+        rctx.rotate(Math.sin(t * 6) * 0.08 * pullEase);
+        rctx.globalAlpha = Math.max(0.15, pullEase);
+        rctx.drawImage(images.barajaEspanola, -cardW * 0.5, -cardH * 0.5, cardW, cardH);
+        rctx.restore();
+      } else if ((sm.volleyTimer || 0) > 0 && images.pelotaVoley && images.pelotaVoley.complete && images.pelotaVoley.naturalWidth > 0) {
+        const vp = Math.max(0, Math.min(1, 1 - (sm.volleyTimer / 3.6)));
+        let bx = 26 * sc, by = -h * 0.45, bRot = 0;
+        if (vp < 0.44) {
+          const tt = vp / 0.44;
+          bx = (24 + Math.sin(tt * Math.PI) * 12) * sc;
+          by = -h * 0.45 - Math.sin(tt * Math.PI * 0.85) * 95 * sc;
+          bRot = tt * 3.5;
+        } else if (vp < 0.82) {
+          const ft = (vp - 0.44) / 0.38;
+          bx = (34 + ft * 260) * sc;
+          by = -h * 0.92 - Math.sin(ft * Math.PI) * 58 * sc + ft * 22 * sc;
+          bRot = 3.5 + ft * 14;
+        }
+        if (vp < 0.82) {
+          const bs = 36 * sc;
+          rctx.save();
+          rctx.translate(bx, by);
+          rctx.rotate(bRot);
+          rctx.drawImage(images.pelotaVoley, -bs * 0.5, -bs * 0.5, bs, bs);
+          rctx.restore();
+        }
+      }
+    }
     if (isMaleRumDrink) {
       rctx.save();
       rctx.translate(10 * sc, -h * 0.77);
@@ -4046,14 +4087,17 @@ function openPelotaFutbolMenu() {
   statusLine.innerHTML = `<span class="verb-word">Mirar</span> Pelota de fútbol — ¿Abrir el enlace?`;
 }
 
-function openJarraPonyMenu() {
-  registerEasterEgg("jarra_pony", "Jarra «El Pony Pisador»");
+function openJarraPonyMenu(source = "jarra") {
+  registerEasterEgg("jarra_pony", "El Pony Pisador");
   state.dialogueOpen = true;
   dialogueMenu.innerHTML = "";
 
+  const isLute = source === "laud";
   const hdr = document.createElement("div");
   hdr.style.cssText = "color:#ffe26a;font-weight:bold;font-size:clamp(12px,1.4vw,15px);padding:2px 8px 4px;border-bottom:1px solid #23466c;margin-bottom:2px;";
-  hdr.textContent = "Una jarra de la mítica taberna El Pony Pisador — ¿Quieres ir al enlace?";
+  hdr.textContent = isLute
+    ? "Oh, un laud con el logo de la taverna El Pony Pisador — ¿Quieres ir al enlace?"
+    : "Una jarra de la mítica taberna El Pony Pisador — ¿Quieres ir al enlace?";
   dialogueMenu.appendChild(hdr);
 
   const yesLink = document.createElement("a");
@@ -4086,7 +4130,7 @@ function openJarraPonyMenu() {
   dialogueMenu.appendChild(noBtn);
 
   dialogueMenu.style.display = "flex";
-  statusLine.innerHTML = `<span class="verb-word">Mirar</span> Jarra «El Pony Pisador» — ¿Abrir el enlace?`;
+  statusLine.innerHTML = `<span class="verb-word">Mirar</span> ${isLute ? "Laúd" : "Jarra"} «El Pony Pisador» — ¿Abrir el enlace?`;
 }
 
 function handleTronoLechuckClick(hs) {

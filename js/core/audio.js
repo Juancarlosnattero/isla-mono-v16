@@ -151,6 +151,25 @@ const SFX = {
     playTone(170, 0.12, "sawtooth", 0.055, 95);
     setTimeout(() => playTone(320, 0.09, "triangle", 0.05, 520), 95);
   },
+  glassBreak() {
+    // Crujido de cerámica/cristal al romperse la jarra con el grog
+    playTone(1850, 0.06, "sawtooth", 0.065, 520);
+    setTimeout(() => playTone(2480, 0.07, "square", 0.048, 860), 30);
+    setTimeout(() => playTone(1320, 0.08, "triangle", 0.055, 340), 70);
+    setTimeout(() => playTone(2150, 0.06, "sine", 0.042, 680), 115);
+    setTimeout(() => playTone(980, 0.10, "sawtooth", 0.040, 260), 165);
+    setTimeout(() => playTone(1640, 0.05, "square", 0.028, 720), 215);
+  },
+  luteChords() {
+    // Un par de acordes de laúd medieval (el segundo algo desafinado, acorde al chiste)
+    const strum = (notes, startMs, stepMs = 34, dur = 0.42, vol = 0.048) => {
+      notes.forEach((f, i) => {
+        setTimeout(() => playTone(f, dur, "triangle", vol, f * 0.992), startMs + i * stepMs);
+      });
+    };
+    strum([220.0, 261.63, 329.63, 440.0], 0, 32, 0.44, 0.05);       // Am
+    strum([293.66, 349.23, 440.0, 554.37], 520, 38, 0.48, 0.048);   // Dm con nota desafinada cómica
+  },
   cry() {
     playTone(460, 0.24, "sawtooth", 0.042, 220);
     setTimeout(() => playTone(380, 0.24, "sawtooth", 0.042, 180), 270);

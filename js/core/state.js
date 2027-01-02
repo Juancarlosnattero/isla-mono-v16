@@ -75,7 +75,9 @@ function createInitialState() {
       marioneta_chico: false,
       marioneta_chica: false,
       espada_madera: false,
-      bandera_pollo: false
+      bandera_pollo: false,
+      jarra_pony: false,
+      laud_pony: false
     },
     calaveraChestOpened: false,
     cofaChickenFlag: false,

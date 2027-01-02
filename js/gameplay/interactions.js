@@ -122,7 +122,13 @@ function interactWithTarget(target, wx, wy) {
     }
     if (id === "jarra_pony") {
       runSequence([{ who: activeId, text: "Una jarra de la mítica taberna El Pony Pisador" }], () => {
-        if (typeof openJarraPonyMenu === "function") openJarraPonyMenu();
+        if (typeof openJarraPonyMenu === "function") openJarraPonyMenu("jarra");
+      });
+      return;
+    }
+    if (id === "laud_pony") {
+      runSequence([{ who: activeId, text: "Oh, un laud con el logo de la taverna El Pony Pisador" }], () => {
+        if (typeof openJarraPonyMenu === "function") openJarraPonyMenu("laud");
       });
       return;
     }
@@ -834,8 +840,15 @@ function interactWithTarget(target, wx, wy) {
         return;
       }
       if (usedItem.id === "jarra_pony" && (id === "grifo_grog" || id === "barriles_grog" || id === "barriles_grog_d")) {
-        SFX.nope();
-        runSequence([{ who: activeId, text: "No quiero, es una jarra muy bonita, y no quedaría nada" }]);
+        commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+          SFX.glassBreak();
+          removeItem("jarra_pony");
+          runSequence([{
+            who: activeId,
+            text: "Vaya, creo que solo algo de metal me servirá para almacenar este fuerte grog. Me pregunto si alguien de la tripulacion tendrá algo que me sirva",
+            duration: 4600
+          }]);
+        });
         return;
       }
       if (usedItem.id === "garfio" && (id === "grifo_grog" || id === "barriles_grog" || id === "barriles_grog_d")) {
@@ -844,6 +857,17 @@ function interactWithTarget(target, wx, wy) {
       }
       if (usedItem.id === "garfio_grog" && id === "hamaca") {
         giveHookGrogToHammockSequence();
+        return;
+      }
+      if (usedItem.id === "garfio_grog" && id === "espada_madera") {
+        SFX.nope();
+        runSequence([{
+          who: activeId,
+          text: state.espadaIceMelted
+            ? "El hielo ya está derretido. ¡Ahora solo tengo que coger la espada de madera!"
+            : "Eso derretiría la espada tambien. He de conseguir que se derrita solo el hielo",
+          duration: 3800
+        }]);
         return;
       }
       if (usedItem.id === "pluma" && id === "hamaca") {
@@ -988,9 +1012,18 @@ function interactWithTarget(target, wx, wy) {
         if (state.taken && state.taken.jarra_pony) return;
         if (!state.taken) state.taken = {};
         state.taken.jarra_pony = true;
-        SFX.pickup();
-        addItem({ id: "jarra_pony", name: "Jarra «El Pony Pisador»" });
+        addItem("jarra_pony", "Jarra «El Pony Pisador»", [585, 252]);
         runSequence([{ who: activeId, text: "Me guardo esta jarra vacía. ¡Parece de una taberna con mucha historia!" }]);
+      });
+      return;
+    }
+    if (id === "laud_pony") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (state.taken && state.taken.laud_pony) return;
+        if (!state.taken) state.taken = {};
+        state.taken.laud_pony = true;
+        addItem("laud_pony", "Laúd «El Pony Pisador»", [642, 245]);
+        runSequence([{ who: activeId, text: "¡Un laúd con el logo de la taberna El Pony Pisador! Me lo llevo." }]);
       });
       return;
     }
@@ -1133,13 +1166,23 @@ function interactWithTarget(target, wx, wy) {
     return;
   }
 
-  // ===== VERBOS: JUEGOS DE MESA / DUELO (Maestra de la Espada) =====
-  if (v === "Juegos de mesa" && typeof isSwordMasterActive === "function" && isSwordMasterActive()) {
+  // ===== VERBOS: JUEGOS DE MESA / VOLEY (Maestra de la Espada) =====
+  if ((v === "Juegos de mesa" || v === "Jugar juegos de mesa") && typeof isSwordMasterActive === "function" && isSwordMasterActive()) {
     performSwordMasterBoardGame();
     return;
   }
-  if (v === "Duelo" && typeof isSwordMasterActive === "function" && isSwordMasterActive()) {
-    performSwordMasterDuel();
+  if ((v === "Duelo" || v === "Jugar a voley" || v === "Voley") && typeof isSwordMasterActive === "function" && isSwordMasterActive()) {
+    performSwordMasterVolley();
+    return;
+  }
+
+  // ===== VERBOS: HACER PESAS / FOTOGRAFIAR (PiraTux) =====
+  if (v === "Hacer pesas" && typeof isPiratuxActive === "function" && isPiratuxActive()) {
+    performPiratuxWeights();
+    return;
+  }
+  if (v === "Fotografiar" && typeof isPiratuxActive === "function" && isPiratuxActive()) {
+    performPiratuxPhoto();
     return;
   }
 
@@ -1352,6 +1395,26 @@ function interactWithTarget(target, wx, wy) {
   if (v === "Coger") {
     state.verbLocked = false;
     clearSelectedItem();
+    if (id === "jarra_pony") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (state.taken && state.taken.jarra_pony) return;
+        if (!state.taken) state.taken = {};
+        state.taken.jarra_pony = true;
+        addItem("jarra_pony", "Jarra «El Pony Pisador»", [585, 252]);
+        runSequence([{ who: activeId, text: "Me guardo esta jarra vacía. ¡Parece de una taberna con mucha historia!" }]);
+      });
+      return;
+    }
+    if (id === "laud_pony") {
+      commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
+        if (state.taken && state.taken.laud_pony) return;
+        if (!state.taken) state.taken = {};
+        state.taken.laud_pony = true;
+        addItem("laud_pony", "Laúd «El Pony Pisador»", [642, 245]);
+        runSequence([{ who: activeId, text: "¡Un laúd con el logo de la taberna El Pony Pisador! Me lo llevo." }]);
+      });
+      return;
+    }
     if (id === "espada_madera") {
       commandLeaderWalk(target.walkTo.x, target.walkTo.y, () => {
         if (state.taken.espada_madera) return;
@@ -1758,8 +1821,30 @@ function handleInventoryClick(item) {
     state.verbLocked = false;
     clearSelectedItem();
     runSequence([{ who, text: "Una jarra de la mítica taberna El Pony Pisador" }], () => {
-      if (typeof openJarraPonyMenu === "function") openJarraPonyMenu();
+      if (typeof openJarraPonyMenu === "function") openJarraPonyMenu("jarra");
     });
+    return;
+  }
+
+  // 4b-quater. MIRAR / USAR LAÚD «EL PONY PISADOR»
+  if (item.id === "laud_pony" && v === "Mirar") {
+    SFX.click();
+    state.verbLocked = false;
+    clearSelectedItem();
+    runSequence([{ who, text: "Oh, un laud con el logo de la taverna El Pony Pisador" }], () => {
+      if (typeof openJarraPonyMenu === "function") openJarraPonyMenu("laud");
+    });
+    return;
+  }
+  if (item.id === "laud_pony" && (v === "Usar" || !state.verbLocked)) {
+    state.verbLocked = false;
+    clearSelectedItem();
+    SFX.luteChords();
+    runSequence([{
+      who,
+      text: "No debí haberme pasado las clases de música chateando con el móvil",
+      duration: 3800
+    }]);
     return;
   }
 

@@ -1261,7 +1261,7 @@ function renderInventory(justAddedId = null) {
       btn.dataset.itemId = item.id;
       btn.innerHTML = `${ITEM_ICONS[item.id] || ""}<span>${item.name}</span>`;
       btn.addEventListener("mouseenter", () => {
-        if (!state.verbLocked && (item.id === "catalejo" || item.id === "llave" || item.id === "llave_calavera" || item.id === "pluma" || item.id === "vaso" || item.id === "garfio" || item.id === "jarra_pony")) {
+        if (!state.verbLocked && (item.id === "catalejo" || item.id === "llave" || item.id === "llave_calavera" || item.id === "pluma" || item.id === "vaso" || item.id === "garfio" || item.id === "jarra_pony" || item.id === "laud_pony")) {
           highlightVerbButton("Usar");
         } else if (!state.verbLocked && (item.id === "moneda" || item.id === "garfio_grog")) {
           highlightVerbButton("Dar");

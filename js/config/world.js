@@ -249,7 +249,8 @@ const BODEGA_HOTSPOTS = [
 // Hotspots en la nueva cámara custodiada: Pasillo de la Puerta de la Calavera (0..960)
 const CALAVERA_HOTSPOTS = [
   { id: "volver_bodega",    name: "Volver a la Bodega",       x: 82,  y: 142, w: 138, h: 268, walkTo: { x: 184, y: 432 } },
-  { id: "jarra_pony",       name: "Jarra «El Pony Pisador»",  x: 568, y: 218, w: 68,  h: 72,  walkTo: { x: 584, y: 386 } },
+  { id: "jarra_pony",       name: "Jarra «El Pony Pisador»",  x: 560, y: 220, w: 54,  h: 66,  walkTo: { x: 584, y: 386 } },
+  { id: "laud_pony",        name: "Laúd «El Pony Pisador»",   x: 616, y: 204, w: 58,  h: 82,  walkTo: { x: 626, y: 386 } },
   { id: "puerta_calavera",  name: "Puerta de la Calavera",    x: 730, y: 172, w: 146, h: 196, walkTo: { x: 742, y: 424 } }
 ];
 
